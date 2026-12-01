@@ -1,0 +1,55 @@
+# Jun's Carom 모바일 — 소스 (mobile 2.1, build c3f5d0bd)
+
+실행 주소: https://junhwajeong-jpg.github.io/carom-simulator/
+저장소: https://github.com/junhwajeong-jpg/carom-simulator
+
+이 `source/` 폴더가 소스이고, 실제 서비스 파일(index.html, sw.js, manifest, 아이콘)은 저장소 최상위에 있습니다.
+
+`source/` 안에서 `python3 build/build.py` 를 실행하면 `dist/index.html` 이 만들어지며,
+현재 서비스 중인 파일과 바이트 단위로 같습니다 (sha256 1310708da0766ff6…).
+
+## 폴더
+
+| 폴더 | 내용 |
+|---|---|
+| `original/web-original.html` | 처음 주신 웹판. 물리 엔진(CaromPhysics)의 원본이며 빌드 때 여기서 그대로 꺼냅니다 |
+| `src/app.template.html` | 모바일 앱의 화면(HTML/CSS)과 동작(JS). 엔진·미션이 들어갈 자리가 비어 있습니다 |
+| `src/spin-engine.js` | 회전 물리(베타) 엔진 CaromSpinPhysics. 기본값(`DEFAULTS`), 1팁 크기(`TIP`), 최대 타구 속도(`MAX_SPEED`)가 여기 있습니다 |
+| `calib/` | 회전 엔진 점검·보정 스크립트: `node calib/checks.cjs`(이론값), `node calib/calib.cjs`(바퀴 수·팁별 복귀 위치) |
+| `src/mission-core.js` | 미션 유형 12가지의 판정 규칙과 안내 문구. 앱과 미션 탐색기가 같이 씁니다 |
+| `missions/missions.json` | 미션 108개 (배치, 목표, 정답 예시, 성공 각도 폭) |
+| `missions/gen.cjs` | 미션 후보 탐색기 (Node). 무회전 엔진으로 배치를 전수 탐색합니다 |
+| `missions/select.py` | 후보에서 과정별(150/200/300) 미션을 고르는 스크립트 |
+| `build/build.py` | 빌드 스크립트 |
+| (저장소 최상위) | 배포 파일: index.html, sw.js, manifest.webmanifest, 아이콘 |
+| `tests/` | 자동 시험 스크립트 (Playwright, Node). 경로는 작업 환경 기준이라 참고용입니다 |
+
+## 고치는 곳
+
+- 화면·조작·문구: `src/app.template.html`
+- 미션 유형의 이름·판정 기준·설명: `src/mission-core.js` 의 `CATS`, `describe`, `reason`
+- 미션 배치·정답: `missions/missions.json` (직접 고치면 정답 검증은 따로 해야 합니다)
+- 오프라인·업데이트 동작: 저장소 최상위의 `sw.js`
+- 클래식 물리 엔진: `original/web-original.html` 의 `<script id="physics-engine">` (웹판과 공유)
+- 회전 물리 엔진과 보정값: `src/spin-engine.js`
+
+고친 뒤 `python3 build/build.py` → 만들어진 `dist/index.html` 을 저장소 최상위의 `index.html` 로 올리면, 설치된 앱은 다음 실행 때 자동으로 새 버전을 받습니다.
+
+## 미션을 다시 만들 때
+
+```
+python3 build/build.py                                  # build/engine.js 생성
+node missions/gen.cjs 101 540 general missions/cand_a.jsonl   # 시드, 초, 종류(general|close|gap|gather), 출력
+node missions/gen.cjs 303 150 gap     missions/cand_b.jsonl
+node missions/gen.cjs 404 160 gather  missions/cand_b.jsonl
+python3 missions/select.py 3                            # 유형·과정별 3개씩 선별 → missions.json
+python3 build/build.py
+```
+
+탐색은 무작위 배치를 쓰므로 시간과 시드에 따라 결과가 달라집니다.
+
+## 알아둘 점
+
+- 클래식은 무회전 2D, 회전 물리(베타)는 당점에 따른 미끄럼·구름과 쿠션 마찰을 더한 모델이며 둘 다 240Hz 고정 계산입니다. 미션은 클래식으로 판정합니다.
+- 회전 엔진 기본값은 문헌 범위 값을 기준 샷(최대 세기 1/3 두께 약 1.4바퀴·얇게 약 1.9바퀴, 장축 왕복 1팁당 약 0.7칸)에 맞춘 추정값입니다. 미리보기와 미션 판정은 같은 엔진을 그대로 돌려서 얻습니다.
+- 진행 기록과 배치는 기기의 localStorage 에만 저장됩니다 (`jun-carom-mobile-v1`, `jun-carom-progress-v1`).

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jun's Carom · 4구 물리 시뮬레이터</title>
+<style>
+:root{color-scheme:dark;--bg:#101916;--panel:#18231f;--line:#304039;--text:#edf3ed;--muted:#99ada1;--lime:#d0ec98}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}button{color:var(--text);background:#24342c;border:1px solid #425448;border-radius:9px;padding:9px 13px}button:hover{background:#334b3b}button:disabled{opacity:.35;cursor:default}header{padding:25px 30px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.eyebrow{font-size:10px;color:var(--lime);letter-spacing:3px;font-weight:700}h1{font-size:26px;letter-spacing:-1px;margin:4px 0}header p{color:var(--muted);margin:0;font-size:12px}.badge{border:1px solid #43583d;border-radius:30px;color:var(--lime);padding:7px 13px;font-size:11px;white-space:nowrap}.layout{max-width:1700px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:20px}.board-panel{min-width:0}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.toolbar strong{font-size:13px}.tools{display:flex;gap:14px;color:#b8c7be;font-size:12px;flex-wrap:wrap}.tools label{cursor:pointer;display:flex;gap:5px;align-items:center}input[type=checkbox]{accent-color:var(--lime)}.stage{background:radial-gradient(ellipse at 50% 40%,#24362a,#141f19);border:1px solid var(--line);border-radius:16px;padding:6px 12px 14px;overflow:hidden}svg{display:block;width:100%;height:auto;user-select:none;touch-action:none}.ball{cursor:grab;outline:none}.ball.dragging{cursor:grabbing}.ball:focus-visible .focus-ring{opacity:1}.focus-ring{opacity:0;fill:none;stroke:#e0edb9;stroke-width:3;stroke-dasharray:8 7}.ball.selected .focus-ring{opacity:.85}.guide{pointer-events:none}.note{font-size:12px;color:var(--muted);margin:14px 3px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:17px 5px;margin-top:18px}.stat{padding:0 16px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.stat strong{font-size:17px;font-weight:600;white-space:nowrap}.stat small{font-size:10px;color:var(--muted);font-weight:400}.side{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;align-self:start}.side h2{font-size:15px;margin:0 0 5px}.side p{font-size:12px;color:var(--muted);margin:0 0 18px}.ball-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick{display:flex;align-items:center;gap:8px;padding:11px 9px;background:#1c2922;font-size:12px}.pick[aria-pressed=true]{border-color:var(--lime);background:#31432e;color:#e6f4ce}.swatch{width:15px;height:15px;flex:none;border-radius:50%;box-shadow:inset -2px -3px 4px #0004;position:relative}.divider{height:1px;background:var(--line);margin:21px 0}.section-label{color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-bottom:11px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inputs label{font-size:11px;color:var(--muted)}.input-wrap{position:relative;margin-top:5px}.input-wrap input{width:100%;border:1px solid #405146;border-radius:8px;background:#111d17;padding:10px 25px 10px 10px;color:var(--text);font-variant-numeric:tabular-nums}.input-wrap span{position:absolute;right:9px;top:12px;font-size:10px;color:#80988a;pointer-events:none}input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none}.primary{width:100%;margin-top:11px;background:var(--lime);color:#1a3019;border-color:var(--lime);font-weight:650}.primary:hover{background:#e0f4b4}.hint{font-size:11px;color:var(--muted);margin-top:10px}.dpad{display:grid;grid-template-columns:repeat(3,35px);grid-template-rows:repeat(2,31px);justify-content:center;gap:5px;margin:16px 0 8px}.dpad button{padding:3px;font-size:16px}.dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}.step{display:flex;justify-content:center;align-items:center;gap:7px;font-size:11px;color:var(--muted)}.step select{background:#17241d;color:#d7e5d8;border:1px solid #405146;border-radius:6px;padding:4px}.actions{display:flex;gap:8px}.actions button{flex:1;font-size:12px;padding:9px 5px}#status{min-height:36px;margin:15px 0 0;font-size:11px;color:var(--lime)}footer{max-width:1700px;padding:0 27px 24px;margin:auto;font-size:10px;color:#789181}footer a{color:#a6baa5}.dim-label{font:27px system-ui;fill:#a8bcaa;letter-spacing:2px}.diamond{fill:#b1b88a;opacity:.8}.coord{font-variant-numeric:tabular-nums}@media(max-width:1000px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.side .divider{display:none}.side .actions,.side #status{grid-column:1/-1}.side .actions{margin-top:18px}.stats{margin-bottom:0}}@media(max-width:600px){header{padding:20px 17px}h1{font-size:22px}.badge{display:none}.layout{padding:15px;gap:16px}.stage{padding:4px 1px 8px;border-radius:12px}.side{padding:17px;gap:0 14px}.stat{padding:0 9px}.stat strong{font-size:13px}.stats{padding:12px 3px}.stat small{display:block}.tools{gap:8px}.ball-list{grid-template-columns:1fr}.pick{padding:8px 10px}.side p{margin-bottom:12px}.hint{font-size:10px}footer{padding:0 18px 20px}}
+
+[hidden]{display:none!important}.layout{grid-template-columns:minmax(0,1fr) 306px;align-items:start}.modebar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:17px}.segmented{display:flex;padding:4px;border:1px solid var(--line);background:#15231b;border-radius:11px;gap:3px}.segmented button{border:0;background:transparent;font-size:12px;padding:9px 13px}.segmented button[aria-pressed=true]{background:#3b5035;color:var(--lime)}.state-tag{color:var(--lime);font-size:11px;border:1px solid #3f5842;border-radius:20px;padding:5px 10px;white-space:nowrap}.side{display:block;padding:19px}.side-top{margin-bottom:20px}.side p{margin-bottom:12px}.control-section{border-top:1px solid var(--line);padding-top:17px}.range-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:17px 0 7px;color:#b5c9b6}.range-label strong{color:var(--lime);font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:4px 0;accent-color:var(--lime);cursor:pointer}.range-note{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}.angle-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.angle-row label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.angle-row input{width:91px;background:#111d17;border:1px solid #405146;border-radius:8px;padding:8px 7px;color:var(--text);font-size:16px;text-align:center}.angle-row button{padding:6px 13px;font-size:20px}.shoot{font-size:16px;padding:12px;margin-top:19px}.shot-actions{margin-top:9px}.restore{width:100%;font-size:12px;margin-top:9px;padding:8px;background:transparent}.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#101e16;border:1px solid #2d4232;border-radius:10px;padding:13px;margin:19px 0}.telemetry span{display:block;font-size:10px;color:var(--muted)}.telemetry strong{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}.telemetry .wide{grid-column:1/-1;border-top:1px solid #2d4232;padding-top:9px}.telemetry .wide strong{font-size:13px}details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 0;margin-bottom:17px}summary{font-size:12px;cursor:pointer;color:#cad9c8}summary span{float:right;color:var(--muted);font-size:10px}details p{font-size:11px;margin-top:13px!important}.shot-report{border-left:2px solid #9ab674;padding:4px 15px;margin:22px 0}.shot-report strong{display:block;font-size:13px;margin-bottom:5px}.shot-report span{font-size:12px;color:var(--muted)}.ball.simulating{cursor:default}.stage.shot-mode{cursor:crosshair}.side .actions{margin-top:0}#status{margin-top:15px;margin-bottom:0;min-height:33px}#trails{opacity:.75}#trails path{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.board-panel{position:sticky;top:18px}footer{line-height:1.8}@media(max-width:1050px){.layout{grid-template-columns:1fr}.board-panel{position:static}.side{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}.side-top{margin:0}.control-section{grid-column:2;grid-row:1/3}.telemetry{grid-column:1;margin:0}details{grid-column:1/-1;margin:0}.side .actions,.side #status{grid-column:1/-1}#status{margin:0}.shot-report{margin:18px 0 0}}@media(max-width:600px){.side{display:block}.side-top{margin-bottom:16px}.telemetry{margin:18px 0}details{margin-bottom:16px}.ball-list{grid-template-columns:1fr 1fr}.modebar{gap:6px}.segmented button{font-size:11px;padding:8px 10px}.toolbar .tools{gap:7px;font-size:11px}.toolbar{gap:8px}.side #status{margin-top:14px}.modebar .state-tag{font-size:10px;padding:5px 8px}}
+
+/* Controls immediately follow the table; diagnostics follow every action. */
+header{padding:15px 24px}header h1{font-size:24px}header p{font-size:11px}.layout{display:flex;flex-direction:column;max-width:1320px;padding:18px 24px;gap:16px}.board-panel{position:static;width:100%}.modebar{margin-bottom:10px}.toolbar{margin-bottom:9px}.stage{padding:3px 8px 8px}.stage svg{width:100%;height:clamp(230px,46vh,520px);max-height:none}.control-deck{width:100%;display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px 22px;padding:17px 20px;border-color:#57704b;box-shadow:0 6px 28px #0002}.control-deck .side-top{margin:0;grid-column:1;grid-row:1}.control-deck .side-top h2{font-size:13px}.control-deck .side-top p{font-size:10px;margin-bottom:9px}.control-deck .ball-list{gap:6px}.control-deck .pick{padding:8px;font-size:11px}.control-deck .control-section{grid-column:2;grid-row:1;border:0;border-left:1px solid var(--line);padding:0 0 0 22px}.control-deck #shotControls{display:grid;grid-template-columns:minmax(140px,.9fr) minmax(150px,1fr) minmax(190px,1.1fr);gap:20px;align-items:center}.control-deck .section-label{font-size:9px;letter-spacing:.7px;margin-bottom:10px}.control-deck .angle-row input{width:73px;padding:9px 4px}.control-deck .angle-row button{padding:6px 10px}.control-deck .angle-row label{font-size:11px;gap:4px}.control-deck .power-block .range-label{margin:0 0 9px}.control-deck .launch-block .shoot{margin:0;padding:11px}.control-deck .shot-actions{margin-top:7px}.control-deck .shot-actions button{font-size:11px;padding:7px 5px}.control-deck .restore{font-size:11px;margin-top:6px;padding:6px}.control-deck .edit-actions{grid-column:1;grid-row:2;gap:6px;align-self:center;margin:0}.control-deck .edit-actions button{font-size:10px;padding:6px}.control-deck #status{grid-column:2;grid-row:2;min-height:0;margin:0;font-size:11px;align-self:center}.control-deck #placementControls{display:grid;grid-template-columns:minmax(280px,1fr) 130px;column-gap:20px;align-items:start}.control-deck #placementControls .section-label{grid-column:1/-1}.control-deck #positionForm{grid-column:1;grid-row:2/5}.control-deck #placementControls .hint{grid-column:1;margin-top:7px}.control-deck #placementControls .dpad{grid-column:2;grid-row:2;margin:0 0 6px}.control-deck #placementControls .step{grid-column:2;grid-row:3}.control-deck #positionForm .primary{padding:7px;margin-top:8px}.secondary-info{width:100%;border-top:1px solid var(--line);padding-top:20px;color:var(--muted)}.secondary-info h2{font-size:12px;color:#9db09d;font-weight:500;margin:0 0 12px}.secondary-info .telemetry{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(200px,1.4fr);gap:15px;margin:0 0 16px;padding:13px 16px}.secondary-info .telemetry .wide{grid-column:auto;border:0;border-left:1px solid #2d4232;padding:0 0 0 16px}.secondary-info .stats{margin:16px 0}.secondary-info .stat strong{font-size:14px}.secondary-info .shot-report{margin:16px 0}.secondary-info #physicsDetails{margin:18px 0 0;max-width:100%}.secondary-info #physicsDetails input[type=range]{max-width:440px;display:block}.secondary-info #physicsDetails .range-label{max-width:440px}.secondary-info #physicsReset{width:auto;padding:8px 15px}.secondary-info .note{font-size:11px;margin:10px 0}footer{max-width:1320px;padding:0 24px 24px}
+@media(max-width:1050px){.control-deck{grid-template-columns:170px minmax(0,1fr);column-gap:16px}.control-deck .control-section{padding-left:16px}.control-deck #shotControls{grid-template-columns:1fr 1fr;gap:12px 18px}.control-deck .launch-block{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center}.control-deck .launch-block .shoot{grid-row:1/3;height:100%;min-height:48px}.control-deck .launch-block .shot-actions,.control-deck .launch-block .restore{margin:0}.secondary-info .telemetry{grid-template-columns:repeat(4,1fr)}.secondary-info .telemetry .wide{grid-column:1/-1;border-left:0;border-top:1px solid #2d4232;padding:8px 0 0}}
+@media(max-width:700px){header{padding:12px 16px}header h1{font-size:21px}header p{display:none}.layout{padding:12px 14px;gap:12px}.stage svg{height:auto;max-height:45vh}.control-deck{display:block;padding:14px}.control-deck .side-top{margin-bottom:12px}.control-deck .side-top h2{display:inline-block;margin:0 8px 8px 0}.control-deck .side-top p{display:inline;font-size:10px}.control-deck .ball-list{grid-template-columns:repeat(4,minmax(0,1fr))}.control-deck .pick{font-size:10px;padding:8px 5px;gap:5px;white-space:nowrap}.control-deck .swatch{width:12px;height:12px}.control-deck .control-section{padding:0;border:0}.control-deck #shotControls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.control-deck .launch-block{grid-column:1/-1;grid-row:1;gap:5px 9px}.control-deck .launch-block .shoot{font-size:15px}.control-deck .aim-block,.control-deck .power-block{min-width:0}.control-deck .section-label{font-size:8px;letter-spacing:0}.control-deck .angle-row{gap:3px}.control-deck .angle-row label{flex:1;min-width:0;justify-content:center;font-size:0;gap:2px}.control-deck .angle-row input{width:63px;font-size:14px}.control-deck .angle-row button{padding:5px 8px;font-size:16px}.control-deck .range-note{font-size:8px}.control-deck .edit-actions{margin-top:12px;justify-content:flex-end}.control-deck .edit-actions button{flex:0 1 auto;padding:6px 14px}.control-deck #status{margin-top:9px;font-size:10px}.control-deck #placementControls{display:block}.control-deck #placementControls .dpad{margin:10px 0 6px}.control-deck #placementControls .hint{font-size:10px}.secondary-info{padding-top:15px}.secondary-info .telemetry{grid-template-columns:1fr 1fr;padding:12px}.secondary-info .stat strong{font-size:11px}.secondary-info .stat{padding:0 8px}.secondary-info .stat small{font-size:9px}.secondary-info .shot-report span{font-size:11px}footer{padding:0 16px 18px}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">JUN'S CAROM / PHYSICS STUDIO</div><h1>배치하고, 조준하고, 샷.</h1><p>실제 크기 비율 · 충돌과 반사 · 천 마찰에 의한 감속</p></div><div class="badge">2D PHYSICS · NO SPIN</div></header>
+<main class="layout">
+<section class="board-panel" aria-label="4구 당구대">
+<div class="modebar"><div class="segmented"><button id="shotMode" aria-pressed="true">↗ 샷 시뮬레이션</button><button id="placeMode" aria-pressed="false">✥ 공 배치</button></div><span id="engineState" class="state-tag">조준 중</span></div>
+<div class="toolbar"><strong>국내식 중대 <span style="color:#8ca38e;font-weight:400">/ <span id="modeLabel">샷 모드</span></span></strong><div class="tools"><label><input id="trailCheck" type="checkbox" checked>궤적</label><label><input id="gridCheck" type="checkbox">격자</label><label><input id="dimCheck" type="checkbox" checked>치수</label><label><input id="labelCheck" type="checkbox" checked>공 이름</label></div></div>
+<div class="stage"><svg id="board" viewBox="-220 -225 2888 1654" role="group" aria-label="경기면 2448 × 1224mm, 공 지름 65.5mm. 공을 끌거나 선택 후 방향키로 이동하세요.">
+<defs>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#6d5137"/><stop offset=".35" stop-color="#382b21"/><stop offset="1" stop-color="#241f19"/></linearGradient>
+<linearGradient id="rail" x2="0" y2="1"><stop stop-color="#426b4c"/><stop offset="1" stop-color="#1a462f"/></linearGradient>
+<radialGradient id="felt"><stop stop-color="#337653"/><stop offset="1" stop-color="#256244"/></radialGradient>
+<radialGradient id="white" cx="32%" cy="25%" r="74%"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f7f5e7"/><stop offset="1" stop-color="#b1baaa"/></radialGradient>
+<radialGradient id="red" cx="30%" cy="25%" r="74%"><stop stop-color="#ffb3a5"/><stop offset=".25" stop-color="#f34e3e"/><stop offset=".65" stop-color="#d31e26"/><stop offset="1" stop-color="#831821"/></radialGradient>
+<radialGradient id="yellow" cx="30%" cy="25%" r="74%"><stop stop-color="#fff5b6"/><stop offset=".35" stop-color="#ffda47"/><stop offset=".7" stop-color="#efb912"/><stop offset="1" stop-color="#ad7d15"/></radialGradient>
+<pattern id="grid" width="153" height="153" patternUnits="userSpaceOnUse"><path d="M153 0H0V153" fill="none" stroke="#e2f0ce" stroke-width="1.5" opacity=".18"/></pattern>
+<filter id="shadow" x="-50%" y="-50%" width="220%" height="230%"><feDropShadow dx="3" dy="7" stdDeviation="4" flood-opacity=".5"/></filter>
+</defs>
+<g class="guide" id="dimensions"><path d="M0 -148V-186M2448 -148V-186M0 -170H2448M-148 0H-186M-148 1224H-186M-170 0V1224" fill="none" stroke="#77917b" stroke-width="2"/><text class="dim-label" x="1224" y="-190" text-anchor="middle">2,448 mm</text><text class="dim-label" transform="translate(-190 612) rotate(-90)" text-anchor="middle">1,224 mm</text></g>
+<rect x="-135" y="-120" width="2718" height="1494" rx="48" fill="#000" opacity=".3"/>
+<rect x="-130" y="-130" width="2708" height="1484" rx="42" fill="url(#wood)" stroke="#806a4c" stroke-width="3"/>
+<rect x="-74" y="-74" width="2596" height="1372" rx="7" fill="url(#rail)" stroke="#142b1e" stroke-width="5"/>
+<path d="M-74 -74L0 0M2522 -74L2448 0M-74 1298L0 1224M2522 1298L2448 1224" stroke="#173f2a" stroke-width="4"/>
+<rect x="0" y="0" width="2448" height="1224" fill="url(#felt)"/>
+<rect x="0" y="0" width="2448" height="1224" fill="none" stroke="#102e21" stroke-width="4" class="guide"/>
+<rect id="gridLayer" class="guide" width="2448" height="1224" fill="url(#grid)" visibility="hidden"/>
+<g id="diamonds" class="guide"></g>
+<g class="guide" fill="#e2f0d0" opacity=".2"><circle cx="612" cy="612" r="4"/><circle cx="1224" cy="612" r="4"/><circle cx="1836" cy="612" r="4"/></g>
+<text x="1224" y="1323" text-anchor="middle" fill="#acaa82" font-size="19" letter-spacing="9" class="guide">J U N ' S   C A R O M</text>
+<g id="trails" class="guide"></g><g id="aim" class="guide"><line id="aimLine" stroke="#e7edb1" stroke-width="3" stroke-dasharray="14 10"/><circle id="ghost" r="32.75" fill="#e7edb1" fill-opacity=".08" stroke="#e7edb1" stroke-width="2" stroke-dasharray="7 5"/><path id="cueStick" fill="none" stroke="#dbc397" stroke-width="10" stroke-linecap="round"/></g><g id="balls"></g>
+</svg></div>
+</section>
+<aside class="side control-deck" aria-label="샷 및 배치 컨트롤">
+<div class="side-top"><h2 id="selectionTitle">수구 선택</h2><p id="selectionHint">흰공 또는 노란공으로 샷을 쏘세요.</p><div class="ball-list" id="picks"></div></div>
+<section id="shotControls" class="control-section"><div class="aim-block"><div class="section-label">AIM / 오른쪽 0° · 위쪽 90°</div>
+<div class="angle-row"><button id="angleMinus" aria-label="각도 1도 감소">−</button><label>방향 <input id="angle" type="number" min="0" max="359.9" step="0.1" value="20" aria-label="샷 방향 각도"> °</label><button id="anglePlus" aria-label="각도 1도 증가">+</button></div>
+</div><div class="power-block"><label class="range-label" for="power">샷 세기 <strong id="powerValue">45%</strong></label><input id="power" type="range" min="1" max="100" value="45"><div class="range-note"><span>부드럽게</span><span id="launchSpeed">초속 1.73m</span><span>강하게</span></div>
+</div><div class="launch-block"><button id="shoot" class="primary shoot">↗ 샷 실행</button><div class="actions shot-actions"><button id="pause" disabled>일시정지</button><button id="replay" disabled>↻ 다시 보기</button></div><button id="restore" class="restore" disabled>↶ 샷 전 배치로 복원</button>
+</div></section>
+<section id="placementControls" class="control-section" hidden>
+<div class="section-label">POSITION / 공 중심 좌표</div><form id="positionForm"><div class="inputs"><label>X · 왼쪽에서<div class="input-wrap"><input id="xInput" type="number" step="any" required aria-label="왼쪽 쿠션에서 공 중심까지 mm"><span>mm</span></div></label><label>Y · 위쪽에서<div class="input-wrap"><input id="yInput" type="number" step="any" required aria-label="위쪽 쿠션에서 공 중심까지 mm"><span>mm</span></div></label></div><button class="primary" type="submit">좌표로 배치</button></form><div class="hint">공을 드래그하거나, 선택 후 빈 곳을 누르세요.<br>방향키 1mm · Shift + 방향키 10mm</div>
+<div class="dpad"><button type="button" data-dx="0" data-dy="-1" aria-label="위로 이동">↑</button><button type="button" data-dx="-1" data-dy="0" aria-label="왼쪽으로 이동">←</button><button type="button" data-dx="0" data-dy="1" aria-label="아래로 이동">↓</button><button type="button" data-dx="1" data-dy="0" aria-label="오른쪽으로 이동">→</button></div><label class="step">이동 단위 <select id="step"><option value="1">1 mm</option><option value="5" selected>5 mm</option><option value="10">10 mm</option></select></label>
+</section>
+
+
+<div class="actions edit-actions"><button id="undo" disabled>↶ 되돌리기</button><button id="reset">초기 배치</button></div><p id="status" role="status" aria-live="polite">흰공 선택됨 · 테이블을 눌러 조준하세요.</p>
+</aside>
+<section class="secondary-info" aria-label="샷 결과 및 상세 정보"><h2>샷 결과 · 상세 정보</h2><section class="telemetry"><div><span>시뮬레이션 시간</span><strong id="elapsed">0.00 s</strong></div><div><span>수구 속도</span><strong id="liveSpeed">0.00 m/s</strong></div><div><span>공 충돌 / 쿠션</span><strong id="hitCount">0 / 0</strong></div><div><span>수구 이동 거리</span><strong id="travelDistance">0.00 m</strong></div><div class="wide"><span>최근 쿠션 각도 · 법선 기준</span><strong id="reboundAngles">—</strong></div></section><div class="note"><span id="boardHint">테이블을 눌러 조준하세요. 조준선은 첫 접촉 지점까지 표시됩니다.</span><span id="scaleInfo">비율 계산 중</span></div>
+<div class="stats"><div class="stat"><span>경기면 · 쿠션 안쪽</span><strong>2,448 × 1,224 <small>mm</small></strong></div><div class="stat"><span>모든 공의 지름</span><strong>65.5 <small>mm / 4구용</small></strong></div><div class="stat"><span>크기 비율</span><strong>1 : 37.37 <small>공 지름 : 장변</small></strong></div></div>
+<div class="shot-report"><strong id="shotReportTitle">무회전 샷 연습</strong><span id="shotReport">경로의 점선은 조준선, 색 실선은 실제 계산된 이동 궤적입니다.</span></div><details id="physicsDetails"><summary>물리 설정 <span>조절 가능</span></summary><p>동일 질량의 원형 강체 · 충격량 기반 충돌 · 연속 충돌 검출 · 240Hz 고정 계산</p><label class="range-label" for="ballRestitution">공 반발계수 <strong id="ballRestitutionValue">0.96</strong></label><input id="ballRestitution" type="range" min="0.85" max="1" step="0.01" value="0.96"><label class="range-label" for="cushionRestitution">쿠션 반발계수 <strong id="cushionRestitutionValue">0.84</strong></label><input id="cushionRestitution" type="range" min="0.5" max="1" step="0.01" value="0.84"><label class="range-label" for="friction">천 감속 계수 μ <strong id="frictionValue">0.012</strong></label><input id="friction" type="range" min="0.003" max="0.04" step="0.001" value="0.012"><div class="hint">기본값은 연습용 가정값이며 실측값이 아닙니다.<br>반발계수 1은 탄성 충돌입니다. 감속 계수가 높을수록 빨리 멈춥니다. 쿠션의 접선 방향 속도는 유지합니다.</div><button id="physicsReset" class="restore">물리 설정 기본값</button></details></section>
+</main>
+<footer>물리 모델: 무회전 2차원 강체 근사이며, 회전·밀어치기·끌어치기·쿠션의 스핀 전달은 반영하지 않습니다. 실제 테이블에 맞춰 보정하지 않았으므로 연습용으로 사용하세요.<br>모델 참고: <a href="https://mechanicsmap.psu.edu/websites/11_impulse_momentum_particle/11-3_surface_collisions/surface_collisions.html" target="_blank" rel="noopener noreferrer">Penn State · 쿠션 반발계수</a> · <a href="https://openstax.org/books/college-physics-2e/pages/8-6-collisions-of-point-masses-in-two-dimensions" target="_blank" rel="noopener noreferrer">OpenStax · 2차원 충돌</a><br>화면에 맞춘 축소 모형입니다. 경기면과 공은 같은 축척이며, 테두리 디자인은 예시입니다. 공은 쿠션 밖으로 나가거나 서로 겹치지 않습니다.<br>규격 참고: <a href="https://kr.object.ncloudstorage.com/kbfdiv/2025_kbf_division_manual.pdf.pdf" target="_blank" rel="noopener noreferrer">대한당구연맹 2025 디비전리그 매뉴얼 · 4구 장비 규격</a> · 공 색상 구성은 요청에 맞췄습니다.</footer>
+<script id="physics-engine">
+/* Units: mm, seconds. Equal-mass, non-spinning disks. Effective cloth drag
+   approximates speed loss; these defaults are illustrative, not calibrated. */
+class CaromPhysics {
+  constructor(positions, config = {}) {
+    this.width = 2448; this.height = 1224; this.radius = 32.75;
+    this.config = { ballRestitution: .96, cushionRestitution: .84, friction: .012, ...config };
+    this.setPositions(positions);
+  }
+  setPositions(positions) {
+    this.balls = positions.map(b => ({ x: b.x, y: b.y, vx: 0, vy: 0 }));
+    this.time = 0; this.ballHits = 0; this.cushionHits = 0;
+    this.distance = this.balls.map(() => 0); this.events = []; this.lastRebound = null;
+    this.trails = this.balls.map(b => [{ x: b.x, y: b.y }]);
+  }
+  launch(index, degrees, speed) {
+    const a = degrees * Math.PI / 180;
+    this.balls[index].vx = Math.cos(a) * speed;
+    this.balls[index].vy = -Math.sin(a) * speed;
+  }
+  moving() { return this.balls.some(b => b.vx !== 0 || b.vy !== 0); }
+  record(force = false) {
+    this.balls.forEach((b, i) => {
+      const path = this.trails[i], p = path[path.length - 1];
+      if (Math.hypot(p.x - b.x, p.y - b.y) <= (force ? .00001 : 4)) return;
+      const point = { x: b.x, y: b.y };
+      // Keep straight segments compact, preserving every deflection vertex.
+      if (path.length >= 2) {
+        const prev = path[path.length - 2], ax = p.x - prev.x, ay = p.y - prev.y;
+        const bx = b.x - p.x, by = b.y - p.y;
+        if (Math.abs(ax * by - ay * bx) <= 1e-8 * Math.hypot(ax, ay) * Math.hypot(bx, by) && ax * bx + ay * by >= 0) {
+          path[path.length - 1] = point;
+          return;
+        }
+      }
+      path.push(point);
+    });
+  }
+  advance(dt) {
+    if (dt <= 0) return;
+    this.balls.forEach((b, i) => {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      this.distance[i] += Math.hypot(b.vx, b.vy) * dt;
+    });
+    this.record();
+  }
+  drag(dt) {
+    const loss = this.config.friction * 9810 * dt;
+    for (const b of this.balls) {
+      const speed = Math.hypot(b.vx, b.vy);
+      if (speed === 0) continue;
+      const next = Math.max(0, speed - loss), ratio = next / speed;
+      b.vx *= ratio; b.vy *= ratio;
+    }
+  }
+  pairTime(a, b, limit) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const vx = b.vx - a.vx, vy = b.vy - a.vy;
+    const approach = dx * vx + dy * vy;
+    if (approach >= -1e-7 * Math.hypot(dx, dy)) return null;
+    const c = dx * dx + dy * dy - (2 * this.radius) ** 2;
+    if (c <= 1e-6) return 0;
+    const v2 = vx * vx + vy * vy;
+    const discriminant = approach * approach - v2 * c;
+    if (discriminant < 0 || v2 < 1e-14) return null;
+    // Stable quadratic root for the first contact, including grazing impacts.
+    const t = c / (-approach + Math.sqrt(discriminant));
+    return t >= -1e-9 && t <= limit + 1e-9 ? Math.max(0, t) : null;
+  }
+  nextEvents(limit) {
+    let first = limit + 1; let events = [];
+    const add = (t, e) => {
+      if (t === null || t < -1e-9 || t > limit + 1e-9) return;
+      t = Math.max(0, Math.min(limit, t));
+      if (t < first - 1e-9) { first = t; events = [e]; }
+      else if (Math.abs(t - first) <= 1e-9) events.push(e);
+    };
+    this.balls.forEach((b, i) => {
+      const r = this.radius;
+      if (b.vx < -1e-7) add((r - b.x) / b.vx, { type: 'wall', i, axis: 'x', side: -1 });
+      if (b.vx > 1e-7) add((this.width - r - b.x) / b.vx, { type: 'wall', i, axis: 'x', side: 1 });
+      if (b.vy < -1e-7) add((r - b.y) / b.vy, { type: 'wall', i, axis: 'y', side: -1 });
+      if (b.vy > 1e-7) add((this.height - r - b.y) / b.vy, { type: 'wall', i, axis: 'y', side: 1 });
+      for (let j = i + 1; j < this.balls.length; j++) {
+        add(this.pairTime(b, this.balls[j], limit), { type: 'ball', i, j });
+      }
+    });
+    return events.length ? { time: first, events } : null;
+  }
+  resolvePair(i, j) {
+    const a = this.balls[i], b = this.balls[j];
+    const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
+    const nx = dist > 1e-10 ? dx / dist : 1, ny = dist > 1e-10 ? dy / dist : 0;
+    const normalSpeed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (normalSpeed >= -1e-7) return false;
+    // Equal masses: impulse/m = -(1+e) * relativeNormalSpeed / 2.
+    const impulse = -(1 + this.config.ballRestitution) * normalSpeed / 2;
+    a.vx -= impulse * nx; a.vy -= impulse * ny;
+    b.vx += impulse * nx; b.vy += impulse * ny;
+    this.ballHits++;
+    this.events.push({ type: 'ball', i, j, time: this.time });
+    return true;
+  }
+  resolveWall(e) {
+    const b = this.balls[e.i], key = e.axis === 'x' ? 'vx' : 'vy';
+    if (b[key] * e.side <= 1e-7) return false;
+    const vn = Math.abs(b[key]), vt = Math.abs(b[key === 'vx' ? 'vy' : 'vx']);
+    b[e.axis] = e.side < 0 ? this.radius : (e.axis === 'x' ? this.width : this.height) - this.radius;
+    b[key] *= -this.config.cushionRestitution;
+    // Tangential velocity is preserved: no cushion spin/throw is modeled.
+    this.lastRebound = {
+      incoming: Math.atan2(vt, vn) * 180 / Math.PI,
+      outgoing: Math.atan2(vt, Math.abs(b[key])) * 180 / Math.PI,
+      i: e.i
+    };
+    this.cushionHits++;
+    this.events.push({ ...e, time: this.time });
+    return true;
+  }
+  correctPositions() {
+    const r = this.radius, diameter = 2 * r;
+    // Iterative geometric correction is only for round-off / simultaneous contacts.
+    for (let k = 0; k < 24; k++) {
+      let error = 0;
+      for (let i = 0; i < this.balls.length; i++) {
+        const a = this.balls[i];
+        a.x = Math.max(r, Math.min(this.width - r, a.x));
+        a.y = Math.max(r, Math.min(this.height - r, a.y));
+        for (let j = i + 1; j < this.balls.length; j++) {
+          const b = this.balls[j], dx = b.x - a.x, dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy), overlap = diameter - dist;
+          if (overlap <= 1e-8) continue;
+          error = Math.max(error, overlap);
+          const nx = dist > 1e-10 ? dx / dist : 1, ny = dist > 1e-10 ? dy / dist : 0;
+          a.x -= nx * overlap / 2; a.y -= ny * overlap / 2;
+          b.x += nx * overlap / 2; b.y += ny * overlap / 2;
+        }
+      }
+      if (error < 1e-7) break;
+    }
+    for (const b of this.balls) {
+      b.x = Math.max(r, Math.min(this.width - r, b.x));
+      b.y = Math.max(r, Math.min(this.height - r, b.y));
+    }
+  }
+  step(dt = 1 / 240) {
+    this.drag(dt / 2);
+    let remaining = dt, iterations = 0;
+    while (remaining > 1e-10) {
+      if (++iterations > 256) throw new Error('동시 충돌 계산 한도를 초과했습니다. 배치를 조금 바꿔 다시 시도하세요.');
+      const next = this.nextEvents(remaining);
+      if (!next) { this.advance(remaining); this.time += remaining; remaining = 0; break; }
+      this.advance(next.time); this.time += next.time; remaining -= next.time;
+      this.record(true);
+      for (const e of next.events) {
+        if (e.type === 'ball') this.resolvePair(e.i, e.j);
+        else this.resolveWall(e);
+      }
+      this.correctPositions();
+    }
+    this.drag(dt / 2);
+    // Negligible residual velocity is removed to terminate a shot cleanly.
+    for (const b of this.balls) if (Math.hypot(b.vx, b.vy) < 1) { b.vx = 0; b.vy = 0; }
+    if (!this.moving()) this.record(true);
+  }
+}
+globalThis.CaromPhysics = CaromPhysics;
+
+</script>
+<script id="app">
+(() => {
+  'use strict';
+  const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
+  const $ = id => document.getElementById(id), svg = $('board'), status = $('status');
+  const xi = $('xInput'), yi = $('yInput');
+  const meta = [
+    { name: '흰공', fill: 'white', color: '#f4f4e7', x: 612, y: 612 },
+    { name: '적구 ①', fill: 'red', color: '#ef4940', x: 1836, y: 612 },
+    { name: '적구 ②', fill: 'red', color: '#ef4940', x: 1224, y: 360 },
+    { name: '노란공', fill: 'yellow', color: '#f4c628', x: 1224, y: 864 }
+  ];
+  let engine = new CaromPhysics(meta), mode = 'shot', state = 'ready', selected = 0, cue = 0;
+  let drag = null, lastShot = null, history = [], raf = 0, previousTime = null, accumulator = 0;
+  const nodes = [], picks = [], paths = [];
+  const busy = () => state === 'running' || state === 'paused';
+  const snapshot = () => engine.balls.map(b => ({ x: b.x, y: b.y }));
+  const angle = () => ((Number($('angle').value) || 0) % 360 + 360) % 360;
+  const power = () => Math.max(1, Math.min(100, Number($('power').value) || 45));
+  const speed = () => 150 + 35 * power();
+  const configs = () => ({ ballRestitution: +$('ballRestitution').value, cushionRestitution: +$('cushionRestitution').value, friction: +$('friction').value });
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  for (let i = 1; i < 8; i++) for (const y of [-100, H + 100]) el('path', { d: `M${i * 306} ${y - 7}l7 7-7 7-7-7z`, class: 'diamond' }, $('diamonds'));
+  for (let i = 1; i < 4; i++) for (const x of [-100, W + 100]) el('path', { d: `M${x} ${i * 306 - 7}l7 7-7 7-7-7z`, class: 'diamond' }, $('diamonds'));
+  meta.forEach((m, i) => {
+    paths.push(el('path', { stroke: m.color }, $('trails')));
+    const g = el('g', { class: 'ball', tabindex: 0, role: 'button' }, $('balls'));
+    el('circle', { r: R + 12, class: 'focus-ring' }, g);
+    el('circle', { r: R, fill: `url(#${m.fill})`, filter: 'url(#shadow)' }, g);
+    el('circle', { cx: -10, cy: -14, r: 6, fill: '#fff', opacity: '.45', 'pointer-events': 'none' }, g);
+    const label = el('text', { y: 70, 'text-anchor': 'middle', fill: '#e0e9d7', 'font-size': 25, 'font-family': 'system-ui', class: 'ball-label', 'pointer-events': 'none' }, g);
+    label.textContent = m.name;
+    el('circle', { r: R + 8, fill: 'transparent', class: 'hit' }, g);
+    nodes.push(g);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pick';
+    btn.innerHTML = `<span class="swatch" style="background:${m.color}"></span>${m.name}`;
+    btn.onclick = () => choose(i); $('picks').appendChild(btn); picks.push(btn);
+    g.addEventListener('focus', () => { if (!busy() && (mode === 'place' || i === 0 || i === 3)) choose(i, false); });
+    g.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(i); }
+    });
+    g.addEventListener('pointerdown', e => {
+      if (busy() || drag || e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      const p = point(e);
+      if (mode === 'shot') {
+        if (i === 0 || i === 3) choose(i); else aimAt(p);
+        drag = { id: e.pointerId, type: 'aim' };
+      } else {
+        choose(i);
+        drag = { id: e.pointerId, type: 'place', start: snapshot(), dx: p.x - engine.balls[i].x, dy: p.y - engine.balls[i].y };
+        g.classList.add('dragging');
+      }
+      svg.setPointerCapture(e.pointerId);
+    });
+  });
+  function remember(before) {
+    if (JSON.stringify(before) === JSON.stringify(snapshot())) return;
+    history.push(before); if (history.length > 100) history.shift();
+  }
+  function choose(i, announce = true) {
+    if (busy() || (mode === 'shot' && i !== 0 && i !== 3)) return;
+    selected = i; if (i === 0 || i === 3) cue = i;
+    if (announce) status.textContent = meta[i].name + (mode === 'shot' ? ' 수구 선택됨' : ' 선택됨');
+    render();
+  }
+  function loadPositions(positions) { engine.setPositions(positions); state = 'ready'; }
+  function valid(x, y, idx) {
+    return x >= R - .0001 && x <= W - R + .0001 && y >= R - .0001 && y <= H - R + .0001 && engine.balls.every((b, j) => j === idx || Math.hypot(x - b.x, y - b.y) >= D - .0001);
+  }
+  function place(x, y) {
+    if (busy() || mode !== 'place' || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const b = engine.balls[selected], wanted = { x, y };
+    for (let k = 0; k < 40; k++) {
+      x = Math.max(R, Math.min(W - R, x)); y = Math.max(R, Math.min(H - R, y));
+      for (let j = 0; j < engine.balls.length; j++) {
+        if (j === selected) continue;
+        const o = engine.balls[j], dx = x - o.x, dy = y - o.y, dist = Math.hypot(dx, dy);
+        if (dist < D) {
+          const a = dist > 1e-8 ? Math.atan2(dy, dx) : Math.atan2(b.y - o.y, b.x - o.x);
+          x = o.x + Math.cos(a) * D; y = o.y + Math.sin(a) * D;
+        }
+      }
+      if (valid(x, y, selected)) break;
+    }
+    if (valid(x, y, selected)) {
+      const s = snapshot(); s[selected] = { x, y }; loadPositions(s);
+      status.textContent = Math.hypot(x - wanted.x, y - wanted.y) > .05 ? '쿠션 또는 다른 공에 맞춰 위치를 조정했습니다.' : meta[selected].name + ' 배치됨';
+      $('shotReportTitle').textContent = '배치 변경됨'; $('shotReport').textContent = '샷 모드로 전환한 뒤 방향과 세기를 정하세요.';
+    } else status.textContent = '공이 겹칩니다. 조금 옆으로 옮겨주세요.';
+    render();
+  }
+  function setMode(next) {
+    if (busy()) return;
+    mode = next; if (mode === 'shot') selected = cue;
+    status.textContent = mode === 'shot' ? '테이블을 눌러 조준한 뒤 샷을 실행하세요.' : '공을 드래그하거나 좌표를 입력해 배치하세요.';
+    render();
+  }
+  function point(e) { return new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); }
+  function setAngle(value) { $('angle').value = +(((value % 360) + 360) % 360).toFixed(1); render(); }
+  function aimAt(p) {
+    const b = engine.balls[cue];
+    if (Math.hypot(p.x - b.x, p.y - b.y) < 1) return;
+    setAngle(Math.atan2(b.y - p.y, p.x - b.x) * 180 / Math.PI);
+  }
+  function renderAim() {
+    const show = mode === 'shot' && !busy(); $('aim').setAttribute('visibility', show ? 'visible' : 'hidden');
+    if (!show) return;
+    const b = engine.balls[cue], a = angle() * Math.PI / 180, dx = Math.cos(a), dy = -Math.sin(a);
+    let t = Infinity;
+    if (dx > 1e-9) t = Math.min(t, (W - R - b.x) / dx);
+    if (dx < -1e-9) t = Math.min(t, (R - b.x) / dx);
+    if (dy > 1e-9) t = Math.min(t, (H - R - b.y) / dy);
+    if (dy < -1e-9) t = Math.min(t, (R - b.y) / dy);
+    engine.balls.forEach((o, i) => {
+      if (i === cue) return;
+      const ox = o.x - b.x, oy = o.y - b.y, along = ox * dx + oy * dy;
+      const discriminant = D * D - (ox * ox + oy * oy - along * along);
+      if (along >= 0 && discriminant >= 0) {
+        const hit = along - Math.sqrt(discriminant);
+        if (hit >= -1e-7) t = Math.min(t, Math.max(0, hit));
+      }
+    });
+    t = Math.max(0, t);
+    const x = b.x + t * dx, y = b.y + t * dy;
+    for (const [key, value] of Object.entries({ x1: b.x, y1: b.y, x2: x, y2: y })) $('aimLine').setAttribute(key, value);
+    $('ghost').setAttribute('cx', x); $('ghost').setAttribute('cy', y);
+    const back = R + 30 + power() * .6;
+    $('cueStick').setAttribute('d', `M${b.x - dx * back} ${b.y - dy * back}l${-dx * 275} ${-dy * 275}`);
+  }
+  function render() {
+    const locked = busy();
+    engine.balls.forEach((b, i) => {
+      const g = nodes[i];
+      g.setAttribute('transform', `translate(${b.x} ${b.y})`);
+      g.classList.toggle('selected', i === selected); g.classList.toggle('simulating', locked);
+      g.setAttribute('aria-label', `${meta[i].name}, X ${b.x.toFixed(1)}, Y ${b.y.toFixed(1)} mm`);
+      g.setAttribute('aria-disabled', String(locked || (mode === 'shot' && i !== 0 && i !== 3)));
+      picks[i].setAttribute('aria-pressed', String(i === selected)); picks[i].disabled = locked || (mode === 'shot' && i !== 0 && i !== 3);
+      const trail = engine.trails[i];
+      paths[i].setAttribute('d', trail.map((p, j) => `${j ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('') + `L${b.x.toFixed(2)} ${b.y.toFixed(2)}`);
+    });
+    xi.value = +engine.balls[selected].x.toFixed(2); yi.value = +engine.balls[selected].y.toFixed(2);
+    $('shotMode').setAttribute('aria-pressed', String(mode === 'shot')); $('placeMode').setAttribute('aria-pressed', String(mode === 'place'));
+    $('shotMode').disabled = locked; $('placeMode').disabled = locked;
+    $('shotControls').hidden = mode !== 'shot'; $('placementControls').hidden = mode !== 'place';
+    $('selectionTitle').textContent = mode === 'shot' ? '수구 선택' : '공 배치';
+    $('selectionHint').textContent = mode === 'shot' ? '흰공 또는 노란공으로 샷을 쏘세요.' : '옮길 공을 선택하세요. 적구도 이동할 수 있습니다.';
+    $('modeLabel').textContent = mode === 'shot' ? '샷 모드' : '배치 모드';
+    $('boardHint').textContent = locked ? '물리 계산 중 · 복원 버튼으로 샷 전 배치로 돌아갈 수 있습니다.' : mode === 'shot' ? '테이블을 눌러 조준하세요. 점선은 첫 접촉까지의 조준선입니다.' : '공을 끌거나, 선택 후 빈 곳을 눌러 배치하세요.';
+    svg.parentElement.classList.toggle('shot-mode', mode === 'shot');
+    $('engineState').textContent = { ready: mode === 'shot' ? '조준 중' : '배치 중', running: '● 시뮬레이션 중', paused: 'Ⅱ 일시정지', finished: '샷 완료' }[state];
+    $('shoot').disabled = locked; $('pause').disabled = !locked;
+    $('pause').textContent = state === 'paused' ? '▶ 계속' : 'Ⅱ 일시정지';
+    $('replay').disabled = !lastShot || locked; $('restore').disabled = !lastShot;
+    $('undo').disabled = locked || !history.length; $('reset').disabled = locked;
+    for (const id of ['angle', 'angleMinus', 'anglePlus', 'power', 'ballRestitution', 'cushionRestitution', 'friction', 'physicsReset']) $(id).disabled = locked;
+    $('powerValue').textContent = power() + '%'; $('launchSpeed').textContent = `초속 ${(speed() / 1000).toFixed(2)}m`;
+    for (const id of ['ballRestitution', 'cushionRestitution', 'friction']) $(id + 'Value').textContent = (+$(id).value).toFixed(id === 'friction' ? 3 : 2);
+    const trackedCue = lastShot && state !== 'ready' ? lastShot.cue : cue, ball = engine.balls[trackedCue];
+    $('elapsed').textContent = engine.time.toFixed(2) + ' s'; $('liveSpeed').textContent = (Math.hypot(ball.vx, ball.vy) / 1000).toFixed(2) + ' m/s';
+    $('hitCount').textContent = engine.ballHits + ' / ' + engine.cushionHits;
+    $('travelDistance').textContent = (engine.distance[trackedCue] / 1000).toFixed(2) + ' m';
+    $('reboundAngles').textContent = engine.lastRebound ? `입사 ${engine.lastRebound.incoming.toFixed(1)}° → 반사 ${engine.lastRebound.outgoing.toFixed(1)}°` : '—';
+    renderAim();
+  }
+  function finish() {
+    state = 'finished'; engine.record(true); remember(lastShot.positions);
+    const shotCue = lastShot.cue;
+    const touches = engine.events.filter(e => e.type === 'ball' && (e.i === shotCue || e.j === shotCue)).map(e => meta[e.i === shotCue ? e.j : e.i].name);
+    $('shotReportTitle').textContent = `${meta[shotCue].name} 샷 완료 · ${engine.time.toFixed(2)}초`;
+    $('shotReport').textContent = (touches.length ? '수구 접촉 순서: ' + touches.join(' → ') : '수구와 다른 공의 접촉 없음') + ` / 전체 공 충돌 ${engine.ballHits}회 · 전체 쿠션 ${engine.cushionHits}회`;
+    status.textContent = '샷 완료 · 다시 보거나 샷 전 배치로 복원할 수 있습니다.'; render();
+  }
+  function frame(timestamp) {
+    if (state !== 'running') return;
+    if (previousTime === null) previousTime = timestamp;
+    accumulator += Math.min((timestamp - previousTime) / 1000, .25); previousTime = timestamp;
+    try {
+      while (accumulator >= DT && state === 'running') {
+        engine.step(DT); accumulator -= DT;
+        if (!engine.moving()) { finish(); break; }
+      }
+    } catch (error) {
+      state = 'paused'; status.textContent = error.message + ' 복원 버튼으로 돌아갈 수 있습니다.'; render(); return;
+    }
+    render(); if (state === 'running') raf = requestAnimationFrame(frame);
+  }
+  function startShot(replaying = false) {
+    if (busy() || drag) return;
+    if (replaying && !lastShot) return;
+    if (!replaying) lastShot = { positions: snapshot(), cue, angle: angle(), power: power(), config: configs() };
+    else {
+      cue = lastShot.cue; $('angle').value = lastShot.angle; $('power').value = lastShot.power;
+      for (const [key, value] of Object.entries(lastShot.config)) $(key).value = value;
+    }
+    selected = cue = lastShot.cue; mode = 'shot'; engine.config = { ...lastShot.config }; engine.setPositions(lastShot.positions);
+    engine.launch(cue, lastShot.angle, 150 + 35 * lastShot.power);
+    state = 'running'; previousTime = null; accumulator = 0;
+    $('shotReportTitle').textContent = replaying ? '직전 샷 다시 보기' : '샷 진행 중';
+    $('shotReport').textContent = `${meta[cue].name} · 방향 ${lastShot.angle.toFixed(1)}° · 세기 ${lastShot.power}% · 무회전`;
+    status.textContent = '공의 충돌, 쿠션 반사, 천 감속을 계산하고 있습니다.';
+    render(); raf = requestAnimationFrame(frame);
+  }
+  function pause() {
+    if (!busy()) return;
+    if (state === 'running') {
+      state = 'paused'; cancelAnimationFrame(raf); status.textContent = '일시정지됨 · 계속 또는 복원을 누르세요.';
+    } else {
+      state = 'running'; previousTime = null; status.textContent = '시뮬레이션을 계속합니다.'; raf = requestAnimationFrame(frame);
+    }
+    render();
+  }
+  function restoreShot() {
+    if (!lastShot) return;
+    cancelAnimationFrame(raf); const before = snapshot(); loadPositions(lastShot.positions); remember(before);
+    cue = selected = lastShot.cue; $('angle').value = lastShot.angle; $('power').value = lastShot.power;
+    for (const [key, value] of Object.entries(lastShot.config)) $(key).value = value;
+    status.textContent = '샷 전 배치로 복원했습니다. 방향과 세기를 바꿔 비교해보세요.';
+    $('shotReportTitle').textContent = '샷 전 배치 복원'; $('shotReport').textContent = '동일한 배치에서 다른 샷을 시도할 수 있습니다.';
+    render();
+  }
+  svg.addEventListener('pointerdown', e => {
+    if (busy() || drag || e.button !== 0) return;
+    const p = point(e); if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) return;
+    e.preventDefault();
+    if (mode === 'shot') { aimAt(p); drag = { id: e.pointerId, type: 'aim' }; svg.setPointerCapture(e.pointerId); }
+    else { const before = snapshot(); place(p.x, p.y); remember(before); render(); }
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId || busy()) return;
+    const p = point(e);
+    if (drag.type === 'aim') aimAt(p); else place(p.x - drag.dx, p.y - drag.dy);
+  });
+  function endDrag(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const previous = drag; drag = null;
+    if (previous.type === 'place') remember(previous.start);
+    nodes.forEach(n => n.classList.remove('dragging'));
+    if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+    render();
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(event, endDrag);
+  $('positionForm').addEventListener('submit', e => { e.preventDefault(); const before = snapshot(); place(xi.valueAsNumber, yi.valueAsNumber); remember(before); render(); });
+  function nudge(dx, dy, step) { if (busy() || mode !== 'place') return; const before = snapshot(), b = engine.balls[selected]; place(b.x + dx * step, b.y + dy * step); remember(before); render(); }
+  document.querySelectorAll('[data-dx]').forEach(btn => btn.onclick = () => nudge(+btn.dataset.dx, +btn.dataset.dy, +$('step').value));
+  document.addEventListener('keydown', e => {
+    if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) || drag || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space' && mode === 'shot') { e.preventDefault(); busy() ? pause() : startShot(); return; }
+    if (busy()) return;
+    if (mode === 'shot' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); setAngle(angle() + (e.key === 'ArrowLeft' ? 1 : -1) * (e.shiftKey ? 5 : .2)); return; }
+    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (mode === 'place' && directions[e.key]) { e.preventDefault(); nudge(...directions[e.key], e.shiftKey ? 10 : 1); }
+  });
+  $('shotMode').onclick = () => setMode('shot'); $('placeMode').onclick = () => setMode('place');
+  $('shoot').onclick = () => startShot(); $('replay').onclick = () => startShot(true); $('restore').onclick = restoreShot; $('pause').onclick = pause;
+  $('angleMinus').onclick = () => setAngle(angle() - 1); $('anglePlus').onclick = () => setAngle(angle() + 1);
+  $('angle').oninput = renderAim; $('angle').onchange = () => setAngle(angle());
+  for (const id of ['power', 'ballRestitution', 'cushionRestitution', 'friction']) $(id).oninput = render;
+  $('physicsReset').onclick = () => { if (busy()) return; $('ballRestitution').value = .96; $('cushionRestitution').value = .84; $('friction').value = .012; render(); };
+  $('undo').onclick = () => {
+    if (busy() || !history.length) return;
+    loadPositions(history.pop()); status.textContent = '이전 배치로 되돌렸습니다.';
+    $('shotReportTitle').textContent = '배치 되돌림'; $('shotReport').textContent = '방향과 세기를 조절해 다시 시도하세요.'; render();
+  };
+  $('reset').onclick = () => {
+    if (busy()) return;
+    const before = snapshot(); loadPositions(meta); remember(before); selected = cue = 0;
+    status.textContent = '처음 배치로 돌아왔습니다.'; $('shotReportTitle').textContent = '초기 배치'; $('shotReport').textContent = '공 배치 모드에서 원하는 형태로 변경할 수 있습니다.'; render();
+  };
+  $('gridCheck').onchange = e => $('gridLayer').setAttribute('visibility', e.target.checked ? 'visible' : 'hidden');
+  $('dimCheck').onchange = e => $('dimensions').setAttribute('visibility', e.target.checked ? 'visible' : 'hidden');
+  $('trailCheck').onchange = e => $('trails').setAttribute('visibility', e.target.checked ? 'visible' : 'hidden');
+  $('labelCheck').onchange = e => document.querySelectorAll('.ball-label').forEach(n => n.style.display = e.target.checked ? '' : 'none');
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'running') pause(); });
+  function resize() {
+    const matrix = svg.getScreenCTM(); if (!matrix || !matrix.a) return;
+    const scale = matrix.a;
+    $('scaleInfo').textContent = `경기면과 공 동일 축척 · 공 지름 ${(D * scale).toFixed(1)}px`;
+    nodes.forEach(n => n.querySelector('.hit').setAttribute('r', Math.max(R + 5, 16 / scale)));
+  }
+  new ResizeObserver(resize).observe(svg); render(); resize();
+})();
+
+</script>
+</body></html>

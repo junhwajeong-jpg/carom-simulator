@@ -1,0 +1,33 @@
+"""Jun's Carom 모바일 빌드.
+
+사용법:  python3 build/build.py
+  original/web-original.html 의 물리 엔진(<script id="physics-engine">)을 한 글자도 바꾸지 않고 꺼내
+  src/app.template.html 에 끼워 넣고, 미션 규칙(src/mission-core.js)과 미션 데이터(missions/missions.json)를
+  합치고 회전 물리 엔진(src/spin-engine.js)을 더해 dist/index.html 을 만듭니다. dist/ 의 나머지 파일(sw.js, manifest, 아이콘)은 그대로 둡니다.
+"""
+import re, sys, json, hashlib, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+src = (ROOT / 'original' / 'web-original.html').read_text(encoding='utf-8')
+tpl = (ROOT / 'src' / 'app.template.html').read_text(encoding='utf-8')
+engine = re.search(r'<script id="physics-engine">(.*?)</script>', src, re.S).group(1)
+print('engine sha256', hashlib.sha256(engine.encode()).hexdigest())
+assert tpl.count('/*__ENGINE__*/') == 1
+base = tpl.replace('/*__ENGINE__*/', engine)
+core = (ROOT / 'src' / 'mission-core.js').read_text(encoding='utf-8')
+spin = (ROOT / 'src' / 'spin-engine.js').read_text(encoding='utf-8')            # 회전 물리(베타) 엔진
+assert base.count('/*__SPIN_ENGINE__*/') == 1
+base = base.replace('/*__SPIN_ENGINE__*/', spin)
+missions = json.loads((ROOT / 'missions' / 'missions.json').read_text(encoding='utf-8'))
+for m in missions: m.pop('win', None); m.pop('measure', None)      # 난이도 측정값은 앱에 싣지 않음
+assert base.count('/*__MISSION_CORE__*/') == 1 and base.count('/*__MISSIONS__*/[]') == 1
+base = base.replace('/*__MISSION_CORE__*/', core).replace('/*__MISSIONS__*/[]', json.dumps(missions, ensure_ascii=False, separators=(',', ':')))
+# 빌드 번호: 내용이 같으면 번호도 같습니다. 앱의 업데이트 확인이 이 번호를 비교합니다.
+build_id = (sys.argv[1] if len(sys.argv) > 1 else '') or hashlib.sha256(base.encode()).hexdigest()[:8]
+base = base.replace('__BUILD_ID__', build_id)
+links = '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="icon" type="image/png" href="icon-192.png">'
+sw = "if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});"
+out = base.replace('<!--PWA_LINKS-->', links).replace('/*__SW__*/', sw).replace('/*__UPDATES__*/false', "('serviceWorker' in navigator)")
+(ROOT / 'dist').mkdir(exist_ok=True)
+(ROOT / 'dist' / 'index.html').write_text(out, encoding='utf-8')
+(ROOT / 'build' / 'engine.js').write_text(engine, encoding='utf-8')   # 미션 탐색기(missions/gen.cjs)가 사용
+print('missions', len(missions), '| build', build_id, '| dist/index.html', len(out.encode()), 'bytes', hashlib.sha256(out.encode()).hexdigest()[:16])
