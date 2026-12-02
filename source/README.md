@@ -1,4 +1,4 @@
-# Jun's Carom 모바일 — 소스 (mobile 2.1, build c3f5d0bd)
+# Jun's Carom 모바일 — 소스 (mobile 2.2, build ba1aaa05)
 
 실행 주소: https://junhwajeong-jpg.github.io/carom-simulator/
 저장소: https://github.com/junhwajeong-jpg/carom-simulator
@@ -6,7 +6,7 @@
 이 `source/` 폴더가 소스이고, 실제 서비스 파일(index.html, sw.js, manifest, 아이콘)은 저장소 최상위에 있습니다.
 
 `source/` 안에서 `python3 build/build.py` 를 실행하면 `dist/index.html` 이 만들어지며,
-현재 서비스 중인 파일과 바이트 단위로 같습니다 (sha256 1310708da0766ff6…).
+현재 서비스 중인 파일과 바이트 단위로 같습니다 (sha256 b28278a358f5e297…).
 
 ## 폴더
 
@@ -51,5 +51,6 @@ python3 build/build.py
 ## 알아둘 점
 
 - 클래식은 무회전 2D, 회전 물리(베타)는 당점에 따른 미끄럼·구름과 쿠션 마찰을 더한 모델이며 둘 다 240Hz 고정 계산입니다. 미션은 클래식으로 판정합니다.
-- 회전 엔진 기본값은 문헌 범위 값을 기준 샷(최대 세기 1/3 두께 약 1.4바퀴·얇게 약 1.9바퀴, 장축 왕복 1팁당 약 0.7칸)에 맞춘 추정값입니다. 미리보기와 미션 판정은 같은 엔진을 그대로 돌려서 얻습니다.
+- 회전 엔진 기본값은 문헌 범위 값을 기준 샷(최대 세기 1/3 두께 약 1.5바퀴·얇게 약 1.8바퀴, 장축 왕복 1팁당 약 0.7칸)에 맞춘 추정값입니다. 미리보기와 미션 판정은 같은 엔진을 그대로 돌려서 얻습니다.
 - 진행 기록과 배치는 기기의 localStorage 에만 저장됩니다 (`jun-carom-mobile-v1`, `jun-carom-progress-v1`).
+- 2.2: 회전 엔진은 공이 움직이기 시작해 `slideLimit`(기본 1070mm)을 지나면 구름 상태로 고정합니다(미끄러짐·밀림 없음, 좌우 회전 유지). 대결 모드 흐름 시험은 `tests/e2e4.py` 입니다.
