@@ -23,7 +23,7 @@ assert base.count('/*__MISSION_CORE__*/') == 1 and base.count('/*__MISSIONS__*/[
 base = base.replace('/*__MISSION_CORE__*/', core).replace('/*__MISSIONS__*/[]', json.dumps(missions, ensure_ascii=False, separators=(',', ':')))
 # 캐릭터 표정 그림(src/faces/*.webp)을 파일 안에 그대로 넣습니다. 그림을 바꾸려면 같은 이름의 webp 로 교체합니다.
 import base64
-faces = {k: 'data:image/webp;base64,' + base64.b64encode((ROOT / 'src' / 'faces' / f'{k}.webp').read_bytes()).decode() for k in ['idle', 'score', 'fail', 'smoke', 'win', 'hurry', 'stop', 'winner']}
+faces = {k: 'data:image/webp;base64,' + base64.b64encode((ROOT / 'src' / 'faces' / f'{k}.webp').read_bytes()).decode() for k in ['idle', 'score', 'fail', 'smoke', 'win', 'hurry', 'stop', 'sleep', 'winner']}
 assert base.count('/*__FACES__*/{}') == 1
 base = base.replace('/*__FACES__*/{}', json.dumps(faces, separators=(',', ':')))
 # 빌드 번호: 내용이 같으면 번호도 같습니다. 앱의 업데이트 확인이 이 번호를 비교합니다.

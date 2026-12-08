@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # the watcher's own clock running out does nothing
     S(B, "()=>__carom.rush(300)"); B.wait_for_timeout(1500); res['watcher_cannot_time_out'] = S(B, ST)['turn'] == 0 and S(A, ST)['turn'] == 0 and S(B, "()=>__carom.say") == ''
     # the shooter's clock: hurry face only on the shooter's phone, then the turn passes on both
-    S(A, "()=>__carom.rush(3000)"); A.wait_for_timeout(900); res['hurry'] = [S(A, "()=>__carom.face"), S(A, "()=>__carom.say"), S(B, "()=>__carom.face")]
+    S(A, "()=>__carom.rush(3000)"); A.wait_for_timeout(900); res['hurry'] = [S(A, "()=>__carom.face"), S(A, "()=>__carom.say"), S(A, "()=>__carom.siren")[0] > 0, S(B, "()=>__carom.face"), S(B, "()=>__carom.siren")[0]]
     assert wait(A, "()=>__carom.duel.turn===1", 6000) and wait(B, "()=>__carom.duel.turn===1&&__carom.net.seq===1", 6000)
     A.wait_for_timeout(300); a, g = S(A, ST), S(B, ST); res['timeout'] = [same(a, g), a['s'], a['f'], a['inn'], a['last'], g['last'], g['mine'], g['left'] > 15]
     # play goes on: the guest shoots, both phones agree
