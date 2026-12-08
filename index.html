@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="c9c115c7">
+<meta name="app-build" content="0c0c045c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -985,7 +985,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 3.3', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 3.5', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
@@ -1136,13 +1136,14 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 
   /* ---------- prediction: the real engine, run ahead to the cue ball's 2nd collision ---------- */
   function predict() {
-    const frac = duelFrac() || (answerOn() ? 1 : 0), key = JSON.stringify([engine.balls.map(b => [b.x, b.y]), cue, angleDeg, powerPct, cfg, kind, tipA, tipB, frac]);
+    const ansMode = !duelFrac() && answerOn(), frac = duelFrac() || (ansMode ? 1 : 0), key = JSON.stringify([engine.balls.map(b => [b.x, b.y]), cue, angleDeg, powerPct, cfg, kind, tipA, tipB, frac]);
     if (key === predictionKey) return prediction;
-    const sim = make(snapshot(), { ...cfg }), c = cue, hits = [];
+    const sim = make(snapshot(), { ...cfg }), c = cue, hits = [], redsHit = []; let scoreAt = null;
     const pair = sim.resolvePair, wall = sim.resolveWall;
     sim.resolvePair = function (i, j) {
       const ok = pair.call(this, i, j);
       if (ok && (i === c || j === c) && hits.length < 2) hits.push({ kind: 'ball', other: i === c ? j : i, x: this.balls[c].x, y: this.balls[c].y });
+      if (ok && ansMode && (i === c || j === c)) { const o = i === c ? j : i; if ((o === 1 || o === 2) && !redsHit.includes(o)) { redsHit.push(o); if (redsHit.length === 2) scoreAt = { x: this.balls[c].x, y: this.balls[c].y }; } }
       return ok;
     };
     sim.resolveWall = function (e) {
@@ -1162,7 +1163,9 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
       try { sim.record(true); } catch (error) { /* keep what was recorded */ }
       const tr = sim.trails[c], acc = [0]; let total = 0;
       for (let i = 1; i < tr.length; i++) { total += Math.hypot(tr[i].x - tr[i - 1].x, tr[i].y - tr[i - 1].y); acc.push(total); }
-      const limit = total * frac; let k = acc.findIndex(v => v >= limit - 1e-9); if (k < 1) k = Math.min(1, tr.length - 1);
+      // a shown answer is drawn up to the moment it scores, not through the cue ball's run-out afterwards
+      const k2 = scoreAt ? tr.findIndex(q => Math.hypot(scoreAt.x - q.x, scoreAt.y - q.y) < 1e-4) : -1;
+      const limit = k2 > 0 ? acc[k2] : total * frac; let k = acc.findIndex(v => v >= limit - 1e-9); if (k < 1) k = Math.min(1, tr.length - 1);
       const path = tr.slice(0, k + 1).map(q => ({ x: q.x, y: q.y }));
       if (k > 0 && acc[k] > limit && acc[k] > acc[k - 1]) { const u = (limit - acc[k - 1]) / (acc[k] - acc[k - 1]); path[k] = { x: tr[k - 1].x + (tr[k].x - tr[k - 1].x) * u, y: tr[k - 1].y + (tr[k].y - tr[k - 1].y) * u }; }
       const last = path[path.length - 1] || points[0], end = { kind: 'stop', x: last.x, y: last.y }, h0 = hits[0] ? at(hits[0], 1) : -1;
@@ -1765,7 +1768,10 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
       }
       if (hit.length < 2 && w1 + w2 > 7) return null;   // too many cushions to be a useful answer
     }
-    return hit.length === 2 ? { first: hit[0], w1, w2 } : null;
+    if (hit.length !== 2) return null;
+    // what is left for the next shot: the widest gap among the cue ball and the two reds once everything stops
+    const b = sim.balls, gap = (i, j) => Math.hypot(b[i].x - b[j].x, b[i].y - b[j].y);
+    return { first: hit[0], w1, w2, spread: Math.max(gap(c, 1), gap(c, 2), gap(1, 2)) };
   }
   let ansCache = null;   // per table layout: every sweep already played, and the finished lists
   async function solveAnswers(type) {
@@ -1781,13 +1787,17 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
       for (let i = 0; i < count; i++) {
         if (!ok[i]) continue;
         let j = i; while (j + 1 < count && ok[j + 1] && ok[j + 1].first === ok[i].first && ok[j + 1].w1 === ok[i].w1 && ok[j + 1].w2 === ok[i].w2) j++;
-        const at = Math.floor((i + j) / 2), r = ok[at];   // a tried angle, so the fallback is known to score
-        runs.push({ ang: wrap(from + at * step), pw, ta, tb, width: (j - i + 1) * step, first: r.first, w1: r.w1, w2: r.w2, lo: from + i * step, hi: from + j * step, step }); i = j;
+        // within the run, away from its edges, the angle that leaves the balls closest together
+        let at = Math.floor((i + j) / 2); const a0 = j - i >= 2 ? i + 1 : i, a1 = j - i >= 2 ? j - 1 : j;
+        for (let k = a0; k <= a1; k++) if (ok[k].spread < ok[at].spread) at = k;
+        const r = ok[at];
+        runs.push({ tag, ang: wrap(from + at * step), pw, ta, tb, width: (j - i + 1) * step, first: r.first, w1: r.w1, w2: r.w2, spread: r.spread, lo: from + i * step, hi: from + j * step, step }); i = j;
       }
       cache.runs.set(id, runs); return true;
     };
     const all = () => [].concat(...cache.runs.values()), cush = f => f.w1 + f.w2, kindOf = f => `${f.first}/${f.w1}/${f.w2}`;
-    const want = f => (type === 'cush' ? cush(f) >= 3 : true);
+    // four-ball: a shot straight at a red is taken from the fine scan only, where its width is real
+    const want = f => (type === 'cush' ? cush(f) >= 3 : f.w1 > 0 || f.tag !== 'full');
     const plan = [];
     if (type === 'four') {
       // straight at each red first, finely and with follow and draw: these are the easy points
@@ -1795,44 +1805,68 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
       for (const r of [1, 2]) {
         const q = pos[r]; if (!q || q.off) continue;
         const dist = Math.hypot(q.x - b.x, q.y - b.y), mid = Math.atan2(-(q.y - b.y), q.x - b.x) * 180 / Math.PI, half = Math.asin(Math.min(1, D / Math.max(dist, D))) * 180 / Math.PI + 0.5;
-        const from = Math.floor((mid - half) * 2) / 2, count = Math.ceil(half * 4) + 2;
-        for (const [ta, tb] of [[0, 0], [0, 2], [0, -2]]) for (const pw of [30, 45, 65]) plan.push([`cone${r}`, ta, tb, pw, from, count, 0.5]);
+        // about sixty thicknesses from one edge of the red to the other, however far away it is:
+        // a distant ball needs steps of a tenth of a degree or the easy cut is stepped over
+        const step = clamp(half / 30, 0.05, 0.5), from = mid - half, count = Math.ceil(2 * half / step) + 1;
+        for (const [ta, tb] of [[0, 0], [0, 2], [0, -2]]) for (const pw of [25, 40, 60]) plan.push([`cone${r}`, ta, tb, pw, from, count, step]);
       }
-      for (const pw of [45, 30, 65]) plan.push(['full', 0, 0, pw, 0, 360, 1]);
+      for (const pw of [45, 30]) plan.push(['full', 0, 0, pw, 0, 360, 1]);
     } else {
       for (const pw of [65, 85, 45]) plan.push(['full', 0, 0, pw, 0, 360, 1]);
     }
     total = plan.reduce((n, q) => n + q[5], 0) + 200;
     for (const q of plan) { if (!(await sweep(...q))) return null; }
     // side spin only when the plain search finds few forgiving paths
-    const solid = () => new Set(all().filter(want).filter(f => f.width >= 2 * f.step).map(kindOf)).size;   // paths with some room for error
-    if (solid() < 2) for (const [ta, tb] of [[2, 0], [-2, 0]]) { if (performance.now() - t0 < 6000 && !(await sweep('full', ta, tb, type === 'cush' ? 65 : 45, 0, 360, 1))) return null; }
-    // the widest run of each kind of path
+    const solid = () => new Set(all().filter(want).filter(f => f.width >= 2 * f.step).map(kindOf)).size, some = () => new Set(all().filter(want).map(kindOf)).size;
+    if (type === 'four' && some() < 3 && !(await sweep('full', 0, 0, 65, 0, 360, 1))) return null;   // a harder hit when little turned up
+    if (type === 'cush' ? solid() < 2 : some() < 1) for (const [ta, tb] of [[2, 0], [-2, 0]]) { if (performance.now() - t0 < 6000 && !(await sweep('full', ta, tb, type === 'cush' ? 65 : 45, 0, 360, 1))) return null; }
+    // For each kind of path, the way of hitting it (power, tip) that leaves the balls closest together for the
+    // next shot; a degree of extra aiming room is worth about 6 cm of gathering.
     const best = new Map();
-    for (const f of all().filter(want)) { const k = kindOf(f), b = best.get(k), sc = f.width - (f.ta || f.tb ? .3 : 0) - Math.abs(f.pw - 45) / 200; if (!b || sc > b.sc) best.set(k, { ...f, sc }); }
-    const order = type === 'four' ? (a, b) => cush(a) - cush(b) || b.sc - a.sc : (a, b) => b.sc - a.sc || cush(a) - cush(b);
-    const cand = [...best.values()].sort(order).slice(0, 7);
-    // sharpen the likeliest: find the edges of each run to a tenth of a degree and aim at its middle
+    for (const f of all().filter(want)) { const k = kindOf(f), b = best.get(k), sc = -f.spread + Math.min(f.width, 2) * 60 - (f.ta || f.tb ? 20 : 0); if (!b || sc > b.sc) best.set(k, { ...f, sc }); }
+    const order = type === 'four' ? (a, b) => cush(a) - cush(b) || b.sc - a.sc : (a, b) => Math.min(b.width, 2) - Math.min(a.width, 2) || b.sc - a.sc;
+    const cand = [...best.values()].sort(order).slice(0, 6);
+    // sharpen the likeliest: find the edges of each run to a tenth of a degree, then inside it pick the angle and
+    // the power that gather the balls best
     for (const f of cand) {
       work += 26; if (!(await pause())) return null;
       const good = a => { const r = ansTrial(pos, c, wrap(a), f.pw, f.ta, f.tb); return !!r && r.first === f.first && r.w1 === f.w1 && r.w2 === f.w2; };   // the same path, not a neighbour that happens to score
       let lo = f.lo, hi = f.hi;
-      for (let k = 1; k * 0.1 < f.step; k++) { if (good(f.lo - k * 0.1)) lo = f.lo - k * 0.1; else break; }
-      for (let k = 1; k * 0.1 < f.step; k++) { if (good(f.hi + k * 0.1)) hi = f.hi + k * 0.1; else break; }
-      const mid = Math.round((lo + hi) / 2 * 100) / 100; if (good(mid)) { f.ang = wrap(mid); f.width = Math.max(hi - lo, 0.1); } else f.width = 0.1;
+      const d = Math.min(0.1, f.step / 4);
+      for (let k = 1; k * d < f.step; k++) { if (good(f.lo - k * d)) lo = f.lo - k * d; else break; }
+      for (let k = 1; k * d < f.step; k++) { if (good(f.hi + k * d)) hi = f.hi + k * d; else break; }
+      const same = r => !!r && r.first === f.first && r.w1 === f.w1 && r.w2 === f.w2, w = hi - lo;
+      const mid = Math.round((lo + hi) / 2 * 100) / 100, tries = w >= 0.3 ? [0.2, 0.32, 0.44, 0.5, 0.56, 0.68, 0.8].map(u => Math.round((lo + w * u) * 100) / 100) : [mid];
+      let pick = null;
+      for (const a of tries) { const r = ansTrial(pos, c, wrap(a), f.pw, f.ta, f.tb); if (same(r) && (!pick || r.spread < pick.spread)) pick = { ang: wrap(a), pw: f.pw, spread: r.spread }; }
+      if (pick) {
+        f.width = Math.max(w, d);
+        for (let round = 0; round < 2; round++) {   // a little softer or harder, if that keeps the path and gathers better
+          let moved = false;
+          for (const pw of [pick.pw - 7, pick.pw + 7]) { if (pw < 12 || pw > 100) continue; const r = ansTrial(pos, c, pick.ang, pw, f.ta, f.tb); if (same(r) && r.spread < pick.spread - 5) { pick = { ang: pick.ang, pw, spread: r.spread }; moved = true; } }
+          if (!moved) break;
+        }
+        f.ang = pick.ang; f.pw = pick.pw; f.spread = pick.spread;
+      } else f.width = d;
+      // how full the first red is hit, for a shot that goes straight at it
+      if (!f.w1) { const b = pos[c], q = pos[f.first], a = f.ang * Math.PI / 180; f.thick = clamp(1 - Math.abs((q.x - b.x) * -Math.sin(a) - (q.y - b.y) * Math.cos(a)) / D, 0, 1); }
     }
-    // hair-thin lines (under ±0.15°) go last; four-ball answers: fewest cushions first, then the most forgiving
-    const thin = f => (f.width < 0.3 ? 1 : 0);
-    cand.sort(type === 'four' ? (a, b) => thin(a) - thin(b) || cush(a) - cush(b) || b.width - a.width : (a, b) => thin(a) - thin(b) || b.width - a.width || cush(a) - cush(b));
-    const out = cand.filter((f, i) => i === 0 || !thin(f)).slice(0, 3);
+    // four-ball answers: strictly the fewest cushions first; of two with equal cushions, the one that gathers better.
+    // A narrow aiming window does not push a simple path down: a far ball always has a narrow one.
+    // Only a window under a tenth of a degree, which is closer to luck than to a shot, goes to the back.
+    const hair = f => (f.width < 0.1 ? 1 : 0);
+    const room = f => Math.round(Math.min(f.width, 2) * 5);   // closing three-cushion: aiming room first, in steps of a fifth of a degree
+    cand.sort(type === 'four' ? (a, b) => hair(a) - hair(b) || cush(a) - cush(b) || a.spread - b.spread : (a, b) => hair(a) - hair(b) || room(b) - room(a) || cush(a) - cush(b) || a.spread - b.spread);
+    const out = cand.slice(0, 5);
     return { key, list: out, ms: Math.round(performance.now() - t0) };
   }
-  const ansWords = f => `${f.w1 + f.w2 ? `쿠션 ${f.w1 + f.w2}개 (${f.w1 ? `${f.w1}쿠션 먼저` : '첫 공 바로'}${f.w2 ? ` → ${f.w2}쿠션` : ''})` : '쿠션 없이 바로'} · 세기 ${f.pw}% · 당점 ${tipWords(f.ta, f.tb)} · 여유 ±${(f.width / 2).toFixed(1)}°`;
+  const thickWords = t => { const n = Math.round(t * 8); return n >= 8 ? '정면' : n <= 0 ? '아주 얇게' : ({ 4: '1/2', 2: '1/4', 6: '3/4' })[n] || `${n}/8`; };
+  const ansWords = f => `${f.thick != null ? `두께 ${thickWords(f.thick)} · ` : ''}${f.w1 + f.w2 ? `쿠션 ${f.w1 + f.w2}개 (${f.w1 ? `${f.w1}쿠션 먼저` : '첫 공 바로'}${f.w2 ? ` → ${f.w2}쿠션` : ''})` : '쿠션 없이 바로'} · 세기 ${f.pw}% · 당점 ${tipWords(f.ta, f.tb)} · 여유 ±${(f.width / 2).toFixed(1)}° · 다음 공 ${f.spread <= 450 ? '잘 모임' : f.spread <= 800 ? '보통' : '흩어짐'}(${Math.round(f.spread / 10)}cm)`;
   function showAnswer(i) {
     const f = answers[i]; answerAt = i;
     if (kind !== 'spin') { kind = 'spin'; cfg = store.spin; engine = make(snapshot(), { ...cfg }); state = 'ready'; }
     armed = false; hideTrail = true; angleDeg = f.ang; powerPct = f.pw; tipA = f.ta; tipB = f.tb; predictionKey = '';
-    toast(`💡 ${ANS_NAME[answerType]} 정답 ${i + 1}/${answers.length} · ${ansWords(f)} — 샷을 눌러 확인`, 6000); render();
+    toast(`💡 ${ANS_NAME[answerType]} 정답 ${i + 1}/${answers.length} · ${ansWords(f)}`, 7000); render();
   }
   async function answerTap(type) {
     if (busy() || mission || duel || solving) return;
@@ -2526,7 +2560,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     get engine() { return engine; }, get state() { return state; }, get angle() { return angleDeg; }, get power() { return powerPct; }, get armed() { return armed; },
     get prediction() { return predict(); }, get lastShot() { return lastShot; }, get scale() { return scale; }, get mission() { return mission; }, get verdict() { return verdict; },
     get progress() { return prog; }, get level() { return levelOf(); }, missions: MISSIONS,
-    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, first, miss, fin, three, limit }; if (three) duelSet.t3 = [h1, h2]; else duelSet.h = [h1, h2]; startDuel(); }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2 })) }; }, get solving() { return solving; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0) => { if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
+    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, first, miss, fin, three, limit }; if (three) duelSet.t3 = [h1, h2]; else duelSet.h = [h1, h2]; startDuel(); }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2, thick: f.thick, spread: f.spread })) }; }, get solving() { return solving; }, get ansRuns() { return ansCache ? [].concat(...[...ansCache.runs.entries()].map(([id, rs]) => rs.map(r => ({ tag: id.split('/')[0], ...r })))) : []; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0) => { if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
     finishNow() { if (state !== 'running') return; cancelAnimationFrame(raf); try { let n = 0; while (engine.moving() && n++ < 40000) engine.step(DT); } catch (error) { /* reported by finish */ } finish(); }
   };
 })();
