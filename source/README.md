@@ -1,4 +1,4 @@
-# Jun's Carom 모바일 — 소스 (mobile 3.0, build 55aaf877)
+# Jun's Carom 모바일 — 소스 (mobile 3.1, build 3d8d6f59)
 
 실행 주소: https://junhwajeong-jpg.github.io/carom-simulator/
 저장소: https://github.com/junhwajeong-jpg/carom-simulator
@@ -54,6 +54,7 @@ python3 build/build.py
 - 회전 엔진 기본값은 문헌 범위 값을 기준 샷(최대 세기 1/3 두께 약 1.5바퀴·얇게 약 1.8바퀴, 장축 왕복 1팁당 약 0.7칸)에 맞춘 추정값입니다. 미리보기와 미션 판정은 같은 엔진을 그대로 돌려서 얻습니다.
 - 진행 기록과 배치는 기기의 localStorage 에만 저장됩니다 (`jun-carom-mobile-v1`, `jun-carom-progress-v1`).
 - 2.2: 회전 엔진은 공이 움직이기 시작해 `slideLimit`(기본 1070mm)을 지나면 구름 상태로 고정합니다(미끄러짐·밀림 없음, 좌우 회전 유지). 대결 모드 흐름 시험은 `tests/e2e4.py` 입니다.
+- 3.1: `tests/e2e16.py`(대결 나가기 버튼) 추가.
 - 3.0: `src/faces/` 에 `sleep.webp` 추가(모두 9장, 새 그림으로 교체). `tests/e2e15.py`(대사·20초 경고·5초 사이렌 카운트) 추가.
 - 2.9: `tests/e2e14.py`(대결 중 각도 칸의 차례·남은 시간, 버전 표시) 추가.
 - 2.8: `tests/e2e13.py`(샷 경로 숨김·대결 점수판 공 색) 추가.
