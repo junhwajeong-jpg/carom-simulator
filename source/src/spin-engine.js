@@ -21,7 +21,7 @@ class CaromSpinPhysics {
     this.setPositions(positions);
   }
   setPositions(positions) {
-    this.balls = positions.map(b => ({ x: b.x, y: b.y, vx: 0, vy: 0, sx: 0, sy: 0, wz: 0, run: 0 }));
+    this.balls = positions.map(b => ({ x: b.x, y: b.y, vx: 0, vy: 0, sx: 0, sy: 0, wz: 0, run: 0, off: !!b.off }));   // off: not on the table
     this.time = 0; this.ballHits = 0; this.cushionHits = 0;
     this.distance = this.balls.map(() => 0); this.events = []; this.lastRebound = null;
     this.trails = this.balls.map(b => [{ x: b.x, y: b.y }]);
@@ -107,11 +107,12 @@ class CaromSpinPhysics {
     };
     this.balls.forEach((b, i) => {
       const r = this.radius;
+      if (b.off) return;
       if (b.vx < -1e-7) add((r - b.x) / b.vx, { type: 'wall', i, axis: 'x', side: -1 });
       if (b.vx > 1e-7) add((this.width - r - b.x) / b.vx, { type: 'wall', i, axis: 'x', side: 1 });
       if (b.vy < -1e-7) add((r - b.y) / b.vy, { type: 'wall', i, axis: 'y', side: -1 });
       if (b.vy > 1e-7) add((this.height - r - b.y) / b.vy, { type: 'wall', i, axis: 'y', side: 1 });
-      for (let j = i + 1; j < this.balls.length; j++) add(this.pairTime(b, this.balls[j], limit), { type: 'ball', i, j });
+      for (let j = i + 1; j < this.balls.length; j++) if (!this.balls[j].off) add(this.pairTime(b, this.balls[j], limit), { type: 'ball', i, j });
     });
     return events.length ? { time: first, events } : null;
   }
@@ -174,12 +175,13 @@ class CaromSpinPhysics {
       let error = 0;
       for (let i = 0; i < this.balls.length; i++) {
         const a = this.balls[i];
+        if (a.off) continue;
         a.x = Math.max(r, Math.min(this.width - r, a.x));
         a.y = Math.max(r, Math.min(this.height - r, a.y));
         for (let j = i + 1; j < this.balls.length; j++) {
           const b = this.balls[j], dx = b.x - a.x, dy = b.y - a.y;
           const dist = Math.hypot(dx, dy), overlap = diameter - dist;
-          if (overlap <= 1e-8) continue;
+          if (b.off || overlap <= 1e-8) continue;
           error = Math.max(error, overlap);
           const nx = dist > 1e-10 ? dx / dist : 1, ny = dist > 1e-10 ? dy / dist : 0;
           a.x -= nx * overlap / 2; a.y -= ny * overlap / 2;

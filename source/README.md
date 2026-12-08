@@ -1,4 +1,4 @@
-# Jun's Carom 모바일 — 소스 (mobile 2.5, build b7f8664a)
+# Jun's Carom 모바일 — 소스 (mobile 2.7, build e3d8fc50)
 
 실행 주소: https://junhwajeong-jpg.github.io/carom-simulator/
 저장소: https://github.com/junhwajeong-jpg/carom-simulator
@@ -54,4 +54,6 @@ python3 build/build.py
 - 회전 엔진 기본값은 문헌 범위 값을 기준 샷(최대 세기 1/3 두께 약 1.5바퀴·얇게 약 1.8바퀴, 장축 왕복 1팁당 약 0.7칸)에 맞춘 추정값입니다. 미리보기와 미션 판정은 같은 엔진을 그대로 돌려서 얻습니다.
 - 진행 기록과 배치는 기기의 localStorage 에만 저장됩니다 (`jun-carom-mobile-v1`, `jun-carom-progress-v1`).
 - 2.2: 회전 엔진은 공이 움직이기 시작해 `slideLimit`(기본 1070mm)을 지나면 구름 상태로 고정합니다(미끄러짐·밀림 없음, 좌우 회전 유지). 대결 모드 흐름 시험은 `tests/e2e4.py` 입니다.
+- 2.7: 캐릭터 그림은 `src/faces/*.webp` 8장(idle·score·fail·smoke·win·hurry·stop 216px, winner 686px)이고 `build/build.py` 가 앱 파일 안에 넣습니다. `tests/e2e11.py`(캐릭터·게임 시간·턴 제한·3쿠션 규칙) · `e2e12.py`(온라인 턴 제한) 가 새로 생겼습니다. 온라인 메시지 버전은 4 입니다.
+- 2.6: 3구 대결은 회전 엔진의 `off`(테이블에 없는 공) 표시를 씁니다(`src/spin-engine.js`). `tests/e2e9.py`(한 기기 대결 규칙·화면) · `e2e10.py`(온라인 3구) 가 새로 생겼고, 예전 `e2e4.py` 는 2.5까지의 규칙 기준이라 더 쓰지 않습니다. 온라인 메시지 버전은 3 입니다.
 - 2.3~2.5: 온라인 대결은 앱 템플릿 안의 작은 MQTT 클라이언트로 공개 중계 서버(broker.emqx.io, 예비 broker.hivemq.com)에 붙습니다. `tests/broker.py` 는 시험용 최소 중계 서버이고, `tests/e2e5.py`(온라인 전체 흐름) · `e2e6.py`(잘못된 메시지 방어) · `e2e7.py`(수지별 예상 경로) · `e2e8.py`(화면 크기·넓게 보기) 가 이를 씁니다.

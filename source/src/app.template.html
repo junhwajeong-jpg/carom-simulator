@@ -57,6 +57,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .duelrow b{flex:1;min-width:0;white-space:nowrap}
 .duelrow strong{min-width:50px;text-align:center;color:var(--lime)}
 .duelrow small{color:var(--muted);min-width:34px;text-align:right}
+.duelgrid .rules{align-self:center}
 .duelrow button{width:38px;height:36px;font-size:16px;flex:none}
 .duelbox .seg2{margin:0}
 .duelbox .rules{font-size:11px;line-height:1.5;color:var(--muted);margin:0}
@@ -79,6 +80,16 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .rps button[aria-pressed=true]{background:#3b5035;color:var(--lime);opacity:1}
 .duelbox .seg2.three{grid-template-columns:repeat(3,1fr)}
 .score.rec{grid-template-columns:1fr auto auto}
+#app.duel .rail.left .seg,#app.duel #selTitle,#app.duel #picks,#app.duel #undo{display:none}
+.dcards{display:flex;flex-direction:column;gap:6px}
+.dcard{border:1px solid var(--line);border-radius:10px;padding:5px 7px;display:flex;flex-direction:column;gap:1px;background:#16211c}
+.dcard.on{border-color:var(--lime);background:#26361f}
+.dcard span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.dcard.on span{color:var(--lime)}
+.dcard strong{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dcard strong.c{font-size:13.5px;line-height:21px}
+.dcards small{font-size:9.5px;color:var(--muted);text-align:center}
+.dcards small.warn{color:#ffb4a2}
 #app.wide .rail.left{width:0;padding:0;overflow:hidden;visibility:hidden}
 .widebtn{flex:none;width:38px;height:30px;font-size:15px;margin-left:auto}
 .widebtn[aria-pressed=true]{background:#3b5035;color:var(--lime)}
@@ -95,7 +106,29 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .shoot.busy{background:#24342c;color:var(--text);border-color:#425448}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #f2b84b44}}
 
-.center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.chr{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.chr img{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid #405146;object-fit:cover;display:block;background:#111d17;-webkit-user-drag:none;user-select:none}
+.chr.pop img{animation:chrpop .35s}
+@keyframes chrpop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:none}}
+.gclock{text-align:center;line-height:1.15;font-variant-numeric:tabular-nums}
+.gclock b{display:block;font-size:13px;color:var(--lime)}
+.gclock span{font-size:10px;color:var(--muted)}
+.ptrack #powerValue{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:15px;font-weight:700;color:var(--lime);pointer-events:none;font-variant-numeric:tabular-nums;z-index:1;text-shadow:0 1px 2px #000}
+.say{position:absolute;top:4px;right:9px;height:34px;display:flex;align-items:center;padding:0 12px;background:#fff;color:#1b1b1b;font-size:13px;font-weight:700;border-radius:17px;z-index:6;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0008;transition:opacity .2s}
+.say::after{content:'';position:absolute;right:-6px;top:11px;border:6px solid transparent;border-left-color:#fff;border-right:0}
+.say.off{opacity:0}
+.cheer{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#000b;overflow:hidden;padding-top:40px}
+.cheer i{position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;animation:cheerfall 2.6s linear infinite}
+@keyframes cheerfall{to{transform:translateY(460px) rotate(540deg)}}
+@keyframes cheerin{from{transform:scale(.5);opacity:0}}
+.cheerbox{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;max-height:100%;animation:cheerin .5s cubic-bezier(.2,1.4,.4,1)}
+.cheerbox img{width:min(62%,430px);border-radius:12px;border:2px solid #ffd76a;display:block}
+.cheerbox strong{font-size:21px;color:#ffd76a;text-shadow:0 2px 6px #000}
+.cheerbox span{font-size:11.5px;color:#f3ead0}
+.cheerbox small{font-size:9.5px;color:var(--muted)}
+.dcard em{font-style:normal;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dcard em.hot{color:#ff9d8a;font-weight:700}
 .strip{height:42px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px}
 .state-tag{color:var(--lime);font-size:10px;border:1px solid #3f5842;border-radius:20px;padding:4px 8px;white-space:nowrap;flex:none}
 .bar{display:flex;align-items:center;gap:4px;flex:none}
@@ -234,6 +267,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   <div class="seg"><button id="shotMode" aria-pressed="true">↗ 샷</button><button id="placeMode" aria-pressed="false">✥ 배치</button></div>
   <div class="rail-label" id="selTitle">수구 선택</div>
   <div class="picks" id="picks"></div>
+  <div class="dcards" id="duelCards" hidden></div>
   <span class="grow"></span>
   <div class="row2 modes"><button id="missionBtn">미션</button><button id="duelBtn">대결</button></div>
   <button id="undo" disabled>↶ 되돌리기</button>
@@ -241,6 +275,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 </nav>
 
 <main class="center">
+  <div id="say" class="say off" role="status"></div>
   <div class="strip">
     <span id="engineState" class="state-tag">조준 중</span>
     <div id="aimBar" class="bar" aria-label="방향 미세 조정 (오른쪽 0° · 위쪽 90°)">
@@ -296,15 +331,16 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     <div id="loupe" class="L" hidden><svg id="loupeSvg" viewBox="0 0 200 200" aria-hidden="true"><use href="#scene"/></svg><b id="loupeLabel">첫 접촉</b></div>
     <div id="mresult" class="armbar res" hidden><span id="mresultText"></span><button id="mNext" class="main">다음 미션</button><button id="mRetry" class="main">다시 도전</button><button id="mAnswer">정답 보기</button><button id="mList">목록</button></div>
     <div id="dresult" class="armbar res win" hidden><span id="dresultText"></span><button id="dAgain" class="main">다시 대결</button><button id="dExit">끝내기</button></div>
+    <div id="cheer" class="cheer" hidden><div class="cheerbox"><img id="cheerImg" alt=""><strong id="cheerName"></strong><span id="cheerSub"></span><small>화면을 누르면 닫힙니다</small></div></div>
     <div id="goal" class="goal" hidden></div>
     <div id="toast" class="toast" role="status" aria-live="polite">큐대를 드래그해 조준하세요.</div>
   </div>
 </main>
 
 <aside class="rail right" aria-label="샷 세기와 실행">
-  <div class="pinfo"><span>샷 세기</span><strong id="powerValue">45%</strong><small id="launchSpeed">1.73 m/s</small></div>
+  <div class="chr" id="chr"><img id="face" alt="" draggable="false"><div class="gclock" aria-label="게임 시간과 게임비"><b id="gameTime">00:00</b><span id="gameFee">0원</span></div></div>
   <div class="row2"><button id="powerMinus" aria-label="세기 1% 감소">−</button><button id="powerPlus" aria-label="세기 1% 증가">+</button></div>
-  <div id="powerTrack" class="ptrack" role="slider" tabindex="0" aria-label="샷 세기" aria-valuemin="1" aria-valuemax="100" aria-valuenow="45"><div id="powerFill"></div><div id="powerThumb"></div></div>
+  <div id="powerTrack" class="ptrack" role="slider" tabindex="0" aria-label="샷 세기" aria-valuemin="1" aria-valuemax="100" aria-valuenow="45"><strong id="powerValue">45%</strong><div id="powerFill"></div><div id="powerThumb"></div></div>
   <button id="replay" disabled>↻ 다시 보기</button>
   <button id="restore" disabled>↶ 샷 전 복원</button>
   <button id="shoot" class="shoot">샷<small>누른 뒤 드래그</small></button>
@@ -399,7 +435,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 2.5', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
+  const VERSION = 'mobile 2.7', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
   const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
@@ -453,14 +489,17 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   let mission = null, tries = 0, usedAnswer = false, verdict = null, keep = null, replayingNow = false, course = 150;
   let prog = { done: {}, guide: 0 };
   const DKEY = 'jun-carom-duel-v1', HANDI = [30, 50, 80, 100, 120, 150, 200, 250, 300, 400, 500];
-  let duel = null, duelForm = false, duelMode = 'local', joinCode = '', duelSet = { h: [150, 150], first: 0, miss: true };
+  let duel = null, duelForm = false, duelMode = 'local', joinCode = '', duelSet = { h: [150, 150], t3: [10, 10], first: 0, miss: true, fin: 2, three: false, limit: 20 };
+  let hideTrail = false, trailTimer = 0;
+  const FACES = /*__FACES__*/{}, LIMITS = [0, 10, 15, 20, 30, 40, 60], FEE10 = 1500;
+  let faceKey = 'idle', faceTimer = 0, sayTimer = 0, gameMs = 0, lastTick = Date.now(), smokeAt = 0, turnEnd = 0, hurried = false;
   let wide = false; try { wide = localStorage.getItem('jun-carom-wide-v1') === '1'; } catch (error) { wide = false; }
   let net = null, netRemote = false, netTimer = 0;
-  const NKEY = 'jun-carom-name-v1', RKEY = 'jun-carom-record-v1', PV = 2;
+  const NKEY = 'jun-carom-name-v1', RKEY = 'jun-carom-record-v1', PV = 4;
   let myName = '', records = [], recAsk = false;
-  const nodes = [], picks = [], paths = [], labels = [];
+  const nodes = [], picks = [], paths = [], labels = []; let labelMm = 30;
   const busy = () => state === 'running' || state === 'paused';
-  const snapshot = () => engine.balls.map(b => ({ x: b.x, y: b.y }));
+  const snapshot = () => engine.balls.map(b => (b.off ? { x: b.x, y: b.y, off: true } : { x: b.x, y: b.y }));
   const speedOf = (p, which = kind) => which === 'spin' ? 150 + (CaromSpinPhysics.MAX_SPEED - 150) * p / 100 : 150 + 35 * p;
   const tipWords = (a, b) => !a && !b ? '중심' : [b ? (b > 0 ? '상 ' : '하 ') + Math.abs(b) + '팁' : '', a ? (a > 0 ? '우 ' : '좌 ') + Math.abs(a) + '팁' : ''].filter(Boolean).join(' · ');
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -490,7 +529,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     el('circle', { cx: -10, cy: -14, r: 6, fill: '#fff', opacity: '.45' }, g);
     const label = el('text', { 'text-anchor': 'middle', fill: '#e0e9d7', 'font-family': 'system-ui,sans-serif', class: 'ball-label' }, g);
     label.textContent = m.name; labels.push(label); nodes.push(g);
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pick';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pick'; btn.hidden = i === 1 || i === 2;   // reds are picked on the table
     btn.setAttribute('aria-label', m.name);
     btn.innerHTML = `<span class="swatch" style="background:${m.color}">${m.mark}</span>`;
     btn.onclick = () => choose(i); $('picks').appendChild(btn); picks.push(btn);
@@ -518,8 +557,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (!w || !h) return;
     scale = Math.min(w / vb[2], h / vb[3]);
     // Text is sized in screen pixels; geometry (table, balls, cue) stays in millimetres.
-    const labelSize = 9.5 / scale;
-    labels.forEach(t => { t.setAttribute('font-size', labelSize.toFixed(1)); t.setAttribute('y', (R + labelSize * 1.15).toFixed(1)); });
+    const labelSize = 9.5 / scale; labelMm = labelSize;
+    labels.forEach(t => t.setAttribute('font-size', labelSize.toFixed(1)));
     document.querySelectorAll('.dim-label').forEach(t => t.setAttribute('font-size', (10 / scale).toFixed(1)));
     $('scaleInfo').textContent = `현재 화면: 경기면·공·큐 동일 축척 1mm = ${scale.toFixed(3)}px · 공 지름 ${(D * scale).toFixed(1)}px · 경기면 ${(W * scale).toFixed(0)} × ${(H * scale).toFixed(0)}px`;
     requestRender();
@@ -643,13 +682,19 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const trailCue = lastShot && state !== 'ready' ? lastShot.cue : cue;
     engine.balls.forEach((b, i) => {
       const g = nodes[i];
+      g.style.display = b.off ? 'none' : '';
+      const tag = inDuel && (i === 0 || i === 3) ? who(i ? 1 : 0) : inDuel && duel.three && i === 1 ? '적구' : meta[i].name;
+      if (labels[i].textContent !== tag) labels[i].textContent = tag;
+      const under = engine.balls.some((o, j) => j !== i && !o.off && Math.abs(o.x - b.x) < 2 * R + labelMm * 1.5 && o.y > b.y && o.y - b.y < 2 * R + labelMm * 1.6);
+      const ly = (under ? -(R + labelMm * .45) : R + labelMm * 1.15).toFixed(1);
+      if (labels[i].getAttribute('y') !== ly) labels[i].setAttribute('y', ly);
       g.setAttribute('transform', `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)})`);
       g.classList.toggle('selected', i === selected && !locked);
       picks[i].setAttribute('aria-pressed', String(i === selected));
       picks[i].disabled = locked || fixed || (shot && !cueable(i));
       const trail = engine.trails[i];
       // Only the cue ball's path is drawn; object-ball paths made the table hard to read.
-      paths[i].setAttribute('d', i !== trailCue ? '' : trail.map((p, j) => `${j ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('') + `L${b.x.toFixed(2)} ${b.y.toFixed(2)}`);
+      paths[i].setAttribute('d', i !== trailCue || hideTrail ? '' : trail.map((p, j) => `${j ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('') + `L${b.x.toFixed(2)} ${b.y.toFixed(2)}`);
     });
     $('shotMode').setAttribute('aria-pressed', String(shot)); $('placeMode').setAttribute('aria-pressed', String(!shot));
     $('shotMode').disabled = locked; $('placeMode').disabled = locked || fixed; $('missionBtn').disabled = locked || inDuel; $('duelBtn').disabled = locked || inMission;
@@ -679,7 +724,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     document.querySelectorAll('.phys button').forEach(n => n.disabled = locked || fixed);
     $('powerTrack').style.opacity = locked ? .4 : 1;
     $('powerTrack').setAttribute('aria-valuenow', powerPct);
-    $('powerValue').textContent = powerPct + '%'; $('launchSpeed').textContent = (speedOf(powerPct) / 1000).toFixed(2) + ' m/s';
+    $('powerValue').textContent = powerPct + '%'; showFace();
     $('powerFill').style.height = powerPct + '%'; $('powerThumb').style.bottom = powerPct + '%';
     for (const which of ['classic', 'spin']) {
       for (const k of Object.keys(PHYS[which])) $(`${which}-${k}Value`).textContent = store[which][k].toFixed(PHYS[which][k].dp);
@@ -693,10 +738,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     document.querySelectorAll('#viewOpts button').forEach(n => n.setAttribute('aria-pressed', String(view[n.dataset.view])));
     document.querySelectorAll('#tabs button').forEach(n => n.setAttribute('aria-pressed', String(n.dataset.tab === tab)));
     document.querySelectorAll('#sheetBody section').forEach(n => n.hidden = n.dataset.pane !== tab);
-    stage.classList.toggle('in-mission', fixed);
+    stage.classList.toggle('in-mission', inMission); $('app').classList.toggle('duel', inDuel);
     $('missionBtn').setAttribute('aria-pressed', String(inMission));
-    $('goal').hidden = !fixed; $('duelBtn').setAttribute('aria-pressed', String(inDuel));
-    if (inDuel) $('goal').innerHTML = duelHud();
+    $('goal').hidden = !inMission; $('duelBtn').setAttribute('aria-pressed', String(inDuel));
+    $('duelCards').hidden = !inDuel;
+    if (inDuel) { const cards = duelCards(); if ($('duelCards').innerHTML !== cards) $('duelCards').innerHTML = cards; }
     $('dresult').hidden = !(inDuel && duel.over && !locked);
     if (inDuel && duel.over) $('dresultText').textContent = duel.last || `🏆 ${who(duel.winner)} 승리`;
     $('wideBtn').setAttribute('aria-pressed', String(wide)); $('wideBtn').textContent = wide ? '☰' : '⤢';
@@ -708,7 +754,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     $('gridLayer').setAttribute('visibility', view.grid ? 'visible' : 'hidden');
     $('dimensions').setAttribute('visibility', view.dim ? 'visible' : 'hidden');
     $('trails').setAttribute('visibility', view.trail ? 'visible' : 'hidden');
-    labels.forEach(t => t.setAttribute('visibility', view.label ? 'inherit' : 'hidden'));
+    labels.forEach((t, i) => t.setAttribute('visibility', view.label || (inDuel && (i === 0 || i === 3)) ? 'inherit' : 'hidden'));
 
     const tracked = lastShot && state !== 'ready' ? lastShot.cue : cue, ball = engine.balls[tracked];
     const live = (Math.hypot(ball.vx, ball.vy) / 1000).toFixed(2) + ' m/s';
@@ -716,7 +762,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     $('hitCount').textContent = engine.ballHits + ' / ' + engine.cushionHits;
     $('travelDistance').textContent = (engine.distance[tracked] / 1000).toFixed(2) + ' m';
     $('reboundAngles').textContent = engine.lastRebound ? `입사 ${engine.lastRebound.incoming.toFixed(1)}° → 반사 ${engine.lastRebound.outgoing.toFixed(1)}°` : '—';
-    $('mini').textContent = `${locked ? live + ' · ' : ''}${engine.time.toFixed(2)} s · 공 ${engine.ballHits} · 쿠션 ${engine.cushionHits}`;
+    $('mini').textContent = inDuel ? duelLine() : `${locked ? live + ' · ' : ''}${engine.time.toFixed(2)} s · 공 ${engine.ballHits} · 쿠션 ${engine.cushionHits}`;
     $('shotReportTitle').textContent = report.title; $('shotReport').textContent = report.text;
     renderLoupe(renderAim());
     clearTimeout(loupeTimer); if (performance.now() < loupeUntil) loupeTimer = setTimeout(requestRender, loupeUntil - performance.now() + 20);
@@ -787,7 +833,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const touches = engine.events.filter(e => e.type === 'ball' && (e.i === shotCue || e.j === shotCue)).map(e => meta[e.i === shotCue ? e.j : e.i].name);
     setReport(`${meta[shotCue].name} 샷 완료 · ${engine.time.toFixed(2)}초`, (touches.length ? '수구 접촉 순서: ' + touches.join(' → ') : '수구와 다른 공의 접촉 없음') + ` / 전체 공 충돌 ${engine.ballHits}회 · 전체 쿠션 ${engine.cushionHits}회`);
     toast('샷 완료 · ' + (touches.length ? touches.join(' → ') : '접촉 없음') + ` · 쿠션 ${engine.cushionHits}회`, 4200);
-    if (mission) missionFinish(); else if (duel) duelFinish();
+    if (!replayingNow) { tipA = 0; tipB = 0; }   // the next shot starts from a centre hit
+    if (mission) missionFinish(); else if (duel) duelFinish(); else if (!replayingNow) freeFace();
     render();
   }
   function frame(timestamp) {
@@ -825,6 +872,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     else applyShotSettings();
     selected = cue = lastShot.cue; mode = 'shot'; engine = make(lastShot.positions, { ...lastShot.config });
     engine.launch(cue, lastShot.angle, speedOf(lastShot.power), tipOf());
+    hideTrail = false; clearTimeout(trailTimer); if (duel && !replaying) { turnEnd = 0; $('say').classList.add('off'); }
     if (net && duel && !replaying && !netRemote) netShot();
     state = 'running'; previousTime = null; accumulator = 0; requestWake();
     setReport(replaying ? '직전 샷 다시 보기' : '샷 진행 중', `${meta[cue].name} · 방향 ${lastShot.angle.toFixed(2)}° · 세기 ${lastShot.power}% · ${kind === 'spin' ? '당점 ' + tipWords(tipA, tipB) : '무회전'}`);
@@ -903,7 +951,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   stage.addEventListener('pointerdown', e => {
     if (e.target.closest('#updbar')) return;
     if (e.target.closest('#cancelArm')) { e.preventDefault(); disarm('샷 취소 · 조준은 그대로 유지됩니다.'); return; }
+    if (e.target.closest('#cheer')) { $('cheer').hidden = true; return; }
     if (e.target.closest('#mresult') || e.target.closest('#dresult')) return;
+    if (duel && !busy() && !hideTrail) { hideTrail = true; requestRender(); }
     if (gesture || busy() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     if (mission && state === 'finished') missionRetry();
@@ -1085,7 +1135,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       prog.done[mission.id] = Math.max(prog.done[mission.id] || 0, v.stars); saveProg();
       const after = levelOf(); v.levelUp = after.rank > before ? after.name : '';
     }
-    verdict = v; showVerdict();
+    verdict = v; setFace(v.ok ? 'score' : 'fail'); showVerdict();
   }
   function nextMission() {
     const list = MISSIONS.filter(m => m.course === mission.course), at = list.indexOf(mission);
@@ -1125,10 +1175,77 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   const cleanName = v => (typeof v === 'string' ? v : '').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 10);
   const who = i => (net && net.names && net.names[i]) || pname(i);
   /* How much of the cue ball's path a duel player is shown, by handicap; 0 keeps the usual two contacts. */
-  function duelFrac() { if (!duel) return 0; const h = duel.p[duel.turn].handi; return h <= 50 ? 1 : h <= 100 ? .8 : h <= 120 ? .5 : 0; }
+  /* Scoreboard: points made out of the target, or the finishing cushions once the target is reached. */
+  const duelCount = p => (finishing(p) ? `쿠션 ${p.cush}/${duel.fin}` : `${p.score}/${p.target}`);
+
+  /* ---------- the hall attendant, the game clock (and fee) and the turn clock ---------- */
+  function showFace() {
+    const k = duel && duel.over ? 'win' : faceKey, img = $('face');
+    if (img.dataset.k === k) return;
+    img.dataset.k = k; img.src = FACES[k] || FACES.idle || ''; $('chr').classList.remove('pop'); void img.offsetWidth; $('chr').classList.add('pop');
+  }
+  function setFace(k, ms = 3200, words = '') {
+    faceKey = k; clearTimeout(faceTimer); faceTimer = setTimeout(() => { faceKey = 'idle'; showFace(); }, ms); showFace();
+    const s = $('say'); clearTimeout(sayTimer);
+    if (words) { s.textContent = words; s.classList.remove('off'); sayTimer = setTimeout(() => s.classList.add('off'), Math.min(ms, 3200)); } else s.classList.add('off');
+  }
+  /* Free practice: the four-ball point (both reds, not the other cue ball) decides her face. */
+  function freeFace() { const c = lastShot.cue; if (c !== 0 && c !== 3) return; const r = duelJudge(engine.events, c, 3 - c, false); setFace(!r.foul && r.reds === 2 ? 'score' : 'fail'); }
+  const gameMin = () => Math.floor(gameMs / 60000);
+  const feeText = () => (gameMin() * FEE10 / 10).toLocaleString('ko-KR') + '원';
+  const clockText = () => { const m = gameMin(); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  function showClock() { const t = clockText(); if ($('gameTime').textContent !== t || !$('gameFee').textContent) { $('gameTime').textContent = t; $('gameFee').textContent = feeText(); } }
+  function resetClock(ms = 0) { gameMs = ms; lastTick = Date.now(); smokeAt = Math.floor(gameMs / 300000); $('gameFee').textContent = ''; showClock(); }
+  const turnLeft = () => (turnEnd && duel && !duel.over ? Math.max(0, Math.ceil((turnEnd - Date.now()) / 1000)) : -1);
+  function armTurn() { hurried = false; turnEnd = duel && !duel.over && duel.limit ? Date.now() + duel.limit * 1000 : 0; }
+  function duelTimeout() {
+    armed = false; const text = duelApply('time', 0);
+    if (net) netResult('time', 0);
+    duelTail(text, 'time'); render();
+  }
+  function tick() {
+    const now = Date.now();
+    if (!document.hidden && !(duel && duel.over)) gameMs += Math.min(Math.max(now - lastTick, 0), 1500);
+    lastTick = now; showClock();
+    const five = Math.floor(gameMs / 300000);
+    if (five > smokeAt) { smokeAt = five; if (faceKey === 'idle' && !(duel && duel.over)) setFace('smoke', 10000); }
+    if (duel && turnEnd && !duel.over && !busy()) {
+      const left = turnLeft(), mine = !net || netMine();
+      if (left <= 0 && mine) { turnEnd = 0; duelTimeout(); return; }
+      if (left <= 5 && left > 0 && mine && !hurried) { hurried = true; setFace('hurry', 5000, '오빠 빨리 좀 쳐!'); }
+      requestRender();
+    }
+  }
+  function duelFace(code) {
+    const d = duel; if (d.over) { cheer(); return; }
+    if (code === 'score' || code === 'win') { if (d.p[d.turn].run >= 2) setFace('stop', 3200, '오빠 그만 좀 먹어!'); else setFace('score'); }
+    else setFace('fail');
+  }
+  /* Winner's ceremony over the table; a tap closes it. */
+  function cheer() {
+    const d = duel, w = d.winner, box = $('cheer');
+    $('cheerImg').src = FACES.winner || ''; $('cheerName').textContent = `🏆 ${who(w)} 승리!`;
+    $('cheerSub').textContent = `${d.p[w].innings}이닝 · ${clockText()}` + (gameMin() ? ` · 게임비 ${feeText()}은 ${who(1 - w)} 계산!` : '');
+    box.querySelectorAll('i').forEach(n => n.remove());
+    for (let k = 0; k < 26; k++) { const c = document.createElement('i'); c.style.left = (Math.random() * 100).toFixed(1) + '%'; c.style.background = ['#ffd76a', '#ff8fa3', '#9be37a', '#7cc7ff', '#ffffff'][k % 5]; c.style.animationDelay = (-Math.random() * 2.6).toFixed(2) + 's'; c.style.animationDuration = (2 + Math.random() * 1.6).toFixed(2) + 's'; box.appendChild(c); }
+    clearTimeout(faceTimer); $('say').classList.add('off'); box.hidden = false; showFace();
+  }
+  function duelCards() {
+    const d = duel, left = turnLeft(), card = i => `<div class="dcard${!d.over && d.turn === i ? ' on' : ''}"><span>${d.over && d.winner === i ? '🏆 ' : ''}${esc(who(i))}${net && net.me === i ? ' (나)' : ''}</span><strong${finishing(d.p[i]) ? ' class="c"' : ''}>${duelCount(d.p[i])}</strong>${!d.over && d.turn === i && left >= 0 ? `<em class="${left <= 5 ? 'hot' : ''}">⏱ ${left}초</em>` : ''}</div>`;
+    const note = !net ? '' : !net.up ? '<small class="warn">서버 연결 중…</small>' : net.gone ? '<small class="warn">상대가 나감</small>' : net.peer && !netAlive() ? '<small class="warn">상대 연결 끊김</small>' : net.wait ? '<small>결과 받는 중…</small>' : `<small>방 ${net.code}</small>`;
+    return card(0) + card(1) + note;
+  }
+  function duelLine() { const d = duel, one = i => `${!d.over && d.turn === i ? '▶' : ''}${who(i)} ${duelCount(d.p[i])}`; return d.over ? `🏆 ${who(d.winner)} 승리` : one(0) + ' · ' + one(1) + (turnLeft() >= 0 ? ` · ⏱${turnLeft()}` : '') + (net && net.up && net.peer && !net.gone && !netAlive() ? ' ⚠' : ''); }
+  function duelFrac() { if (!duel) return 0; const q = duel.p[duel.turn], h = duel.three ? q.target * 10 : q.handi;   // three-cushion points ×10 stand in for the four-ball handicap
+    return h <= 50 ? 1 : h <= 100 ? .8 : h <= 120 ? .5 : 0; }
   /* Four-ball opening: reds on the centre line 2 and 6 points from the left, the breaker's ball just below
      the near red, the other cue ball 7 points along (positions given by the table's owner). */
-  function duelBreak(first) { const P = W / 8, pos = []; pos[first ? 3 : 0] = { x: 2 * P, y: 2.37 * P }; pos[first ? 0 : 3] = { x: 7 * P, y: 2 * P }; pos[1] = { x: 2 * P, y: 2 * P }; pos[2] = { x: 6 * P, y: 2 * P }; return pos; }
+  function duelBreak(first, three) {
+    const P = W / 8, pos = []; pos[first ? 3 : 0] = { x: 2 * P, y: 2.37 * P };
+    if (three) { pos[first ? 0 : 3] = { x: 2 * P, y: 2 * P }; pos[1] = { x: 6 * P, y: 2 * P }; pos[2] = { x: -999, y: -999, off: true }; }   // three balls: breaker beside the other cue ball, the red 6 points along
+    else { pos[first ? 0 : 3] = { x: 7 * P, y: 2 * P }; pos[1] = { x: 2 * P, y: 2 * P }; pos[2] = { x: 6 * P, y: 2 * P }; }
+    return pos;
+  }
   function loadIdentity() {
     try { myName = cleanName(localStorage.getItem(NKEY) || ''); } catch (error) { myName = ''; }
     try {
@@ -1145,72 +1262,75 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     records.push({ g: net.g, t: Date.now(), opp: who(1 - net.me), win: duel.winner === net.me, s: [me.score, op.score], tg: [me.target, op.target], inn: me.innings, best: me.best });
     records = records.slice(-200); saveRecords();
   }
-  const finishing = p => p.score >= p.target;
-  const OUTCOMES = ['foul', 'miss', 'one', 'win', 'short', 'score'];
+  const finishing = p => !duel.three && p.score >= p.target;   // three-cushion has no closing stage: every point is already three cushions
+  const OUTCOMES = ['foul', 'miss', 'one', 'win', 'short', 'score', 'time'];
   /* What the shooter's ball did: touched the other cue ball (foul), how many reds, and how many cushions
      it had made before reaching the second red (three or more make a three-cushion point). */
-  function duelJudge(events, c, opp) {
-    let foul = false, cushions = 0; const reds = [];
+  function duelJudge(events, c, opp, three) {
+    let foul = false, cushions = 0; const hit = [];
     for (const e of events) {
-      if (e.type === 'wall') { if (e.i === c && reds.length < 2) cushions++; continue; }
+      if (e.type === 'wall') { if (e.i === c && hit.length < 2) cushions++; continue; }
       if (e.i !== c && e.j !== c) continue;
       const o = e.i === c ? e.j : e.i;
-      if (o === opp) foul = true; else if (!reds.includes(o)) reds.push(o);
+      if (o === opp && !three) foul = true; else if (!hit.includes(o)) hit.push(o);   // with three balls the other cue ball is a target
     }
-    return { foul, reds: reds.length, cushions };
+    return { foul, reds: hit.length, cushions };
   }
-  const duelCode = (r, wasFin) => r.foul ? 'foul' : r.reds === 0 ? 'miss' : r.reds === 1 ? 'one' : !wasFin ? 'score' : r.cushions >= 3 ? 'win' : 'short';
+  /* Four-ball: two reds make a point until the closing three-cushion stage. Three-ball: only a three-cushion shot scores. */
+  const duelCode = (r, wasFin, three) => r.foul ? 'foul' : r.reds === 0 ? 'miss' : r.reds === 1 ? 'one' : three ? (r.cushions >= 3 ? 'score' : 'short') : !wasFin ? 'score' : r.cushions >= 3 ? 'win' : 'short';
   /* The one place the score changes. In an online match both phones run it with the same outcome. */
   function duelApply(code, cushions) {
-    const d = duel, p = d.p[d.turn], wasFin = finishing(p); let text, again = false;
+    const d = duel, p = d.p[d.turn], fin = finishing(p); let text, again = false;
     if (!d.inning) { p.innings++; d.inning = true; }
-    if (code === 'foul') { p.score--; p.fouls++; text = '✖ 상대 공 접촉 · 감점 −1'; }
-    else if (code === 'miss') { if (d.miss) { p.score--; p.fouls++; } text = d.miss ? '✖ 헛침(빨간 공을 못 맞힘) · 감점 −1' : '✖ 빨간 공을 맞히지 못했습니다 · 득점 없음'; }
-    else if (code === 'one') text = '✖ 빨간 공 하나만 맞음 · 득점 없음';
-    else if (code === 'win') { d.over = true; d.winner = d.turn; text = `🏆 ${who(d.turn)} 승리 · 마무리 쓰리쿠션 성공 (${p.innings}이닝)`; }
-    else if (code === 'short') text = `✖ 마무리는 쓰리쿠션이어야 합니다 (쿠션 ${cushions}회) · 득점 없음`;
-    else { p.score++; p.run++; p.best = Math.max(p.best, p.run); again = true; text = finishing(p) ? `✔ ${p.score}/${p.target} 달성 · 쓰리쿠션 1개로 마무리하세요` : `✔ 득점 +1 (${p.score}/${p.target}) · 계속 치세요`; }
-    if (wasFin && !finishing(p)) text += ' · 마무리 전으로 돌아갑니다';
-    if (!again && !d.over) { p.run = 0; d.turn = 1 - d.turn; d.inning = false; text += ` · 다음 ${who(d.turn)}`; }
+    if (code === 'foul') { if (!fin) { p.score--; p.fouls++; } text = fin ? '✖ 상대 공 접촉' : '✖ 상대 공 접촉 −1'; }
+    else if (code === 'time') text = '⏱ 시간 초과';
+    else if (code === 'miss') { const pen = d.miss && !fin && !d.three; if (pen) { p.score--; p.fouls++; } text = pen ? '✖ 헛침 −1' : '✖ 헛침'; }
+    else if (code === 'one') text = '✖ 하나만 맞음';
+    else if (code === 'win') {
+      p.cush++; p.run++; p.best = Math.max(p.best, p.run);
+      if (p.cush >= d.fin) { d.over = true; d.winner = d.turn; text = `🏆 ${who(d.turn)} 승리 (${p.innings}이닝)`; } else { again = true; text = `✔ 쿠션 ${p.cush}/${d.fin}`; }
+    } else if (code === 'short') text = `✖ 쿠션 ${cushions}회 (3회 이상이어야 함)`;
+    else {
+      p.score++; p.run++; p.best = Math.max(p.best, p.run);
+      if (d.three && p.score >= p.target) { d.over = true; d.winner = d.turn; text = `🏆 ${who(d.turn)} 승리 (${p.innings}이닝)`; }
+      else { again = true; text = finishing(p) ? `✔ ${p.score}/${p.target} · 이제 쿠션 ${d.fin}개` : '✔ +1'; }
+    }
+    if (!again && !d.over) { p.run = 0; d.turn = 1 - d.turn; d.inning = false; }
     d.last = text; return text;
-  }
-  function duelHud() {
-    const d = duel, row = i => { const p = d.p[i]; return `${!d.over && d.turn === i ? '▶ ' : ''}<b>${esc(who(i))}${net && net.me === i ? '(나)' : ''}</b> ${meta[p.ball].name} ${p.score}/${p.target}${finishing(p) ? ' ★마무리' : ''}`; };
-    const cur = d.p[d.turn], whose = net ? (netMine() ? '내 차례' : '상대 차례') : `${pname(d.turn)} 차례`;
-    const line = d.over ? `${esc(who(d.winner))} 승리` : net && net.wait ? '상대 샷 결과를 받는 중…' : `${whose} · ${finishing(cur) ? '쓰리쿠션으로 마무리하세요' : '빨간 공 두 개를 맞히면 1점'}`;
-    return row(0) + ' &nbsp;·&nbsp; ' + row(1) + '<br>' + line + (net ? `<br>온라인 · 방 ${net.code} · ${netStatus()}` : '');
   }
   function duelAim() {
     const d = duel, me = d.p[d.turn].ball, b = engine.balls[me];
     selected = cue = me; mode = 'shot'; armed = false; tipA = 0; tipB = 0;
-    const red = [1, 2].map(i => engine.balls[i]).sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
+    const red = (d.three ? [1, d.p[1 - d.turn].ball] : [1, 2]).map(i => engine.balls[i]).sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
     angleDeg = wrap(Math.atan2(b.y - red.y, red.x - b.x) * 180 / Math.PI);
   }
   function saveDuel() {
     try {
       if (!duel) { localStorage.removeItem(DKEY); return; }
-      const n = net && net.stage === 'play' ? { role: net.role, code: net.code, id: net.id, peer: net.peer, g: net.g, seq: net.seq, gh: net.gh, names: net.names, base: net.base || 0 } : null;
-      localStorage.setItem(DKEY, JSON.stringify({ v: 1, duel, positions: snapshot(), power: powerPct, net: n }));
+      const n = net && net.stage === 'play' ? { role: net.role, code: net.code, id: net.id, peer: net.peer, g: net.g, seq: net.seq, gh: net.gh, g3: net.g3, names: net.names, base: net.base || 0 } : null;
+      localStorage.setItem(DKEY, JSON.stringify({ v: 1, duel, positions: snapshot(), power: powerPct, net: n, sec: Math.floor(gameMs / 1000) }));
     } catch (error) { /* the match stays for this session only */ }
   }
-  function duelTail(text) {
-    duelAim(); saveDuel();
+  function duelTail(text, code) {
+    duelAim(); armTurn(); saveDuel(); duelFace(code);
     setReport(`대결 · ${pname(0)} ${duel.p[0].score}/${duel.p[0].target} : ${pname(1)} ${duel.p[1].score}/${duel.p[1].target}`, text);
-    toast(text, 5200); recordGame();
+    if (duel.over) $('toast').classList.add('off'); else toast(text, 2600); recordGame();
+    clearTimeout(trailTimer); trailTimer = setTimeout(() => { if (duel && !busy()) { hideTrail = true; requestRender(); } }, 2500);
     if (net && net.owe) { net.owe = false; netSendState(); }
   }
   function duelFinish() {
     if (replayingNow) { duelAim(); return; }
     if (net && netRemote) { netRemote = false; netSettle(); return; }
-    const d = duel, p = d.p[d.turn], r = duelJudge(engine.events, p.ball, d.p[1 - d.turn].ball), code = duelCode(r, finishing(p));
+    const d = duel, p = d.p[d.turn], r = duelJudge(engine.events, p.ball, d.p[1 - d.turn].ball, d.three), code = duelCode(r, finishing(p), d.three);
     const text = duelApply(code, r.cushions);
     if (net) netResult(code, r.cushions);
-    duelTail(text);
+    duelTail(text, code);
   }
   const freeState = () => ({ positions: snapshot(), cfg: { ...store.classic }, spin: { ...store.spin }, kind, tipA, tipB, cue, angle: angleDeg, power: powerPct });
-  const duelPlayer = (i, handi) => ({ ball: i ? 3 : 0, handi, target: handi / 10, score: 0, innings: 0, run: 0, best: 0, fouls: 0 });
+  /* handi: the four-ball handicap (target = a tenth of it), or with three balls the target itself. */
+  const duelPlayer = (i, handi, three) => ({ ball: i ? 3 : 0, handi, target: three ? handi : handi / 10, score: 0, cush: 0, innings: 0, run: 0, best: 0, fouls: 0 });
   function duelTable(positions) {
-    verdict = null; history = []; lastShot = null; armed = false; cancelAnimationFrame(raf); releaseWake();
+    verdict = null; history = []; lastShot = null; armed = false; cancelAnimationFrame(raf); releaseWake(); hideTrail = false; clearTimeout(trailTimer); $('cheer').hidden = true;
     kind = 'spin'; store.spin = { ...DEFAULTS.spin }; cfg = store.spin;
     engine = make(positions, { ...cfg }); state = 'ready';
   }
@@ -1219,50 +1339,54 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (net && net.role !== 'host') return;
     if (mission) exitMission();
     if (!duel) keep = freeState();
-    if (net) duelSet.h[1] = net.gh;
+    if (net) { duelSet.h[1] = net.gh; duelSet.t3[1] = net.g3; }
     const first = duelSet.first === 2 ? (Math.random() < .5 ? 0 : 1) : duelSet.first ? 1 : 0;
-    duel = { p: [duelPlayer(0, duelSet.h[0]), duelPlayer(1, duelSet.h[1])], turn: first, miss: !!duelSet.miss, over: false, winner: -1, inning: false, last: '' };
-    duelTable(duelBreak(first)); powerPct = 45;
+    const three = !!duelSet.three, hs = three ? duelSet.t3 : duelSet.h;
+    duel = { p: [duelPlayer(0, hs[0], three), duelPlayer(1, hs[1], three)], turn: first, miss: !!duelSet.miss, fin: duelSet.fin, three, limit: duelSet.limit, over: false, winner: -1, inning: false, last: '' };
+    duelTable(duelBreak(first, duel.three)); powerPct = 45;
     if (net) { net.g = 1 + Math.floor(Math.random() * 1e9); net.seq = 0; net.stage = 'play'; net.result = null; net.wait = false; net.rps = null; }
-    duelAim(); $('duelBox').hidden = true; duelForm = false; saveDuel();
+    duelAim(); $('duelBox').hidden = true; duelForm = false; resetClock(); armTurn(); faceKey = 'idle'; saveDuel();
     if (net) netSendState();
-    setReport('대결 시작', `${who(duel.turn)} 선공 · ${who(0)} 흰공 ${duel.p[0].target}점 · ${who(1)} 노란공 ${duel.p[1].target}점 · 회전 물리(베타)${net ? ' · 온라인' : ''}`);
-    toast(`대결 시작 · ${who(duel.turn)}(${meta[duel.p[duel.turn].ball].name}) 선공`, 4200); render();
+    setReport(`${duel.three ? '3구' : '4구'} 대결 시작`, `${who(duel.turn)} 초구 · ${who(0)} 흰공 ${duel.p[0].target}점 · ${who(1)} 노란공 ${duel.p[1].target}점 · ${duel.three ? '3쿠션만 득점' : `마무리 쿠션 ${duel.fin}개`}${duel.limit ? ` · 턴 ${duel.limit}초` : ''} · 회전 물리(베타)${net ? ' · 온라인' : ''}`);
+    toast(`${duel.three ? '3구' : '4구'} 대결 시작 · ${who(duel.turn)} 초구`, 3600); render();
   }
   function exitDuel() {
     if (busy() && !net) return;
     if (net) netClose(true);
     if (!duel) { $('duelBox').hidden = true; render(); return; }
-    cancelAnimationFrame(raf); releaseWake(); netRemote = false;
+    cancelAnimationFrame(raf); releaseWake(); netRemote = false; hideTrail = false; clearTimeout(trailTimer); turnEnd = 0; $('cheer').hidden = true; $('say').classList.add('off'); faceKey = 'idle'; resetClock();
     duel = null; armed = false; history = []; lastShot = null; saveDuel();
     store.classic = { ...keep.cfg }; store.spin = { ...keep.spin }; kind = keep.kind; cfg = store[kind]; tipA = keep.tipA; tipB = keep.tipB;
     engine = make(keep.positions, { ...cfg }); state = 'ready'; selected = cue = keep.cue; angleDeg = keep.angle; powerPct = keep.power; keep = null;
     $('duelBox').hidden = true; setReport('자유 연습', '대결을 마치고 이전 배치로 돌아왔습니다.'); toast('자유 연습으로 돌아왔습니다.'); render();
   }
-  const okPos = p => Array.isArray(p) && p.length === 4 && p.every((b, i) => b && Number.isFinite(b.x) && Number.isFinite(b.y) && b.x >= R - .001 && b.x <= W - R + .001 && b.y >= R - .001 && b.y <= H - R + .001 && p.every((o, j) => j <= i || Math.hypot(o.x - b.x, o.y - b.y) >= D - .001));
+  /* The setup form's values for a match that came from storage or from the other phone. */
+  const setFrom = d => ({ ...duelSet, h: d.three ? duelSet.h : [d.p[0].handi, d.p[1].handi], t3: d.three ? [d.p[0].handi, d.p[1].handi] : duelSet.t3, first: 0, miss: d.miss, fin: d.fin, three: d.three, limit: d.limit });
+  const okPos = (p, three) => Array.isArray(p) && p.length === 4 && p.every((b, i) => b && (three && i === 2 ? b.off === true : !b.off && Number.isFinite(b.x) && Number.isFinite(b.y) && b.x >= R - .001 && b.x <= W - R + .001 && b.y >= R - .001 && b.y <= H - R + .001 && p.every((o, j) => j <= i || o.off || Math.hypot(o.x - b.x, o.y - b.y) >= D - .001)));
   /* A checked copy of a stored or received scoreboard, or null. Text never comes from outside. */
   function readDuel(d) {
     const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
     if (!d || !Array.isArray(d.p) || d.p.length !== 2 || !(d.turn === 0 || d.turn === 1)) return null;
-    const ps = d.p.map((q, i) => q && HANDI.includes(q.handi) && int(q.score, -999, 99) && int(q.innings, 0, 9999) && int(q.run, 0, 99) && int(q.best, 0, 99) && int(q.fouls, 0, 9999)
-      ? { ball: i ? 3 : 0, handi: q.handi, target: q.handi / 10, score: Math.min(q.score, q.handi / 10), innings: q.innings, run: q.run, best: q.best, fouls: q.fouls } : null);
+    const fin = int(d.fin, 1, 3) ? d.fin : 2, three = !!d.three, tg = q => (three ? q.handi : q.handi / 10);
+    const ps = d.p.map((q, i) => q && (three ? int(q.handi, 1, 50) : HANDI.includes(q.handi)) && int(q.score, -999, 99) && int(q.innings, 0, 9999) && int(q.run, 0, 99) && int(q.best, 0, 99) && int(q.fouls, 0, 9999)
+      ? { ball: i ? 3 : 0, handi: q.handi, target: tg(q), score: Math.min(q.score, tg(q)), cush: !three && int(q.cush, 0, fin) && q.score >= tg(q) ? q.cush : 0, innings: q.innings, run: q.run, best: q.best, fouls: q.fouls } : null);
     if (!ps[0] || !ps[1]) return null;
     const over = !!d.over && (d.winner === 0 || d.winner === 1);
-    return { p: ps, turn: d.turn, miss: !!d.miss, over, winner: over ? d.winner : -1, inning: !!d.inning, last: '' };
+    return { p: ps, turn: d.turn, miss: !!d.miss, fin, three, limit: LIMITS.includes(d.limit) ? d.limit : 0, over, winner: over ? d.winner : -1, inning: !!d.inning, last: '' };
   }
   /* Bring back a match that was in progress when the app was closed. */
   function loadDuel() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch (error) { s = null; }
-    const d = s && s.v === 1 && okPos(s.positions) ? readDuel(s.duel) : null;
-    if (!d) return;
+    const d = s && s.v === 1 ? readDuel(s.duel) : null;
+    if (!d || !okPos(s.positions, d.three)) return;
     keep = freeState(); duel = d;
-    duelSet = { h: [d.p[0].handi, d.p[1].handi], first: 0, miss: d.miss };
-    duelTable(s.positions); if (Number.isFinite(s.power)) powerPct = clamp(Math.round(s.power), 1, 100);
-    duelAim();
+    duelSet = setFrom(d);
+    duelTable(s.positions.map(b => (b.off ? { x: -999, y: -999, off: true } : { x: b.x, y: b.y }))); if (Number.isFinite(s.power)) powerPct = clamp(Math.round(s.power), 1, 100);
+    duelAim(); resetClock(Number.isFinite(s.sec) ? clamp(Math.floor(s.sec), 0, 86400) * 1000 : 0); armTurn();
     const n = s.net, idOk = v => typeof v === 'string' && /^[a-z0-9]{8}$/.test(v);
     if (n && (n.role === 'host' || n.role === 'guest') && /^[1-9]\d{5}$/.test(n.code) && idOk(n.id) && idOk(n.peer) && Number.isInteger(n.g) && Number.isInteger(n.seq) && HANDI.includes(n.gh) && relays()[+n.code[0] - 1]) {
-      net = { role: n.role, me: n.role === 'host' ? 0 : 1, code: n.code, relay: +n.code[0] - 1, id: n.id, peer: n.peer, g: n.g, seq: n.seq, gh: n.gh, stage: 'play', ws: null, up: false, fails: 0, seen: 0, result: null, wait: false, sent: '', sentAt: 0, names: [cleanName(n.names && n.names[0]) || '1P', cleanName(n.names && n.names[1]) || '2P'], base: Number.isInteger(n.base) ? n.base : 0, ties: 0, rps: null };
+      net = { role: n.role, me: n.role === 'host' ? 0 : 1, code: n.code, relay: +n.code[0] - 1, id: n.id, peer: n.peer, g: n.g, seq: n.seq, gh: n.gh, g3: Number.isInteger(n.g3) && n.g3 >= 1 && n.g3 <= 50 ? n.g3 : 10, stage: 'play', ws: null, up: false, fails: 0, seen: 0, result: null, wait: false, sent: '', sentAt: 0, names: [cleanName(n.names && n.names[0]) || '1P', cleanName(n.names && n.names[1]) || '2P'], base: Number.isInteger(n.base) ? n.base : 0, ties: 0, rps: null };
       netStart();
     }
   }
@@ -1331,7 +1455,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   }
   function netUp() {
     const n = net;
-    if (n.role === 'guest' && n.stage === 'joining') netSend({ t: 'join', h: duelSet.h[1], nm: myName });
+    if (n.role === 'guest' && n.stage === 'joining') netSend({ t: 'join', h: duelSet.h[1], t3: duelSet.t3[1], nm: myName });
     else if (n.stage === 'rps') netRpsResend();
     else if (n.stage === 'play') { netSend({ t: 'ping', g: n.g, seq: n.seq }); netSend({ t: 'sync' }); }
     requestRender(); if (!$('duelBox').hidden) renderDuelBox();
@@ -1339,40 +1463,40 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   function netTick() {
     const n = net; if (!n) return;
     if (!n.ws && !n.retry) netOpen();
-    if (n.up) { if (n.role === 'guest' && n.stage === 'joining') netSend({ t: 'join', h: duelSet.h[1], nm: myName }); else if (n.stage === 'rps') netRpsResend(); else netSend({ t: 'ping', g: n.g || 0, seq: n.seq || 0 }); }
+    if (n.up) { if (n.role === 'guest' && n.stage === 'joining') netSend({ t: 'join', h: duelSet.h[1], t3: duelSet.t3[1], nm: myName }); else if (n.stage === 'rps') netRpsResend(); else netSend({ t: 'ping', g: n.g || 0, seq: n.seq || 0 }); }
     const alive = netAlive(); if (alive !== n.wasAlive) { n.wasAlive = alive; if (n.stage === 'play' && n.peer) toast(alive ? '상대와 다시 연결되었습니다.' : '상대 연결이 끊겼습니다. 다시 들어오면 이어집니다.', 4200); }
     requestRender();
   }
   function netWake() { const n = net; if (!n) return; if (state === 'paused') pause(); if (!n.ws || n.ws.readyState > 1) { n.fails = 0; netOpen(); } else if (n.stage === 'play') netSend({ t: 'sync' }); }
-  const netChk = () => duel.p.map(p => p.score).join(',') + '/' + duel.turn + '/' + (duel.over ? 1 : 0);
-  const netPos = () => engine.balls.map(b => [b.x, b.y]);
-  const readPos = v => { const p = Array.isArray(v) && v.length === 4 && v.every(q => Array.isArray(q) && q.length === 2) ? v.map(q => ({ x: q[0], y: q[1] })) : null; return p && okPos(p) ? p : null; };
+  const netChk = () => duel.p.map(p => p.score + ':' + p.cush).join(',') + '/' + duel.turn + '/' + (duel.over ? 1 : 0);
+  const netPos = () => engine.balls.map(b => (b.off ? null : [b.x, b.y]));
+  const readPos = (v, three) => { const p = Array.isArray(v) && v.length === 4 && v.every((q, i) => (three && i === 2 ? q === null : Array.isArray(q) && q.length === 2)) ? v.map(q => (q ? { x: q[0], y: q[1] } : { x: -999, y: -999, off: true })) : null; return p && okPos(p, three) ? p : null; };
   function netSendState() {
     const n = net; if (!n || !duel || n.stage !== 'play') return;
     if (busy()) { n.owe = true; return; }
-    netSend({ t: 'state', g: n.g, seq: n.seq, nm: n.names, d: { p: duel.p.map(p => ({ handi: p.handi, score: p.score, innings: p.innings, run: p.run, best: p.best, fouls: p.fouls })), turn: duel.turn, miss: duel.miss, over: duel.over, winner: duel.winner, inning: duel.inning }, pos: netPos() });
+    netSend({ t: 'state', g: n.g, seq: n.seq, nm: n.names, d: { p: duel.p.map(p => ({ handi: p.handi, score: p.score, cush: p.cush, innings: p.innings, run: p.run, best: p.best, fouls: p.fouls })), turn: duel.turn, miss: duel.miss, fin: duel.fin, three: duel.three, limit: duel.limit, over: duel.over, winner: duel.winner, inning: duel.inning }, pos: netPos() });
   }
-  function netShot() { const n = net; n.result = null; netSend({ t: 'shot', g: n.g, seq: n.seq, pos: lastShot.positions.map(b => [b.x, b.y]), a: lastShot.angle, p: lastShot.power, ta: lastShot.tipA, tb: lastShot.tipB }); }
+  function netShot() { const n = net; n.result = null; netSend({ t: 'shot', g: n.g, seq: n.seq, pos: lastShot.positions.map(b => (b.off ? null : [b.x, b.y])), a: lastShot.angle, p: lastShot.power, ta: lastShot.tipA, tb: lastShot.tipB }); }
   function netResult(code, cushions) { const n = net; netSend({ t: 'result', g: n.g, seq: n.seq, code, c: cushions, pos: netPos(), chk: netChk() }); n.seq++; }
   /* The other phone's result for the shot just watched (or missed): take its ball positions and score it. */
   function netSettle() {
     const n = net, r = n.result;
     if (!r) { n.wait = true; requestRender(); return; }
     n.result = null; n.wait = false;
-    engine.balls.forEach((b, i) => { b.x = r.pos[i].x; b.y = r.pos[i].y; b.vx = 0; b.vy = 0; });
+    engine.balls.forEach((b, i) => { if (b.off) return; b.x = r.pos[i].x; b.y = r.pos[i].y; b.vx = 0; b.vy = 0; });
     const text = duelApply(r.code, r.c); n.seq++;
     if (netChk() !== r.chk) netSend({ t: 'sync' });
-    duelTail(text); render();
+    duelTail(text, r.code); render();
   }
   function netApplyState(m) {
-    const n = net, d = readDuel(m.d), pos = readPos(m.pos);
+    const n = net, d = readDuel(m.d), pos = d ? readPos(m.pos, d.three) : null;
     if (!d || !pos || !Number.isInteger(m.g) || m.g < 1 || !Number.isInteger(m.seq) || m.seq < 0) return;
     if (mission) exitMission();
     if (!duel) keep = freeState();
     const fresh = n.stage !== 'play' || m.g !== n.g;
-    duel = d; duelSet = { h: [d.p[0].handi, d.p[1].handi], first: 0, miss: d.miss };
-    netRemote = false; duelTable(pos); if (fresh) powerPct = 45;
-    n.g = m.g; n.seq = m.seq; n.gh = d.p[1].handi; n.stage = 'play'; n.result = null; n.wait = false; n.gone = false; n.rps = null;
+    duel = d; duelSet = setFrom(d);
+    netRemote = false; duelTable(pos); if (fresh) { powerPct = 45; resetClock(); faceKey = 'idle'; } armTurn();
+    n.g = m.g; n.seq = m.seq; if (d.three) n.g3 = d.p[1].handi; else n.gh = d.p[1].handi; n.stage = 'play'; n.result = null; n.wait = false; n.gone = false; n.rps = null;
     if (Array.isArray(m.nm)) n.names = [cleanName(m.nm[0]) || '1P', cleanName(m.nm[1]) || '2P'];
     duelAim(); $('duelBox').hidden = true; saveDuel();
     if (fresh) { setReport('온라인 대결 시작', `방 ${n.code} · ${who(d.turn)} 선공 · ${who(0)} 흰공 ${d.p[0].target}점 · ${who(1)} 노란공 ${d.p[1].target}점`); toast(`온라인 대결 시작 · ${netMine() ? '내 차례' : '상대 차례'}`, 4200); }
@@ -1388,16 +1512,16 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (n.role === 'host' && m.t === 'join') {
       if (!HANDI.includes(m.h) || (n.peer && n.peer !== m.i && !(n.stage === 'rps' && !duel))) return;
       n.seen = Date.now(); n.gone = false;
-      if (n.peer !== m.i || n.stage === 'lobby') { if (busy()) return; n.peer = m.i; n.gh = m.h; n.names = [myName, cleanName(m.nm) || '상대']; netRpsStart(); }
+      if (n.peer !== m.i || n.stage === 'lobby') { if (busy()) return; n.peer = m.i; n.gh = m.h; n.g3 = Number.isInteger(m.t3) && m.t3 >= 1 && m.t3 <= 50 ? m.t3 : 10; n.names = [myName, cleanName(m.nm) || '상대']; netRpsStart(); }
       else if (n.stage === 'rps') netRpsResend(); else netSendState();
       return;
     }
     if (n.role === 'guest' && m.t === 'rs') {
-      if ((n.peer && n.peer !== m.i) || !Number.isInteger(m.r) || m.r < 100 || m.r > 1e9 || !Array.isArray(m.h) || !HANDI.includes(m.h[0]) || !HANDI.includes(m.h[1]) || !Array.isArray(m.nm)) return;
+      if ((n.peer && n.peer !== m.i) || !Number.isInteger(m.r) || m.r < 100 || m.r > 1e9 || !Array.isArray(m.h) || !HANDI.includes(m.h[0]) || !HANDI.includes(m.h[1]) || !Array.isArray(m.nm) || !Array.isArray(m.t3) || !m.t3.every(v => Number.isInteger(v) && v >= 1 && v <= 50)) return;
       n.peer = m.i; n.seen = Date.now(); n.gone = false;
       const base = Math.floor(m.r / 100) * 100;
       if (busy() || (n.base || 0) >= base) return;
-      n.base = base; n.ties = 0; n.rps = rpsFresh(base); n.stage = 'rps'; n.names = [cleanName(m.nm[0]) || '방장', myName]; n.gh = m.h[1]; duelSet.h = [m.h[0], m.h[1]]; duelSet.miss = !!m.miss;
+      n.base = base; n.ties = 0; n.rps = rpsFresh(base); n.stage = 'rps'; n.names = [cleanName(m.nm[0]) || '방장', myName]; n.gh = m.h[1]; n.g3 = m.t3[1]; duelSet.h = [m.h[0], m.h[1]]; duelSet.t3 = [m.t3[0], m.t3[1]]; duelSet.limit = LIMITS.includes(m.lim) ? m.lim : 0; duelSet.miss = !!m.miss; duelSet.fin = [1, 2, 3].includes(m.fin) ? m.fin : 2; duelSet.three = !!m.three;
       duelForm = false; renderDuelBox(); $('duelBox').hidden = false; render();
       return;
     }
@@ -1413,18 +1537,18 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     else if (m.t === 'aim') {
       if (!same || m.seq !== n.seq || !theirs || busy() || netRemote) return;
       if (![m.a, m.p, m.ta, m.tb].every(Number.isFinite) || Math.hypot(m.ta, m.tb) > 3.0001) return;
-      angleDeg = wrap(m.a); powerPct = clamp(Math.round(m.p), 1, 100); tipA = Math.round(m.ta * 2) / 2; tipB = Math.round(m.tb * 2) / 2; requestRender();
+      angleDeg = wrap(m.a); powerPct = clamp(Math.round(m.p), 1, 100); tipA = Math.round(m.ta * 2) / 2; tipB = Math.round(m.tb * 2) / 2; hideTrail = true; requestRender();
     } else if (m.t === 'shot') {
       if (!same || !theirs || busy() || netRemote) return;
       if (m.seq > n.seq) { netSend({ t: 'sync' }); return; }
-      const pos = readPos(m.pos);
+      const pos = readPos(m.pos, duel.three);
       if (m.seq !== n.seq || !pos || ![m.a, m.p, m.ta, m.tb].every(Number.isFinite) || Math.hypot(m.ta, m.tb) > 3.0001) return;
       engine = make(pos, { ...cfg }); state = 'ready'; selected = cue = duel.p[duel.turn].ball; mode = 'shot';
       angleDeg = wrap(m.a); powerPct = clamp(Math.round(m.p), 1, 100); tipA = Math.round(m.ta * 2) / 2; tipB = Math.round(m.tb * 2) / 2;
       n.result = null; n.wait = false; netRemote = true; startShot(); if (state !== 'running') netRemote = false;
     } else if (m.t === 'result') {
       if (!same || m.seq !== n.seq || !theirs) return;
-      const pos = readPos(m.pos);
+      const pos = readPos(m.pos, duel.three);
       if (!pos || !OUTCOMES.includes(m.code) || !Number.isInteger(m.c) || m.c < 0 || m.c > 999 || typeof m.chk !== 'string' || m.chk.length > 40) return;
       n.result = { code: m.code, c: m.c, pos, chk: m.chk };
       if (!busy() && !netRemote) netSettle();
@@ -1452,7 +1576,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   }
   function netRpsResend() {
     const n = net, r = n && n.rps; if (!r) return;
-    if (n.role === 'host') netSend({ t: 'rs', r: n.base, nm: n.names, h: [duelSet.h[0], n.gh], miss: !!duelSet.miss });
+    if (n.role === 'host') netSend({ t: 'rs', r: n.base, nm: n.names, h: [duelSet.h[0], n.gh], t3: [duelSet.t3[0], n.g3], lim: duelSet.limit, miss: !!duelSet.miss, fin: duelSet.fin, three: !!duelSet.three });
     if (r.commit) netSend({ t: 'rc', r: r.r, c: r.commit });
     if (r.sent) netSend({ t: 'rv', r: r.r, k: r.my, n: r.nonce });
   }
@@ -1485,7 +1609,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (!$('duelBox').hidden) renderDuelBox();
     requestRender();
   }
-  const netNew = (role, code, relay) => ({ role, me: role === 'host' ? 0 : 1, code, relay, id: netId(), peer: null, g: 0, seq: role === 'host' ? 0 : -1, gh: duelSet.h[1], stage: role === 'host' ? 'lobby' : 'joining', ws: null, up: false, fails: 0, seen: 0, result: null, wait: false, sent: '', sentAt: 0, names: role === 'host' ? [myName, ''] : ['', myName], base: 0, ties: 0, rps: null });
+  const netNew = (role, code, relay) => ({ role, me: role === 'host' ? 0 : 1, code, relay, id: netId(), peer: null, g: 0, seq: role === 'host' ? 0 : -1, gh: duelSet.h[1], g3: duelSet.t3[1], stage: role === 'host' ? 'lobby' : 'joining', ws: null, up: false, fails: 0, seen: 0, result: null, wait: false, sent: '', sentAt: 0, names: role === 'host' ? [myName, ''] : ['', myName], base: 0, ties: 0, rps: null });
   function netHost() {
     if (busy() || net) return;
     if (!myName) { toast('이름을 먼저 입력해 주세요.'); return; }
@@ -1508,37 +1632,43 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const quit = `<button data-act="quit">${net ? '방 나가기' : '대결 끝내기'}</button>`;
     if (net && net.stage === 'rps') {
       const r = net.rps || rpsFresh(0), d = r.done;
+      const game = (duelSet.three ? `3구(3쿠션) ${duelSet.t3[0]}점 : ${duelSet.t3[1]}점` : `4구 · 마무리 쿠션 ${duelSet.fin}개`) + (duelSet.limit ? ` · 턴 ${duelSet.limit}초` : '');
       const status = d ? `나 ${RPS[d.a]} · 상대 ${RPS[d.b]} → ${d.winner === net.me ? '내가' : '상대가'} 먼저 칩니다. 곧 시작합니다.` : r.my == null ? '하나를 고르세요. 둘 다 고르면 동시에 공개됩니다.' : r.their ? '공개하는 중…' : `내 선택 ${RPS[r.my]} · 상대가 고르는 중…`;
-      box.innerHTML = `<h2>가위바위보 <small>이기면 초구 · ${esc(who(0))} vs ${esc(who(1))}</small></h2><div class="rps">${RPS.map((t, k) => `<button data-act="rps${k}"${r.my == null && !d ? '' : ' disabled'} aria-pressed="${r.my === k}">${t}</button>`).join('')}</div><p class="rules">${status}${net.ties ? ` (비김 ${net.ties}회)` : ''} · ${netStatus()}</p><div class="duelbtns">${quit}</div>`;
+      box.innerHTML = `<h2>가위바위보 <small>이기면 초구 · ${esc(who(0))} vs ${esc(who(1))} · ${game}</small></h2><div class="rps">${RPS.map((t, k) => `<button data-act="rps${k}"${r.my == null && !d ? '' : ' disabled'} aria-pressed="${r.my === k}">${t}</button>`).join('')}</div><p class="rules">${status}${net.ties ? ` (비김 ${net.ties}회)` : ''} · ${netStatus()}</p><div class="duelbtns">${quit}</div>`;
       return;
     }
     if (net && net.stage !== 'play') {
       box.innerHTML = net.role === 'host'
-        ? `<h2>온라인 대결 <small>방을 만들었습니다</small></h2><div class="codebox"><span>방 코드</span><strong>${net.code}</strong><span>${net.up ? '상대가 이 코드로 들어오면 가위바위보로 초구를 정합니다.' : '중계 서버에 연결하는 중…'}</span></div><p class="rules">상대는 대결 → 참가에서 이 코드를 입력합니다. ${esc(myName)} · 수지 ${duelSet.h[0]} (${duelSet.h[0] / 10}점) · 헛침 감점 ${duelSet.miss ? '−1' : '없음'}</p><div class="duelbtns">${quit}<button data-act="close" class="ok">기다리기</button></div>`
+        ? `<h2>온라인 대결 <small>방을 만들었습니다</small></h2><div class="codebox"><span>방 코드</span><strong>${net.code}</strong><span>${net.up ? '상대가 이 코드로 들어오면 가위바위보로 초구를 정합니다.' : '중계 서버에 연결하는 중…'}</span></div><p class="rules">상대는 대결 → 참가에서 이 코드를 입력합니다. ${esc(myName)} · ${duelSet.three ? `3구(3쿠션) ${duelSet.t3[0]}점` : `4구 · 수지 ${duelSet.h[0]} (${duelSet.h[0] / 10}점) · 마무리 쿠션 ${duelSet.fin}개 · 헛침 감점 ${duelSet.miss ? '−1' : '없음'}`}${duelSet.limit ? ` · 턴 ${duelSet.limit}초` : ''}</p><div class="duelbtns">${quit}<button data-act="close" class="ok">기다리기</button></div>`
         : `<h2>온라인 대결 <small>방 ${net.code}에 들어가는 중</small></h2><p class="rules">${net.up ? '방장의 응답을 기다리고 있습니다. 코드가 맞는지, 방장이 방을 열어 두었는지 확인해 주세요.' : '중계 서버에 연결하는 중…'}</p><div class="duelbtns">${quit}</div>`;
       return;
     }
     if (live) {
-      const d = duel, line = i => { const q = d.p[i]; return `<b class="${d.turn === i ? 'on' : ''}">${d.turn === i ? '▶ ' : ''}${esc(who(i))}${net && net.me === i ? '(나)' : ''} · ${meta[q.ball].name} (${q.handi})</b><strong>${q.score} / ${q.target}${finishing(q) ? ' ★' : ''}</strong><strong>${q.innings}</strong><strong>${q.best}</strong><strong>${q.fouls}</strong>`; };
-      box.innerHTML = `<h2>대결 진행 중 <small>${net ? `온라인 · 방 ${net.code} · ${netStatus()}` : '회전 물리(베타)'}</small></h2><div class="score"><span></span><span>점수 / 목표</span><span>이닝</span><span>최다 연속</span><span>감점</span>${line(0)}${line(1)}</div><p class="rules">${esc(d.last || '아직 친 샷이 없습니다.')}</p><div class="duelbtns">${quit}${net && net.role === 'guest' ? '' : '<button data-act="new">새 대결</button>'}<button data-act="close" class="ok">계속하기</button></div>`;
+      const d = duel, line = i => { const q = d.p[i]; return `<b class="${d.turn === i ? 'on' : ''}">${d.turn === i ? '▶ ' : ''}${esc(who(i))}${net && net.me === i ? '(나)' : ''} · ${meta[q.ball].name}${d.three ? '' : ` (${q.handi})`}</b><strong>${duelCount(q)}</strong><strong>${q.innings}</strong><strong>${q.best}</strong><strong>${q.fouls}</strong>`; };
+      box.innerHTML = `<h2>대결 진행 중 <small>${net ? `온라인 · 방 ${net.code} · ${netStatus()}` : '회전 물리(베타)'}</small></h2><div class="score"><span>${d.three ? '3구' : '4구'}${d.limit ? ` · ${d.limit}초` : ''}</span><span>${d.three ? '점수' : '점수 / 쿠션'}</span><span>이닝</span><span>최다 연속</span><span>감점</span>${line(0)}${line(1)}</div><p class="rules">${esc(d.last || '아직 친 샷이 없습니다.')}</p><div class="duelbtns">${quit}${net && net.role === 'guest' ? '' : '<button data-act="new">새 대결</button>'}<button data-act="close" class="ok">계속하기</button></div>`;
       return;
     }
     const mode = net ? 'host' : duelMode;
     const pick = (i, label) => `<div class="duelrow"><b>${label}</b><button data-act="h${i}-" aria-label="수지 내림">−</button><strong>${duelSet.h[i]}</strong><button data-act="h${i}+" aria-label="수지 올림">+</button><small>${duelSet.h[i] / 10}점</small></div>`;
+    const pick3 = (i, label) => `<div class="duelrow"><b>${label}</b><button data-act="t${i}-" aria-label="점수 내림">−</button><strong>${duelSet.t3[i]}점</strong><button data-act="t${i}+" aria-label="점수 올림">+</button><small>3쿠션</small></div>`;
+    const lim = `<div class="duelrow"><b>턴 제한</b><button data-act="lim-" aria-label="제한 시간 줄임">−</button><strong>${duelSet.limit ? duelSet.limit + '초' : '없음'}</strong><button data-act="lim+" aria-label="제한 시간 늘림">+</button><small></small></div>`;
+    const three = !!duelSet.three, rule = `<p class="rules">${three ? '수구가 쿠션 3번 이상 맞은 뒤 두 번째 공을 맞히면 1점 · 감점 없음' : `수지÷10점 → 쓰리쿠션 ${duelSet.fin}개로 마무리`}${duelSet.limit ? ' · 시간 초과는 턴 넘김' : ''}</p>`;
     const name = `<div class="duelrow"><b>내 이름</b><input id="nameIn" class="namein" maxlength="10" value="${esc(myName)}" placeholder="10자 이내" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>`;
     const miss = `<div class="seg2"><button data-act="miss1" aria-pressed="${!!duelSet.miss}">헛침 감점 −1</button><button data-act="miss0" aria-pressed="${!duelSet.miss}">헛침 감점 없음</button></div>`;
+    const game = `<div class="seg2"><button data-act="game4" aria-pressed="${!duelSet.three}">4구</button><button data-act="game3" aria-pressed="${!!duelSet.three}">3구</button></div>`;
+    const fin = `<div class="seg2 three">${[1, 2, 3].map(k => `<button data-act="fin${k}" aria-pressed="${duelSet.fin === k}">쿠션 ${k}개</button>`).join('')}</div>`;
     const first = `<div class="seg2 three"><button data-act="first0" aria-pressed="${duelSet.first === 0}">1P 초구</button><button data-act="first1" aria-pressed="${duelSet.first === 1}">2P 초구</button><button data-act="first2" aria-pressed="${duelSet.first === 2}">무작위</button></div>`;
     const tabs = net ? '' : `<div class="tabs3">${[['local', '한 기기'], ['host', '방 만들기'], ['join', '참가'], ['rec', '전적']].map(([k, t]) => `<button data-act="mode-${k}" aria-pressed="${mode === k}">${t}</button>`).join('')}</div>`;
     const leave = duel || net ? quit : '';
     let body, go;
     if (mode === 'local') {
-      body = `<div class="duelgrid">${pick(0, '1P · 흰공')}${pick(1, '2P · 노란공')}${first}${miss}</div><p class="rules">목표 점수는 수지 ÷ 10입니다. 내 공으로 빨간 공 두 개를 모두 맞히면 1점을 얻고 계속 칩니다. 상대 공을 건드리면 감점 −1이며 차례가 넘어갑니다. 목표 점수를 채운 뒤 쓰리쿠션(두 번째 빨간 공을 맞히기 전에 쿠션 3회 이상) 1개를 성공하면 승리합니다. 예상 경로는 수지 50 이하는 끝까지, 100 이하는 80%, 120은 50%, 150부터는 두 번째 충돌까지 보입니다.</p>`;
+      body = `<div class="duelgrid">${three ? pick3(0, '1P · 흰공') + pick3(1, '2P · 노란공') + game + first : pick(0, '1P · 흰공') + pick(1, '2P · 노란공') + game + fin + first + miss}${lim}${rule}</div>`;
       go = '<button data-act="start" class="ok">대결 시작</button>';
     } else if (mode === 'host') {
-      body = `<div class="duelgrid">${net ? '' : name}${pick(0, '내 수지 (흰공)')}${net ? `<div class="duelrow"><b>상대</b><small style="min-width:0;text-align:left">${esc(who(1))} · ${net.gh} (${net.gh / 10}점)</small></div>` : ''}${miss}</div><p class="rules">${net ? '같은 방에서 새 대결을 시작합니다. 초구는 다시 가위바위보로 정합니다.' : '방을 만들면 6자리 코드가 나옵니다. 상대가 그 코드로 들어오면 가위바위보로 초구를 정하고 시작합니다. 공개 중계 서버를 쓰므로 이름, 방 코드, 샷 값 외에는 보내지 않습니다.'}</p>`;
+      body = `<div class="duelgrid">${net ? '' : name}${three ? pick3(0, '내 점수 (흰공)') : pick(0, '내 수지 (흰공)')}${net ? `<div class="duelrow"><b>상대</b><small style="min-width:0;text-align:left">${esc(who(1))} · ${three ? net.g3 + '점' : `${net.gh} (${net.gh / 10}점)`}</small></div>` : ''}${game}${three ? '' : fin + miss}${lim}</div><p class="rules">${three ? '3구는 3쿠션만 득점, 감점 없음. ' : ''}${net ? '같은 방에서 새 대결을 시작합니다. 초구는 다시 가위바위보로 정합니다.' : '방을 만들면 6자리 코드가 나옵니다. 상대가 들어오면 가위바위보로 초구를 정하고 시작합니다.'}</p>`;
       go = net ? '<button data-act="start" class="ok">새 대결 시작</button>' : '<button data-act="host" class="ok">방 만들기</button>';
     } else if (mode === 'join') {
-      body = `<div class="duelgrid">${name}${pick(1, '내 수지 (노란공)')}</div><div class="codebox"><span>방 코드</span><strong>${(joinCode + '······').slice(0, 6)}</strong></div><div class="digits">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(k => `<button data-act="k${k}">${k}</button>`).join('')}<button data-act="kback" aria-label="한 글자 지움">⌫</button><button data-act="kclear" aria-label="모두 지움">C</button></div>`;
+      body = `<div class="duelgrid">${name}${pick(1, '4구 수지')}${pick3(1, '3구 점수')}<div class="codebox"><span>방 코드</span><strong>${(joinCode + '······').slice(0, 6)}</strong></div></div><div class="digits">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(k => `<button data-act="k${k}">${k}</button>`).join('')}<button data-act="kback" aria-label="한 글자 지움">⌫</button><button data-act="kclear" aria-label="모두 지움">C</button></div>`;
       go = `<button data-act="join" class="ok"${joinCode.length === 6 ? '' : ' disabled'}>참가</button>`;
     } else {
       const by = {}; records.forEach(g => { const o = by[g.opp] || (by[g.opp] = { w: 0, l: 0 }); if (g.win) o.w++; else o.l++; });
@@ -1550,7 +1680,17 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     }
     box.innerHTML = `<h2>2인 대결 <small>회전 물리(베타)</small></h2>${tabs}${body}<div class="duelbtns">${leave}<button data-act="close">닫기</button>${go}</div>`;
   }
-  function openDuel() { if (busy()) return; armed = false; duelForm = false; renderDuelBox(); $('duelBox').hidden = false; render(); }
+  /* Three-cushion target, one point a tap; holding the button keeps counting. */
+  function step3(act) { const i = +act[1]; duelSet.t3[i] = clamp(duelSet.t3[i] + (act[2] === '+' ? 1 : -1), 1, 50); renderDuelBox(); }
+  let holdT = 0, holdI = 0;
+  const holdStop = () => { clearTimeout(holdT); clearInterval(holdI); };
+  $('duelBody').addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-act]'); holdStop();
+    if (!b || !/^t[01][+-]$/.test(b.dataset.act)) return;
+    const act = b.dataset.act; holdT = setTimeout(() => { holdI = setInterval(() => step3(act), 110); }, 420);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, holdStop));
+  function openDuel() { if (busy()) return; armed = false; $('cheer').hidden = true; duelForm = false; renderDuelBox(); $('duelBox').hidden = false; render(); }
   $('wideBtn').onclick = () => { wide = !wide; try { localStorage.setItem('jun-carom-wide-v1', wide ? '1' : '0'); } catch (error) { /* this session only */ } layout(); render(); toast(wide ? '왼쪽 메뉴를 접어 당구대를 키웠습니다. ☰를 누르면 다시 나옵니다.' : '왼쪽 메뉴를 다시 펼쳤습니다.', 3200); };
   $('duelBtn').onclick = openDuel;
   $('duelBox').addEventListener('pointerdown', e => { if (e.target === $('duelBox')) $('duelBox').hidden = true; });
@@ -1558,8 +1698,12 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     const act = b.dataset.act, m = /^h([01])([+-])$/.exec(act);
     if (m) { const i = +m[1], at = HANDI.indexOf(duelSet.h[i]) + (m[2] === '+' ? 1 : -1); duelSet.h[i] = HANDI[clamp(at, 0, HANDI.length - 1)]; renderDuelBox(); }
+    else if (/^t[01][+-]$/.test(act)) step3(act);
+    else if (act === 'lim-' || act === 'lim+') { duelSet.limit = LIMITS[clamp(LIMITS.indexOf(duelSet.limit) + (act === 'lim+' ? 1 : -1), 0, LIMITS.length - 1)]; renderDuelBox(); }
     else if (/^first[012]$/.test(act)) { duelSet.first = +act.slice(-1); renderDuelBox(); }
     else if (/^rps[012]$/.test(act)) netRpsPick(+act.slice(-1));
+    else if (act === 'game4' || act === 'game3') { duelSet.three = act === 'game3'; renderDuelBox(); }
+    else if (/^fin[123]$/.test(act)) { duelSet.fin = +act.slice(-1); renderDuelBox(); }
     else if (act === 'recclear') { if (recAsk) { records = []; saveRecords(); recAsk = false; } else recAsk = true; renderDuelBox(); }
     else if (act === 'miss0' || act === 'miss1') { duelSet.miss = act === 'miss1'; renderDuelBox(); }
     else if (/^mode-/.test(act)) { duelMode = act.slice(5); recAsk = false; renderDuelBox(); }
@@ -1688,12 +1832,13 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   restore(); loadProg(); loadIdentity(); loadDuel(); layout(); render();
   if (!prog.guide) $('guide').hidden = false;
   setTimeout(() => $('toast').classList.add('off'), 4000);
+  showFace(); showClock(); setInterval(tick, 500);
   /*__SW__*/
   window.__carom = {
     get engine() { return engine; }, get state() { return state; }, get angle() { return angleDeg; }, get power() { return powerPct; }, get armed() { return armed; },
     get prediction() { return predict(); }, get lastShot() { return lastShot; }, get scale() { return scale; }, get mission() { return mission; }, get verdict() { return verdict; },
     get progress() { return prog; }, get level() { return levelOf(); }, missions: MISSIONS,
-    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true) => { duelSet = { h: [h1, h2], first, miss }; startDuel(); }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장') => { duelSet.h[0] = h; duelSet.miss = miss; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님') => { joinCode = String(code); duelSet.h[1] = h; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
+    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, first, miss, fin, three, limit }; if (three) duelSet.t3 = [h1, h2]; else duelSet.h = [h1, h2]; startDuel(); }, get face() { return $('face').dataset.k; }, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0) => { if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
     finishNow() { if (state !== 'running') return; cancelAnimationFrame(raf); try { let n = 0; while (engine.moving() && n++ < 40000) engine.step(DT); } catch (error) { /* reported by finish */ } finish(); }
   };
 })();

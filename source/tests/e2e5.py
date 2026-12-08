@@ -30,6 +30,7 @@ with sync_playwright() as p:
     # host through the UI
     A.click('#duelBtn'); A.wait_for_timeout(80); A.click('[data-act="mode-host"]'); A.wait_for_timeout(60); A.screenshot(path='/home/claude/tests/70_host_form.png')
     for _ in range(5): A.click('[data-act="h0-"]')
+    for _ in range(3): A.click('[data-act="lim-"]')
     A.click('[data-act="host"]'); A.wait_for_timeout(80); res['name_required'] = A.evaluate("()=>__carom.net===null")
     A.fill('#nameIn', '준부장<b>!'); A.wait_for_timeout(50); res['name_clean'] = A.evaluate("()=>__carom.myName")
     A.click('[data-act="host"]'); res['host_up'] = wait(A, "()=>__carom.net&&__carom.net.up"); A.wait_for_timeout(100); A.screenshot(path='/home/claude/tests/71_lobby.png')
@@ -51,7 +52,7 @@ with sync_playwright() as p:
     res['opening'] = S(A, "()=>__carom.engine.balls.map(b=>[+(b.x/306).toFixed(2),+(b.y/306).toFixed(2)])")
     pv = S(A, "()=>{__carom.setAim(200,60);const p=__carom.prediction;return {share:p.share,end:[p[p.length-1].x,p[p.length-1].y],n:p.path1.length}}"); pvB = None
     wait(B, "()=>Math.abs(__carom.angle-200)<1e-6", 3000); res['preview_host30'] = {'share': pv['share'], 'watcher_share': S(B, "()=>__carom.prediction.share")}
-    a, g = S(A, ST), S(B, ST); res['start'] = {'h': a['duel']['h'], 'same_pos': a['pos'] == g['pos'], 'A_mine': a['net']['mine'], 'B_mine': g['net']['mine'], 'B_wait_locked': g['wait'], 'A_wait': a['wait'], 'hudA': A.inner_text('#goal'), 'hudB': B.inner_text('#goal')}
+    a, g = S(A, ST), S(B, ST); res['start'] = {'h': a['duel']['h'], 'same_pos': a['pos'] == g['pos'], 'A_mine': a['net']['mine'], 'B_mine': g['net']['mine'], 'B_wait_locked': g['wait'], 'A_wait': a['wait'], 'hudA': A.inner_text('#duelCards'), 'hudB': B.inner_text('#duelCards')}
     A.wait_for_timeout(200); A.screenshot(path='/home/claude/tests/73_online_A.png'); B.screenshot(path='/home/claude/tests/74_online_B.png')
     # guest cannot shoot out of turn
     S(B, "()=>{__carom.setAim(10,50);__carom.shoot()}"); res['guest_blocked'] = S(B, "()=>__carom.state") != 'running'
@@ -110,7 +111,7 @@ with sync_playwright() as p:
     x = play(['one']); res['rematch_play'] = x['duel']['turn']
     res['records_once'] = [len(S(A, "()=>__carom.records")), len(S(B, "()=>__carom.records"))]
     B.click('#duelBtn'); B.wait_for_timeout(80); B.click('[data-act="quit"]'); B.wait_for_timeout(200); B.click('#duelBtn'); B.wait_for_timeout(80); B.click('[data-act="mode-rec"]'); B.wait_for_timeout(80); B.screenshot(path='/home/claude/tests/79_records_B.png'); res['rec_text'] = B.inner_text('#duelBody')[:160]; B.click('[data-act="close"]')
-    res['guest_left'] = {'B_free': S(B, "()=>__carom.duel===null&&__carom.net===null&&__carom.kind==='classic'&&localStorage.getItem('jun-carom-duel-v1')===null"), 'A_told': wait(A, "()=>document.getElementById('goal').innerText.includes('상대가 나감')", 6000)}
+    res['guest_left'] = {'B_free': S(B, "()=>__carom.duel===null&&__carom.net===null&&__carom.kind==='classic'&&localStorage.getItem('jun-carom-duel-v1')===null"), 'A_told': wait(A, "()=>document.getElementById('duelCards').innerText.includes('상대가 나감')", 6000)}
     A.click('#duelBtn'); A.wait_for_timeout(100); A.click('[data-act="quit"]'); A.wait_for_timeout(200); res['host_left'] = S(A, "()=>__carom.duel===null&&__carom.net===null")
     b.close()
 bk.terminate()

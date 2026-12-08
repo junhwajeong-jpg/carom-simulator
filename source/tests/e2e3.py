@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.click('#physicsReset'); res['classic_reset'] = S(pg, "()=>__carom.cfg.ballRestitution")
     # switch to the spin engine through the UI
     pg.click("#engineSeg button[data-kind=spin]"); pg.wait_for_timeout(100); pg.screenshot(path='/home/claude/tests/51_phys_spin.png'); pg.click('#sheetClose')
-    res['spin'] = S(pg, "()=>[__carom.kind, document.getElementById('tipBtn').hidden, JSON.stringify(__carom.cfg), document.getElementById('launchSpeed').textContent]")
+    res['spin'] = S(pg, "()=>[__carom.kind, document.getElementById('tipBtn').hidden, JSON.stringify(__carom.cfg), document.getElementById('powerValue').textContent]")
     # tip pad: tap at right 2 tips, down 1 tip
     pg.click('#tipBtn'); pg.wait_for_timeout(100)
     r = S(pg, "()=>{const r=document.getElementById('tipBall').getBoundingClientRect();return [r.left,r.top,r.width,r.height]}"); unit = (6/32.75*100) * r[2] / 224
