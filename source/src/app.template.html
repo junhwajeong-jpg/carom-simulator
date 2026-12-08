@@ -127,6 +127,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .cheerbox strong{font-size:21px;color:#ffd76a;text-shadow:0 2px 6px #000}
 .cheerbox span{font-size:11.5px;color:#f3ead0}
 .cheerbox small{font-size:9.5px;color:var(--muted)}
+.bdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:radial-gradient(circle at 35% 30%,#fff,#e9e4d2 60%,#b9b39f);flex:none}
+.bdot.b1{background:radial-gradient(circle at 35% 30%,#ffe9a0,#f2b705 60%,#b98600)}
 .dcard em{font-style:normal;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .dcard em.hot{color:#ff9d8a;font-weight:700}
 .strip{height:42px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px}
@@ -435,7 +437,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 2.7', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
+  const VERSION = 'mobile 2.8', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
   const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
@@ -754,7 +756,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     $('gridLayer').setAttribute('visibility', view.grid ? 'visible' : 'hidden');
     $('dimensions').setAttribute('visibility', view.dim ? 'visible' : 'hidden');
     $('trails').setAttribute('visibility', view.trail ? 'visible' : 'hidden');
-    labels.forEach((t, i) => t.setAttribute('visibility', view.label || (inDuel && (i === 0 || i === 3)) ? 'inherit' : 'hidden'));
+    labels.forEach(t => t.setAttribute('visibility', view.label && !inDuel ? 'inherit' : 'hidden'));
 
     const tracked = lastShot && state !== 'ready' ? lastShot.cue : cue, ball = engine.balls[tracked];
     const live = (Math.hypot(ball.vx, ball.vy) / 1000).toFixed(2) + ' m/s';
@@ -819,7 +821,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     toast(mode === 'shot' ? '큐대를 드래그해 조준한 뒤 샷을 누르세요.' : '공을 드래그하거나 좌표를 입력해 배치하세요.');
     render();
   }
-  function setAngle(value) { angleDeg = wrap(value); loupeUntil = performance.now() + 1600; requestRender(); }
+  function setAngle(value) { angleDeg = wrap(value); if (!busy()) hideTrail = true; loupeUntil = performance.now() + 1600; requestRender(); }
   function setPower(value) { if (busy()) return; powerPct = clamp(Math.round(value), 1, 100); requestRender(); }
   function nudge(dx, dy, amount) {
     if (busy() || mode !== 'place') return;
@@ -926,7 +928,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     }
     const a = cueAngleOf(p);
     if (a !== null) {
-      if (g.last !== null) { const delta = ((a - g.last + 540) % 360) - 180; g.value += delta * g.gain; angleDeg = wrap(g.value); }
+      if (g.last !== null) { const delta = ((a - g.last + 540) % 360) - 180; g.value += delta * g.gain; angleDeg = wrap(g.value); hideTrail = true; }
       g.last = a;
     }
     if (g.fire) g.overCancel = overCancel(e);
@@ -1231,11 +1233,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     clearTimeout(faceTimer); $('say').classList.add('off'); box.hidden = false; showFace();
   }
   function duelCards() {
-    const d = duel, left = turnLeft(), card = i => `<div class="dcard${!d.over && d.turn === i ? ' on' : ''}"><span>${d.over && d.winner === i ? '🏆 ' : ''}${esc(who(i))}${net && net.me === i ? ' (나)' : ''}</span><strong${finishing(d.p[i]) ? ' class="c"' : ''}>${duelCount(d.p[i])}</strong>${!d.over && d.turn === i && left >= 0 ? `<em class="${left <= 5 ? 'hot' : ''}">⏱ ${left}초</em>` : ''}</div>`;
+    const d = duel, left = turnLeft(), card = i => `<div class="dcard${!d.over && d.turn === i ? ' on' : ''}"><span><i class="bdot b${i}"></i>${d.over && d.winner === i ? '🏆 ' : ''}${esc(who(i))}${net && net.me === i ? ' (나)' : ''}</span><strong${finishing(d.p[i]) ? ' class="c"' : ''}>${duelCount(d.p[i])}</strong>${!d.over && d.turn === i && left >= 0 ? `<em class="${left <= 5 ? 'hot' : ''}">⏱ ${left}초</em>` : ''}</div>`;
     const note = !net ? '' : !net.up ? '<small class="warn">서버 연결 중…</small>' : net.gone ? '<small class="warn">상대가 나감</small>' : net.peer && !netAlive() ? '<small class="warn">상대 연결 끊김</small>' : net.wait ? '<small>결과 받는 중…</small>' : `<small>방 ${net.code}</small>`;
     return card(0) + card(1) + note;
   }
-  function duelLine() { const d = duel, one = i => `${!d.over && d.turn === i ? '▶' : ''}${who(i)} ${duelCount(d.p[i])}`; return d.over ? `🏆 ${who(d.winner)} 승리` : one(0) + ' · ' + one(1) + (turnLeft() >= 0 ? ` · ⏱${turnLeft()}` : '') + (net && net.up && net.peer && !net.gone && !netAlive() ? ' ⚠' : ''); }
+  function duelLine() { const d = duel, one = i => `${!d.over && d.turn === i ? '▶' : ''}${i ? '🟡' : '⚪'}${who(i)} ${duelCount(d.p[i])}`; return d.over ? `🏆 ${who(d.winner)} 승리` : one(0) + ' · ' + one(1) + (turnLeft() >= 0 ? ` · ⏱${turnLeft()}` : '') + (net && net.up && net.peer && !net.gone && !netAlive() ? ' ⚠' : ''); }
   function duelFrac() { if (!duel) return 0; const q = duel.p[duel.turn], h = duel.three ? q.target * 10 : q.handi;   // three-cushion points ×10 stand in for the four-ball handicap
     return h <= 50 ? 1 : h <= 100 ? .8 : h <= 120 ? .5 : 0; }
   /* Four-ball opening: reds on the centre line 2 and 6 points from the left, the breaker's ball just below
