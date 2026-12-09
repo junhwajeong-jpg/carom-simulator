@@ -1,4 +1,4 @@
-# Jun's Carom 모바일 — 소스 (mobile 3.1, build 3d8d6f59)
+# Jun's Carom 모바일 — 소스 (mobile 3.7, build f613dc1f)
 
 실행 주소: https://junhwajeong-jpg.github.io/carom-simulator/
 저장소: https://github.com/junhwajeong-jpg/carom-simulator
@@ -54,6 +54,12 @@ python3 build/build.py
 - 회전 엔진 기본값은 문헌 범위 값을 기준 샷(최대 세기 1/3 두께 약 1.5바퀴·얇게 약 1.8바퀴, 장축 왕복 1팁당 약 0.7칸)에 맞춘 추정값입니다. 미리보기와 미션 판정은 같은 엔진을 그대로 돌려서 얻습니다.
 - 진행 기록과 배치는 기기의 localStorage 에만 저장됩니다 (`jun-carom-mobile-v1`, `jun-carom-progress-v1`).
 - 2.2: 회전 엔진은 공이 움직이기 시작해 `slideLimit`(기본 1070mm)을 지나면 구름 상태로 고정합니다(미끄러짐·밀림 없음, 좌우 회전 유지). 대결 모드 흐름 시험은 `tests/e2e4.py` 입니다.
+- 3.7: `duel.mode`(two·three·team)와 인원수만큼의 `duel.p`. 3인은 `duel.cue` 가 차례마다 바뀌고 `rank` 로 순위, 2대2는 같은 팀 두 명이 점수를 공유. 온라인은 자리(`net.ids`) 기준이며 모든 폰이 방의 두 토픽(h·g)을 함께 구독(`tests/broker.py` 도 여러 토픽 구독 지원). 메시지 버전 5. `tests/e2e20.py`(한 기기) · `e2e21.py`(3~4대 온라인) 추가.
+- 3.6: 조준 버튼은 `#aimL`/`#aimR`(왼쪽 레일, `aimHold`), 넓게 보기에서는 `#aimLw`/`#aimRw`. 대결 점수판 `#duelCards` 는 상단 띠의 칩. `layout()` 이 홈 화면 앱에서 html·body 높이를 화면 높이로 늘림. `tests/e2e19.py` 추가.
+- 3.5: 모아치기 기준 추가. `ansTrial` 이 샷 뒤 수구·두 적구 사이의 가장 먼 간격(spread, mm)을 돌려주고, 길마다 그 값이 가장 작은 세기·당점·각도를 고름(조준 여유 1°를 약 6cm로 환산해 함께 고려).
+- 3.4: 4구 정답은 쿠션 수 오름차순이 절대 기준(±0.05° 미만만 맨 뒤). 적구 방향 원뿔은 두께 80단계(먼 공일수록 각도 간격이 촘촘)로 탐색.
+- 3.3: 정답 찾기를 4구/쿠션 두 종류로 나눔. 4구는 적구 방향 원뿔을 0.5° 간격·당점(중심·상·하 2팁)으로 먼저 훑고 쿠션 수 오름차순으로 추천. `tests/e2e18.py` 가 `e2e17.py` 를 대체.
+- 3.2: 연습 정답 찾기(`solveAnswers`)는 회전 엔진으로 각도 1° 간격·세기 3단계를 모두 쳐 본 뒤 득점 구간의 가운데를 0.1° 단위로 다듬습니다. `tests/e2e17.py` 추가(보여준 답이 실제 샷에서 모두 득점되는지 확인).
 - 3.1: `tests/e2e16.py`(대결 나가기 버튼) 추가.
 - 3.0: `src/faces/` 에 `sleep.webp` 추가(모두 9장, 새 그림으로 교체). `tests/e2e15.py`(대사·20초 경고·5초 사이렌 카운트) 추가.
 - 2.9: `tests/e2e14.py`(대결 중 각도 칸의 차례·남은 시간, 버전 표시) 추가.

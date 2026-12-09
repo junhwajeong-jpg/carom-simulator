@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8821/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose')
     def shoot(a=33, pw=60): S(f"()=>{{__carom.setAim({a},{pw});__carom.shoot();__carom.finishNow()}}"); pg.wait_for_timeout(120)
     # free practice: path stays after the shot, goes with the +1 button
-    shoot(); r = [S(TRAIL)]; pg.wait_for_timeout(3200); r.append(S(TRAIL)); pg.click('[data-da="1"]'); pg.wait_for_timeout(120); r.append(S(TRAIL)); res['free_button'] = r
+    shoot(); r = [S(TRAIL)]; pg.wait_for_timeout(3200); r.append(S(TRAIL)); pg.click('#aimL'); pg.wait_for_timeout(120); r.append(S(TRAIL)); res['free_button'] = r
     # replay brings it back; dragging the cue removes it at once; power change alone keeps it
     pg.click('#replay'); S("()=>__carom.finishNow()"); pg.wait_for_timeout(120); r = [S(TRAIL)]
     pg.click('#powerPlus'); pg.wait_for_timeout(100); r.append(S(TRAIL))
@@ -27,13 +27,13 @@ with sync_playwright() as p:
     # next shot draws its own path again
     S("()=>{__carom.shoot()}"); pg.wait_for_timeout(500); r = [S("()=>__carom.state"), S(TRAIL)]; S("()=>__carom.finishNow()"); pg.wait_for_timeout(100); r.append(S(TRAIL)); res['next_shot'] = r
     # mission: same rule
-    S("()=>__carom.startMission(__carom.missions[0].id)"); pg.wait_for_timeout(100); shoot(13, 20); r = [S(TRAIL)]; pg.click('[data-da="-0.1"]'); pg.wait_for_timeout(100); r.append(S(TRAIL)); res['mission'] = r; S("()=>__carom.exitMission()")
+    S("()=>__carom.startMission(__carom.missions[0].id)"); pg.wait_for_timeout(100); shoot(13, 20); r = [S(TRAIL)]; pg.click('#aimR'); pg.wait_for_timeout(100); r.append(S(TRAIL)); res['mission'] = r; S("()=>__carom.exitMission()")
     # duel: no labels on balls, colour dots on the cards and the strip
     S("()=>__carom.startDuel(30,30,0,true,2,false,0)"); pg.wait_for_timeout(200)
     res['duel_labels_visible'] = S("()=>[...document.querySelectorAll('.ball-label')].filter(t=>getComputedStyle(t).visibility!=='hidden').length")
     res['dots'] = S("()=>[...document.querySelectorAll('#duelCards .dcard')].map(n=>{const d=n.querySelector('.bdot');const r=d.getBoundingClientRect();return [n.innerText.replace(/\\n/g,' '),getComputedStyle(d).backgroundImage.match(/rgb\\([^)]*\\)/g)[1],Math.round(r.width)]})")
     res['strip'] = pg.inner_text('#mini'); pg.screenshot(path='/home/claude/tests/b0_duel.png')
-    shoot(200, 50); r = [S(TRAIL)]; pg.click('[data-da="1"]'); pg.wait_for_timeout(100); r.append(S(TRAIL)); res['duel_trail'] = r
+    shoot(200, 50); r = [S(TRAIL)]; pg.click('#aimL'); pg.wait_for_timeout(100); r.append(S(TRAIL)); res['duel_trail'] = r
     S("()=>__carom.exitDuel()"); pg.wait_for_timeout(100); res['free_labels_back'] = S("()=>[...document.querySelectorAll('.ball-label')].filter(t=>getComputedStyle(t).visibility!=='hidden').map(t=>t.textContent)")
     b.close()
 for k, v in res.items(): print(k, json.dumps(v, ensure_ascii=False))

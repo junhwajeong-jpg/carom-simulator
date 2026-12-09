@@ -30,7 +30,7 @@ with sync_playwright() as p:
     res['siren_css'] = S("()=>{const s=document.getElementById('siren'),n=document.getElementById('sirenNum'),r=n.getBoundingClientRect(),cs=getComputedStyle(s),cn=getComputedStyle(n);return {pe:cs.pointerEvents,anim:cs.animationName,cover:[Math.round(s.getBoundingClientRect().width),Math.round(s.getBoundingClientRect().height),innerWidth,innerHeight],centre:[Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)],alpha:cn.color,font:cn.fontSize}}")
     pg.screenshot(path='/home/claude/tests/d1_siren.png')
     # controls still work under the siren: +1 button and the power button
-    a0 = S("()=>[__carom.angle,__carom.power]"); pg.click('[data-da="1"]'); pg.click('#powerPlus'); pg.wait_for_timeout(80); res['touch_through'] = [a0, S("()=>[__carom.angle,__carom.power]")]
+    a0 = S("()=>[__carom.angle,__carom.power]"); pg.click('#aimL'); pg.click('#powerPlus'); pg.wait_for_timeout(80); res['touch_through'] = [a0, S("()=>[__carom.angle,__carom.power]")]
     nums = []
     for _ in range(9):
         pg.wait_for_timeout(500); n = S("()=>__carom.siren")

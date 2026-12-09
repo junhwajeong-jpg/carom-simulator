@@ -22,8 +22,10 @@ async def handle(ws):
                 t = head >> 4
                 if t == 1: await ws.send(bytes([0x20, 2, 0, 0]))
                 elif t == 8:
-                    pid = body[:2]; tl = (body[2] << 8) | body[3]; topic = body[4:4 + tl].decode(); subs.setdefault(topic, set()).add(ws)
-                    await ws.send(bytes([0x90, 3]) + pid + b'\0')
+                    pid = body[:2]; at = 2; count = 0
+                    while at + 2 <= len(body):   # every topic filter in the packet, one return code each
+                        tl = (body[at] << 8) | body[at + 1]; topic = body[at + 2:at + 2 + tl].decode(); at += 2 + tl + 1; subs.setdefault(topic, set()).add(ws); count += 1
+                    await ws.send(bytes([0x90, 2 + count]) + pid + b'\0' * count)
                 elif t == 3:
                     tl = (body[0] << 8) | body[1]; topic = body[2:2 + tl].decode(); log.append((topic, body[2 + tl:].decode()))
                     pkt = bytes([0x30]) + varint(len(body)) + body
