@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="f613dc1f">
+<meta name="app-build" content="3be8082d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -329,6 +329,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       <button id="stepBtn" aria-label="이동 단위 변경">5mm</button>
     </div>
     <button id="wideBtn" class="widebtn" aria-pressed="false" aria-label="왼쪽 메뉴 접고 당구대 크게 보기">⤢</button>
+    <button id="soundBtn" class="widebtn" aria-pressed="true" aria-label="소리 켜기·끄기">🔊</button>
     <button id="aimLw" class="widebtn waim" hidden aria-label="큐 방향 반시계로">↺</button><button id="aimRw" class="widebtn waim" hidden aria-label="큐 방향 시계로">↻</button>
     <button id="duelQuitTop" class="widebtn dquit" hidden aria-label="대결 나가기">✕</button>
     <span class="grow"></span>
@@ -999,7 +1000,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 3.7', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 3.8', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
@@ -1328,7 +1329,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     q.hidden = !inDuel; qt.hidden = !inDuel || !wide; q.disabled = qt.disabled = stuck;
     q.textContent = quitArm ? '정말 나가기?' : net ? '방 나가기' : '대결 나가기'; qt.textContent = quitArm ? '나가기?' : '✕';
     q.classList.toggle('arm', !!quitArm); qt.classList.toggle('arm', !!quitArm);
-    $('wideBtn').setAttribute('aria-pressed', String(wide)); $('wideBtn').textContent = wide ? '☰' : '⤢';
+    $('wideBtn').setAttribute('aria-pressed', String(wide)); { const sb = $('soundBtn'), icon = soundOn ? '🔊' : '🔇'; if (sb.textContent !== icon) { sb.textContent = icon; sb.setAttribute('aria-pressed', String(soundOn)); } } $('wideBtn').textContent = wide ? '☰' : '⤢';
     $('dAgain').hidden = !!net && net.role === 'guest';
     $('app').classList.toggle('wait', !!net && inDuel && !locked && !netMine());
     if (net) { if (!netMine()) $('replay').disabled = true; netAim(); }
@@ -1424,9 +1425,11 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (state !== 'running') return;
     if (previousTime === null) previousTime = timestamp;
     accumulator += Math.min((timestamp - previousTime) / 1000, .25); previousTime = timestamp;
+    sfxFrame = 0;
     try {
       while (accumulator >= DT && state === 'running') {
-        engine.step(DT); accumulator -= DT;
+        const before = soundOn ? engine.balls.map(b => [b.vx, b.vy]) : null;
+        engine.step(DT); accumulator -= DT; if (before) shotSounds(before);
         if (!engine.moving()) { finish(); break; }
       }
     } catch (error) {
@@ -1454,7 +1457,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (!replaying) lastShot = { positions: snapshot(), cue, angle: angleDeg, power: powerPct, config: { ...cfg }, kind, tipA, tipB };
     else applyShotSettings();
     selected = cue = lastShot.cue; mode = 'shot'; engine = make(lastShot.positions, { ...lastShot.config });
-    engine.launch(cue, lastShot.angle, speedOf(lastShot.power), tipOf());
+    engine.launch(cue, lastShot.angle, speedOf(lastShot.power), tipOf()); sfxSeen = 0; sfx('cue', lastShot.power / 100);
     hideTrail = false; clearTimeout(trailTimer); if (duel && !replaying) { turnEnd = 0; siren(0); $('say').classList.add('off'); }
     if (net && duel && !replaying && !netRemote) netShot();
     state = 'running'; previousTime = null; accumulator = 0; requestWake();
@@ -1923,9 +1926,88 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (img.dataset.k === k) return;
     img.dataset.k = k; img.src = FACES[k] || FACES.idle || ''; $('chr').classList.remove('pop'); void img.offsetWidth; $('chr').classList.add('pop');
   }
-  const LINES = { score: '나이스!', fail: '아까비', idle: '화이팅', smoke: '담타!', hurry: '오빠 빨리 좀 쳐!', stop: '오빠 그만 좀 먹어!', sleep: '오빠 자는거야?' };
-  function say(words, ms = 3200) { const s = $('say'); clearTimeout(sayTimer); if (words) { s.textContent = words; s.classList.remove('off'); sayTimer = setTimeout(() => s.classList.add('off'), ms); } else s.classList.add('off'); }
-  function setFace(k, ms = 3200, words = LINES[k] || '') {
+  const LINES = {
+    score: ['나이스!', '굿 샷!', '오~ 잘 치는데?', '오빠 멋져!'], fail: ['아까비~', '아깝다!', '괜찮아, 다음에!', '에이~ 아쉽다'],
+    idle: ['화이팅!', '자, 시작해 볼까? 화이팅!', '오빠 화이팅!'], smoke: ['담타 가자~', '잠깐 쉬었다 해~'],
+    hurry: ['오빠 빨리 좀 쳐!', '시간 간다~ 빨리!'], stop: ['오빠 그만 좀 먹어!', '혼자 다 먹네?', '또 들어갔어? 대박!'], sleep: ['오빠 자는 거야?', '어서 쳐, 어서!'],
+    foul: ['어머, 감점이야!', '그 공은 건드리면 안 돼~'], time: ['땡! 시간 초과~', '시간 끝! 다음 사람~'], miss: ['어머, 헛쳤네~', '아이고, 빗나갔어!'], win: ['축하해! 오늘 최고야!', '우승 축하해~ 멋지다!']
+  };
+  const line = k => { const a = LINES[k] || []; return a.length ? a[Math.floor(Math.random() * a.length)] : ''; };
+
+  /* ---------- sound ----------
+     Nothing is downloaded: the cue, ball and cushion sounds are built from short tones and filtered noise,
+     and the attendant speaks through the phone's own Korean voice. */
+  const SKEY = 'jun-carom-sound-v1', sfxLog = { cue: 0, ball: 0, wall: 0, good: 0, bad: 0, start: 0, win: 0, tick: 0, spoken: [] };
+  let soundOn = true, actx = null, aout = null, anoise = null, sfxSeen = 0, sfxFrame = 0, voice = null, primed = false;
+  try { soundOn = localStorage.getItem(SKEY) !== '0'; } catch (error) { /* stays on */ }
+  function audio() {
+    if (!soundOn) return null;
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      actx = new AC(); aout = actx.createGain(); aout.gain.value = 0.85;
+      const squash = actx.createDynamicsCompressor(); aout.connect(squash); squash.connect(actx.destination);
+      anoise = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.5), actx.sampleRate); const d = anoise.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (error) { /* older iOS: the ring switch decides */ }
+    }
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx;
+  }
+  /* One decaying tone (optionally gliding to another pitch), and one burst of filtered noise. */
+  function tone(a, t, freq, dur, peak, type = 'sine', to = 0) {
+    const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(aout); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function burst(a, t, dur, peak, kind, freq, q = 0.8) {
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = anoise; src.loop = true; f.type = kind; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(aout); src.start(t, Math.random() * 0.4); src.stop(t + dur + 0.03);
+  }
+  const SFX = {
+    /* leather tip on the cue ball: a dry tock with a little of the shaft under it */
+    cue(a, t, v) { const p = 0.25 + 0.75 * v, k = 0.95 + Math.random() * 0.1; burst(a, t, 0.014, 0.5 * p, 'bandpass', 1700, 1.2); tone(a, t, 1180 * k, 0.03, 0.5 * p); tone(a, t, 2700 * k, 0.014, 0.22 * p); tone(a, t, 170, 0.055, 0.45 * p, 'sine', 90); },
+    /* two hard balls: a bright, very short clack */
+    ball(a, t, v) { const p = 0.06 + 0.94 * Math.pow(v, 0.7), k = 0.93 + Math.random() * 0.14; burst(a, t, 0.011, 0.8 * p, 'highpass', 2600); tone(a, t, 2050 * k, 0.034, 0.5 * p); tone(a, t, 3900 * k, 0.02, 0.36 * p); tone(a, t, 6100 * k, 0.011, 0.18 * p); tone(a, t, 640 * k, 0.03, 0.16 * p); },
+    /* ball into the rubber cushion: a soft low thump */
+    wall(a, t, v) { const p = 0.05 + 0.95 * Math.pow(v, 0.8); burst(a, t, 0.09, 0.7 * p, 'lowpass', 260, 0.9); tone(a, t, 112, 0.11, 0.6 * p, 'sine', 62); burst(a, t, 0.01, 0.1 * p, 'bandpass', 900, 1); },
+    good(a, t) { tone(a, t, 1318.5, 0.22, 0.2, 'triangle'); tone(a, t + 0.09, 1760, 0.34, 0.2, 'triangle'); },
+    bad(a, t) { tone(a, t, 246.9, 0.17, 0.2, 'triangle'); tone(a, t + 0.12, 185, 0.28, 0.2, 'triangle'); },
+    start(a, t) { [0, 0.07, 0.12].forEach(d => SFX.ball(a, t + d, 0.5)); [523.3, 659.3, 784].forEach((f, k) => tone(a, t + 0.28 + k * 0.1, f, k === 2 ? 0.4 : 0.16, 0.17, 'triangle')); },
+    win(a, t) { [523.3, 659.3, 784, 1046.5].forEach((f, k) => tone(a, t + k * 0.1, f, k === 3 ? 0.7 : 0.16, 0.2, 'triangle')); tone(a, t + 0.3, 1318.5, 0.7, 0.13, 'triangle'); },
+    tick(a, t) { tone(a, t, 988, 0.07, 0.1, 'square'); }
+  };
+  function sfx(name, v = 1) {
+    if (!soundOn) return; sfxLog[name]++;
+    const a = audio(); if (!a) return;
+    try { SFX[name](a, a.currentTime + 0.004, clamp(v, 0, 1)); } catch (error) { /* a sound that fails must never stop a shot */ }
+  }
+  /* While a shot is shown: every new collision since the last physics step, as loud as it was hard. */
+  function shotSounds(before) {
+    for (; sfxSeen < engine.events.length; sfxSeen++) {
+      const e = engine.events[sfxSeen]; if (sfxFrame >= 4) continue;
+      if (e.type === 'ball') { const p = before[e.i], q = before[e.j], rel = Math.hypot(p[0] - q[0], p[1] - q[1]); if (rel > 12) { sfx('ball', rel / 4200); sfxFrame++; } }
+      else if (e.type === 'wall') { const p = before[e.i], sp = Math.hypot(p[0], p[1]); if (sp > 25) { sfx('wall', sp / 4600); sfxFrame++; } }
+    }
+  }
+  /* The attendant's voice: a Korean woman's voice from the phone if it has one, a little higher and quicker. */
+  function pickVoice() {
+    try { const all = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)), nice = /yuna|유나|sora|소라|heami|sun-?hi|seoyeon|서연|jimin|지민|female|google/i, not = /minsu|민수|in-?joon|인준|hyunsu|gookmin|male/i; voice = all.find(v => nice.test(v.name) && !/(^|[^fe])male/i.test(v.name)) || all.find(v => !not.test(v.name)) || all[0] || null; } catch (error) { voice = null; }
+  }
+  function speak(words) {
+    if (!soundOn || !words || document.hidden || !('speechSynthesis' in window)) return;
+    const text = words.replace(/[~…]/g, ' ').replace(/[^\p{L}\p{N} ,.!?]/gu, '').trim(); if (!text) return;
+    sfxLog.spoken.push(text); if (sfxLog.spoken.length > 30) sfxLog.spoken.shift();
+    try { if (!voice) pickVoice(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; if (voice) u.voice = voice; u.pitch = 1.3; u.rate = 1.06; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (error) { /* no voice on this phone */ }
+  }
+  /* Phones only let a page make sound after a touch: wake both the sound engine and the voice on the first one. */
+  function unlockSound() {
+    if (!soundOn) return; audio();
+    if (!primed && 'speechSynthesis' in window) { primed = true; try { pickVoice(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (error) { /* ignore */ } }
+  }
+  function setSound(on) { soundOn = on; try { localStorage.setItem(SKEY, on ? '1' : '0'); } catch (error) { /* not saved */ } if (on) { unlockSound(); sfx('good'); } else { try { speechSynthesis.cancel(); } catch (error) { /* ignore */ } } requestRender(); }
+  function say(words, ms = 3200) { const s = $('say'); clearTimeout(sayTimer); if (words) { s.textContent = words; s.classList.remove('off'); sayTimer = setTimeout(() => s.classList.add('off'), ms); speak(words); } else s.classList.add('off'); }
+  function setFace(k, ms = 3200, words = line(k)) {
+    if (k === 'score' || k === 'stop') sfx('good'); else if (k === 'fail') sfx('bad');
     faceKey = k; clearTimeout(faceTimer); faceTimer = setTimeout(() => { faceKey = 'idle'; showFace(); }, ms); showFace(); say(words, Math.min(ms, 3200));
   }
   /* Last five seconds of a turn: the whole screen pulses red with a see-through count in the middle; touches pass through. */
@@ -1933,7 +2015,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   function siren(n) {
     if (n === sirenN) return;
     if (n > 0 && !sirenN) setFace('sleep', 6000);
-    sirenN = n; $('siren').hidden = !n;
+    sirenN = n; $('siren').hidden = !n; if (n) sfx('tick');
     if (n) { const b = $('sirenNum'); b.textContent = n; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   }
   /* Free practice: the four-ball point (both reds, not the other cue ball) decides her face. */
@@ -1970,8 +2052,8 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   }
   function duelFace(code) {
     const d = duel; if (d.over) { cheer(); return; }
-    if (code === 'score' || code === 'win') { if (d.p[d.turn].run >= 2) setFace('stop', 3200, '오빠 그만 좀 먹어!'); else setFace('score'); }
-    else setFace('fail');
+    if (code === 'score' || code === 'win') setFace(d.p[d.turn].run >= 2 ? 'stop' : 'score');
+    else setFace('fail', 3200, line(code === 'foul' || code === 'time' || code === 'miss' ? code : 'fail'));
   }
   /* Winner's ceremony over the table; a tap closes it. */
   function cheer() {
@@ -1985,7 +2067,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     $('cheerImg').src = FACES.winner || ''; $('cheerName').textContent = name; $('cheerSub').textContent = sub;
     box.querySelectorAll('i').forEach(n => n.remove());
     for (let k = 0; k < 26; k++) { const c = document.createElement('i'); c.style.left = (Math.random() * 100).toFixed(1) + '%'; c.style.background = ['#ffd76a', '#ff8fa3', '#9be37a', '#7cc7ff', '#ffffff'][k % 5]; c.style.animationDelay = (-Math.random() * 2.6).toFixed(2) + 's'; c.style.animationDuration = (2 + Math.random() * 1.6).toFixed(2) + 's'; box.appendChild(c); }
-    clearTimeout(faceTimer); $('say').classList.add('off'); box.hidden = false; showFace();
+    clearTimeout(faceTimer); $('say').classList.add('off'); box.hidden = false; showFace(); sfx('win'); speak(`${name.replace('🏆', '')} ${line('win')}`);
   }
   function duelCards() {
     const d = duel, left = turnLeft(), clock = !d.over && left >= 0 ? `<em class="${left <= 5 ? 'hot' : ''}">⏱${left}</em>` : '';
@@ -2144,7 +2226,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (net && net.left) { duel.p.forEach((q, k) => { if (net.left[net.ids[k]]) q.out = true; }); if (!active(duel.p[duel.turn])) duelNext(); }
     duelTable(duelBreak(duel.cue === 3, duel.three)); powerPct = 45;
     if (net) { clearTimeout(net.starting); net.starting = 0; net.g = 1 + Math.floor(Math.random() * 1e9); net.seq = 0; net.stage = 'play'; net.result = null; net.wait = false; net.rps = null; }
-    duelAim(); $('duelBox').hidden = true; duelForm = false; resetClock(); armTurn(); faceKey = 'idle'; say(LINES.idle, 2600); saveDuel();
+    duelAim(); $('duelBox').hidden = true; duelForm = false; resetClock(); armTurn(); faceKey = 'idle'; sfx('start'); say(line('idle'), 2600); saveDuel();
     if (net) netSendState();
     const title = `${duel.three ? '3구' : '4구'} ${MODE_NAME[mode]} 대결 시작`;
     setReport(title, `${who(duel.turn)} 초구 · ` + (mode === 'team' ? [0, 1].map(t => `${teamName(t)}(${who(t)}·${who(t + 2)}) ${duel.p[t].target}점`) : duel.p.map((q, i) => `${who(i)} ${q.target}점`)).join(' · ') + ` · ${duel.three ? '3쿠션만 득점' : `마무리 쿠션 ${duel.fin}개`}${mode === 'three' ? ' · 수구는 차례마다 번갈아' : ''}${duel.limit ? ` · 턴 ${duel.limit}초` : ''} · 회전 물리(베타)${net ? ' · 온라인' : ''}`);
@@ -2321,7 +2403,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (!duel) keep = freeState();
     const fresh = n.stage !== 'play' || m.g !== n.g;
     duel = d; duelSet = setFrom(d);
-    netRemote = false; duelTable(pos); if (fresh) { powerPct = 45; resetClock(); faceKey = 'idle'; say(LINES.idle, 2600); } armTurn();
+    netRemote = false; duelTable(pos); if (fresh) { powerPct = 45; resetClock(); faceKey = 'idle'; sfx('start'); say(line('idle'), 2600); } armTurn();
     n.g = m.g; n.seq = m.seq; n.need = d.p.length; n.stage = 'play'; n.result = null; n.wait = false; n.gone = false; n.rps = null;
     if (n.role === 'guest') n.names = readNames(m.nm, d.p.length);
     if (n.hs.length !== d.p.length) n.hs = d.p.map(q => ({ h: d.three ? 150 : q.handi, t3: d.three ? q.handi : 10 }));
@@ -2620,6 +2702,10 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (quitArm) { clearTimeout(quitArm); quitArm = 0; exitDuel(); render(); return; }
     quitArm = setTimeout(() => { quitArm = 0; requestRender(); }, 3000); requestRender();
   }
+  $('soundBtn').onclick = () => setSound(!soundOn);
+  document.addEventListener('pointerdown', unlockSound, { passive: true, capture: true });
+  try { if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (error) { /* no voice list */ }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (error) { /* ignore */ } } });
   $('answerBtn').onclick = () => answerTap('four'); $('answerBtn3').onclick = () => answerTap('cush');
   $('duelQuit').onclick = quitTap; $('duelQuitTop').onclick = quitTap;
 
@@ -2740,7 +2826,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     get engine() { return engine; }, get state() { return state; }, get angle() { return angleDeg; }, get power() { return powerPct; }, get armed() { return armed; },
     get prediction() { return predict(); }, get lastShot() { return lastShot; }, get scale() { return scale; }, get mission() { return mission; }, get verdict() { return verdict; },
     get progress() { return prog; }, get level() { return levelOf(); }, missions: MISSIONS,
-    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, mode: 'two', first, miss, fin, three, limit }; if (three) { duelSet.t3[0] = h1; duelSet.t3[1] = h2; } else { duelSet.h[0] = h1; duelSet.h[1] = h2; } startDuel(); }, startDuelN: (mode, hs, o = {}) => { duelSet = { ...duelSet, mode, first: 0, miss: o.miss !== false, fin: o.fin || 2, three: !!o.three, limit: o.limit || 0 }; hs.forEach((v, i) => { if (o.three) duelSet.t3[i] = v; else duelSet.h[i] = v; }); startDuel(); }, get cueNow() { return duel ? duelCue() : cue; }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2, thick: f.thick, spread: f.spread })) }; }, get solving() { return solving; }, get ansRuns() { return ansCache ? [].concat(...[...ansCache.runs.entries()].map(([id, rs]) => rs.map(r => ({ tag: id.split('/')[0], ...r })))) : []; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0, mode = 'two') => { duelSet.mode = mode; if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
+    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, mode: 'two', first, miss, fin, three, limit }; if (three) { duelSet.t3[0] = h1; duelSet.t3[1] = h2; } else { duelSet.h[0] = h1; duelSet.h[1] = h2; } startDuel(); }, startDuelN: (mode, hs, o = {}) => { duelSet = { ...duelSet, mode, first: 0, miss: o.miss !== false, fin: o.fin || 2, three: !!o.three, limit: o.limit || 0 }; hs.forEach((v, i) => { if (o.three) duelSet.t3[i] = v; else duelSet.h[i] = v; }); startDuel(); }, get cueNow() { return duel ? duelCue() : cue; }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2, thick: f.thick, spread: f.spread })) }; }, get solving() { return solving; }, get sound() { return { on: soundOn, ctx: actx ? actx.state : 'none', voice: voice ? voice.name : '', ...sfxLog }; }, setSound, sfxProbe: async (name, v = 1) => { const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new AC(1, 66150, 44100), keepOut = aout, keepNoise = anoise; aout = o.createGain(); aout.gain.value = 0.85; aout.connect(o.destination); anoise = o.createBuffer(1, 22050, 44100); const nz = anoise.getChannelData(0); for (let k = 0; k < nz.length; k++) nz[k] = Math.random() * 2 - 1; SFX[name](o, 0.01, v); aout = keepOut; anoise = keepNoise; const buf = (await o.startRendering()).getChannelData(0); let peak = 0, sum = 0, last = 0, zc = 0; for (let k = 0; k < buf.length; k++) { const x = Math.abs(buf[k]); if (x > peak) peak = x; sum += x * x; if (x > 0.003) last = k; if (k && (buf[k] >= 0) !== (buf[k - 1] >= 0) && x > 0.003) zc++; } return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / (last + 1)).toFixed(3), ms: Math.round(last / 44.1) - 10, hz: Math.round(zc / 2 / Math.max(last / 44100, 0.001)) }; }, get ansRuns() { return ansCache ? [].concat(...[...ansCache.runs.entries()].map(([id, rs]) => rs.map(r => ({ tag: id.split('/')[0], ...r })))) : []; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0, mode = 'two') => { duelSet.mode = mode; if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
     finishNow() { if (state !== 'running') return; cancelAnimationFrame(raf); try { let n = 0; while (engine.moving() && n++ < 40000) engine.step(DT); } catch (error) { /* reported by finish */ } finish(); }
   };
 })();
