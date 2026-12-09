@@ -15,6 +15,9 @@ assert tpl.count('/*__ENGINE__*/') == 1
 base = tpl.replace('/*__ENGINE__*/', engine)
 core = (ROOT / 'src' / 'mission-core.js').read_text(encoding='utf-8')
 spin = (ROOT / 'src' / 'spin-engine.js').read_text(encoding='utf-8')            # 회전 물리(베타) 엔진
+# 당구대 사진에서 공 위치를 읽는 모듈
+assert base.count('/*__PHOTO_CORE__*/') == 1
+base = base.replace('/*__PHOTO_CORE__*/', (ROOT / 'src' / 'photo-core.js').read_text(encoding='utf-8'))
 assert base.count('/*__SPIN_ENGINE__*/') == 1
 base = base.replace('/*__SPIN_ENGINE__*/', spin)
 missions = json.loads((ROOT / 'missions' / 'missions.json').read_text(encoding='utf-8'))
@@ -24,6 +27,13 @@ base = base.replace('/*__MISSION_CORE__*/', core).replace('/*__MISSIONS__*/[]', 
 # 캐릭터 표정 그림(src/faces/*.webp)을 파일 안에 그대로 넣습니다. 그림을 바꾸려면 같은 이름의 webp 로 교체합니다.
 import base64
 faces = {k: 'data:image/webp;base64,' + base64.b64encode((ROOT / 'src' / 'faces' / f'{k}.webp').read_bytes()).decode() for k in ['idle', 'score', 'fail', 'smoke', 'win', 'hurry', 'stop', 'sleep', 'winner']}
+# 충돌 효과음(sound/gen.py 가 만든 src/sfx/sfx.json)을 파일 안에 넣습니다.
+# 녹음한 도우미 대사(sound/voice_pack.py 가 만든 src/voice/voice.json). 없으면 폰의 음성으로 읽습니다.
+voice_file = (ROOT / 'src' / 'voice' / 'voice.json')
+assert base.count('/*__VOICE__*/{}') == 1
+base = base.replace('/*__VOICE__*/{}', voice_file.read_text(encoding='utf-8') if voice_file.exists() else '{}')
+assert base.count('/*__SFX__*/null') == 1
+base = base.replace('/*__SFX__*/null', (ROOT / 'src' / 'sfx' / 'sfx.json').read_text())
 assert base.count('/*__FACES__*/{}') == 1
 base = base.replace('/*__FACES__*/{}', json.dumps(faces, separators=(',', ':')))
 # 빌드 번호: 내용이 같으면 번호도 같습니다. 앱의 업데이트 확인이 이 번호를 비교합니다.

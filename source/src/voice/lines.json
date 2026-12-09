@@ -1,0 +1,22 @@
+[
+ {"id": "score_1", "key": "score", "t": "나이스!"},
+ {"id": "score_2", "key": "score", "t": "굿 샷!"},
+ {"id": "score_3", "key": "score", "t": "오~ 잘 치는데?"},
+ {"id": "fail_1", "key": "fail", "t": "아까비~"},
+ {"id": "fail_3", "key": "fail", "t": "괜찮아, 다음에!"},
+ {"id": "miss_1", "key": "miss", "t": "어머, 헛쳤네~"},
+ {"id": "stop_1", "key": "stop", "t": "오빠 그만 좀 먹어!"},
+ {"id": "start_1", "key": "start", "t": "자, 시작해 볼까? 화이팅!"},
+ {"id": "win_1", "key": "win", "t": "축하해! 오늘 최고야!"},
+ {"id": "foul_1", "key": "foul", "t": "어머, 감점이야!"},
+ {"id": "hurry_1", "key": "hurry", "t": "오빠 빨리 좀 쳐!"},
+ {"id": "sleep_1", "key": "sleep", "t": "오빠 자는 거야?"},
+ {"id": "time_1", "key": "time", "t": "땡! 시간 초과~"},
+ {"id": "smoke_1", "key": "smoke", "t": "담타 가자~"},
+ {"id": "cush_1", "key": "cush", "t": "와, 쿠션 예술이다!"},
+ {"id": "fin_1", "key": "fin", "t": "이제 쿠션만 남았어!"},
+ {"id": "last_1", "key": "last", "t": "하나 남았어, 집중!"},
+ {"id": "kiss_1", "key": "kiss", "t": "아이고, 쫑났네!"},
+ {"id": "run_1", "key": "run", "t": "미쳤다, 오늘 무슨 날이야?"},
+ {"id": "slump_1", "key": "slump", "t": "오빠, 오늘 컨디션 왜 그래?"}
+]

@@ -1,4 +1,4 @@
-# Jun's Carom 모바일 — 소스 (mobile 3.8, build 3be8082d)
+# Jun's Carom 모바일 — 소스 (mobile 4.2, build 92accda6)
 
 실행 주소: https://junhwajeong-jpg.github.io/carom-simulator/
 저장소: https://github.com/junhwajeong-jpg/carom-simulator
@@ -54,6 +54,10 @@ python3 build/build.py
 - 회전 엔진 기본값은 문헌 범위 값을 기준 샷(최대 세기 1/3 두께 약 1.5바퀴·얇게 약 1.8바퀴, 장축 왕복 1팁당 약 0.7칸)에 맞춘 추정값입니다. 미리보기와 미션 판정은 같은 엔진을 그대로 돌려서 얻습니다.
 - 진행 기록과 배치는 기기의 localStorage 에만 저장됩니다 (`jun-carom-mobile-v1`, `jun-carom-progress-v1`).
 - 2.2: 회전 엔진은 공이 움직이기 시작해 `slideLimit`(기본 1070mm)을 지나면 구름 상태로 고정합니다(미끄러짐·밀림 없음, 좌우 회전 유지). 대결 모드 흐름 시험은 `tests/e2e4.py` 입니다.
+- 4.2: 당구대 사진대로 공 배치(연습 모드 배치 탭의 📷). 분석은 `src/photo-core.js`(`PhotoTable`, 화면과 무관한 순수 함수라 node 로 시험 가능)가 하고 사진은 폰 밖으로 나가지 않음. 순서: ① 사진에서 가장 많은 채도 높은 색을 천으로 보고 가장 큰 덩어리를 찾음(가장자리의 흐린 몇 픽셀까지 넓힘) ② 그 외곽선을 감싸는 사각형을 구하고 각 변을 외곽선 점들에 맞춘 직선으로 다시 잡음 → 천이 끝나는 네 모서리 ③ 이 사각형을 '경기면 + 쿠션 폭(`CUSHION`, 약 50mm)'의 직사각형으로 보고 원근을 폄 ④ 천 안에서 조명 색을 보정한 뒤 흰·노랑·빨강의 둥근 덩어리를 찾고, 공 크기에 맞는 것만 남김 ⑤ 쿠션 높이와 공 중심 높이 차(`LIFT`)만큼 카메라 위치 기준으로 보정. 짧은 쪽에서 찍었는지 긴 쪽에서 찍었는지는 공이 공 크기로 나오는 쪽으로 정함. 화면 쪽(`photoLoad`·`photoDraw`·`photoApply`)은 모서리 끌기·돋보기·반대 방향·적용만 담당. 시험: `tests/photo_unit.js`(견본 사진은 다른 사람이 찍힌 화면이라 넣지 않았고 없으면 건너뜀), `tests/e2e24.py`. 좁은 폰(가로 720 이하)에서 배치 막대가 넘치던 것도 줄임
+- 4.1: 대사는 녹음된 20개로 확정(`LINES` = `src/voice/lines.json`, 17개 상황 모두 녹음 있음). 음성이 비지 않게: 소리 엔진이 `running` 이 아니면(`suspended`·iOS 의 `interrupted`) `wake()` 로 깨우고, 터치(`pointerdown`·`pointerup`·`touchend`·`click`·`keydown`)마다와 앱이 다시 앞으로 올 때 깨움. 대사를 낼 때 엔진이 자고 있으면 깨운 뒤 재생하고 0.7초 안에 안 깨어나면 브라우저 플레이어(`elPlay`), 그것도 안 되면 폰 음성(`tts`). 디코딩에 실패한 클립도 같은 순서로 대신 재생
+- 4.0: 녹음한 도우미 대사. `src/voice/lines.json`(id·상황·대사)과 `src/voice/clips/<id>.mp3`를 `python3 sound/voice_pack.py` 가 `src/voice/voice.json` 으로 묶고 빌드가 `VOICE` 로 넣음. 녹음이 있는 상황은 녹음된 대사만 고르고(`line()`), 녹음이 없는 상황은 말풍선만 나옴(기계 음성과 섞지 않음). 녹음이 하나도 없으면 3.8처럼 폰 음성으로 읽음. 긴 녹음 하나를 대사별로 자르기: `sound/voice_ranges.py <녹음> src/voice/cuts/<묶음>.json` (구간은 초 단위). 새 상황 6개(`run`·`cush`·`kiss`·`slump`·`fin`·`last`)는 `duelApply` 가 남기는 `lastTurn` 을 보고 `duelFace` 가 고름. 온라인: 보고 있던 샷의 결과와 같은 상태가 다시 오면 표를 다시 그리지 않고(`netApplyState`), 샷을 보여 주는 중에 온 다음 상태는 샷이 끝난 뒤에 적용(`net.pend`). 시험 `tests/e2e23.py`
+- 3.9: 큐·공·쿠션 소리는 `sound/gen.py` 가 계산해 만든 짧은 샘플(`src/sfx/sfx.json`, 24kHz, 종류마다 3개)을 재생(`take()`). 공 소리는 세기에 따라 약(`ball`)·중(`ball2`)·강(`ball3`) 세 가지. 샘플은 실제 당구대 소리를 잰 수치(대역별 크기, 시간에 따른 크기 변화)에 맞춰 계산한 것이며 녹음 파일은 들어 있지 않음. 샘플을 못 읽으면 3.8 합성음으로 대신함. 다시 만들기: `python3 sound/gen.py` 후 `python3 build/build.py`
 - 3.8: 효과음은 Web Audio 로 합성(`SFX`, `sfx()`), 샷 재생 중에는 `shotSounds()` 가 물리 한 스텝마다 새 충돌 이벤트를 충돌 직전 속도로 크기를 정해 냄. 대사는 `speechSynthesis`(ko-KR 여성 음성 우선, `pickVoice`). 대사 목록은 `LINES`. `tests/e2e22.py` 추가(`sfxProbe` 로 각 효과음의 크기·길이도 확인).
 - 3.7: `duel.mode`(two·three·team)와 인원수만큼의 `duel.p`. 3인은 `duel.cue` 가 차례마다 바뀌고 `rank` 로 순위, 2대2는 같은 팀 두 명이 점수를 공유. 온라인은 자리(`net.ids`) 기준이며 모든 폰이 방의 두 토픽(h·g)을 함께 구독(`tests/broker.py` 도 여러 토픽 구독 지원). 메시지 버전 5. `tests/e2e20.py`(한 기기) · `e2e21.py`(3~4대 온라인) 추가.
 - 3.6: 조준 버튼은 `#aimL`/`#aimR`(왼쪽 레일, `aimHold`), 넓게 보기에서는 `#aimLw`/`#aimRw`. 대결 점수판 `#duelCards` 는 상단 띠의 칩. `layout()` 이 홈 화면 앱에서 html·body 높이를 화면 높이로 늘림. `tests/e2e19.py` 추가.

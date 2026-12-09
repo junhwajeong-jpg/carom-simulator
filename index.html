@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="901476bc">
+<meta name="app-build" content="92accda6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -155,6 +155,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .bar{display:flex;align-items:center;gap:4px;flex:none}
 .bar button{height:34px;min-width:40px;padding:0 6px;font-size:12px;font-variant-numeric:tabular-nums}
 .bar .readout{min-width:84px;background:#111d17;border-color:#405146;font-size:14px;font-weight:600}
+@media (max-width:720px){#placeBar{gap:3px}#placeBar button{min-width:30px;padding:0 2px}#placeBar .readout{min-width:0;width:auto;padding:0 6px;font-size:11px;letter-spacing:-.2px}#placeBar #stepBtn{min-width:36px}}
 .bar .readout.turn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;padding-top:2px;padding-bottom:2px}
 .readout.turn small{display:flex;align-items:center;max-width:92px;overflow:hidden;white-space:nowrap;font-size:9.5px;font-weight:500;color:var(--muted)}
 .readout.turn small .bdot{width:8px;height:8px;margin-right:3px}
@@ -208,6 +209,19 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .ball-label{opacity:var(--label-opacity,1)}
 #loupe b{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;font-weight:500;color:#dfe8c4;text-shadow:0 1px 2px #000}
 
+#photoBox{background:#0b1410;place-items:stretch}
+.photobox{width:100%;height:100%;min-width:0;min-height:0;display:flex;gap:8px;align-items:stretch;overflow:hidden}
+.photostage{flex:1;min-width:0;position:relative;background:#05090799;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;touch-action:none}
+.photostage .wrap{position:relative;line-height:0}
+.photostage .wrap canvas{display:block}
+.photostage .wrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.photoside{flex:none;width:166px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.photoside p{margin:0;font-size:11px;line-height:1.4;color:var(--muted)}
+.photoside .found{font-size:12.5px;font-weight:700;color:var(--text)}
+.photoside button{height:34px;font-size:12.5px;flex:none}
+.photoside .apply{background:#3b5035;border-color:#6f8f55;color:var(--lime);font-weight:700}
+#photoMini{width:100%;flex:none;background:#2f6fb0;border:3px solid #5a3a22;border-radius:4px}
+#photoLoupe{position:absolute;top:6px;width:104px;height:104px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 10px #000a;pointer-events:none}
 .overlay{position:absolute;inset:0;background:#060b09b8;z-index:10;display:grid;place-items:center;padding:calc(var(--st) + 8px) calc(var(--sr) + 8px) calc(var(--sb) + 8px) calc(var(--sl) + 8px)}
 .sheetbox{width:min(760px,100%);height:100%;background:var(--panel);border:1px solid #57704b;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
 .sheetbox header{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line);flex:none}
@@ -327,6 +341,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       <button id="coordBtn" class="readout wide" aria-label="공 중심 좌표 입력">X 612.0 · Y 612.0 mm</button>
       <button data-dx="-1" data-dy="0" aria-label="왼쪽으로 이동">←</button><button data-dx="0" data-dy="-1" aria-label="위로 이동">↑</button><button data-dx="0" data-dy="1" aria-label="아래로 이동">↓</button><button data-dx="1" data-dy="0" aria-label="오른쪽으로 이동">→</button>
       <button id="stepBtn" aria-label="이동 단위 변경">5mm</button>
+      <button id="photoBtn" aria-label="당구대 사진대로 공 배치">📷</button>
     </div>
     <button id="wideBtn" class="widebtn" aria-pressed="false" aria-label="왼쪽 메뉴 접고 당구대 크게 보기">⤢</button>
     <button id="soundBtn" class="widebtn" aria-pressed="true" aria-label="소리 켜기·끄기">🔊</button>
@@ -431,6 +446,21 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     <div class="sheetbody" id="missionBody"></div>
   </div>
 </div>
+
+<div id="photoBox" class="overlay" hidden>
+  <div class="photobox" role="dialog" aria-label="사진으로 공 배치">
+    <div class="photostage" id="photoStage"><div class="wrap" id="photoWrap"><canvas id="photoCanvas"></canvas><svg id="photoSvg"></svg></div><canvas id="photoLoupe" width="208" height="208" hidden></canvas></div>
+    <div class="photoside">
+      <p class="found" id="photoFound"></p>
+      <svg id="photoMini" viewBox="-60 -60 2568 1344"></svg>
+      <p>천이 끝나는 네 모서리에 점을 맞추면 공을 다시 찾습니다. 점은 근처를 잡고 끌면 됩니다.</p>
+      <button id="photoFlip">↻ 반대쪽에서 본 것으로</button><button id="photoView">긴 쪽 ↔ 짧은 쪽</button>
+      <span style="flex:1"></span>
+      <button id="photoApply" class="apply">이대로 배치</button><button id="photoCancel">취소</button>
+    </div>
+  </div>
+</div>
+<input id="photoFile" type="file" accept="image/*" hidden>
 
 <div id="duelBox" class="overlay" hidden>
   <div class="guidebox duelbox" role="dialog" aria-label="대결" id="duelBody"></div>
@@ -865,6 +895,273 @@ CaromSpinPhysics.POINT = 306;          // one diamond ("point") along the long r
 CaromSpinPhysics.MAX_SPEED = 7400;     // launch speed at 100 % power, mm/s
 globalThis.CaromSpinPhysics = CaromSpinPhysics;
 </script>
+<script id="photo-core">/* Photo of a real table -> where the balls are, in this app's table millimetres.
+   Pure functions on { data: RGBA bytes, width, height }; no page, no camera. The page shrinks the photo first.
+
+   How it works
+   1. The cloth is the largest patch of the picture's dominant saturated colour (blue or green). Its outline, reduced to four
+      straight sides, gives the four corners where the cloth meets the wooden rail. The person can move those corners.
+   2. Those corners are a rectangle a cushion-width larger than the playing field, lying at about the height of the cushion
+      noses. That fixes the perspective.
+   3. Balls are round, ball-sized patches of white, yellow and red inside the cloth. Each is mapped through the perspective and
+      then moved the few millimetres that the difference in height between the noses and a ball's centre makes from the
+      camera's viewpoint. */
+const PhotoTable = (() => {
+  const W = 2448, H = 1224, D = 65.5, R = D / 2;
+  const CUSHION = 0.041 * H;   // cloth-covered cushion top, rail edge to nose: about 50 mm, measured against the rail sight dots
+  const LIFT = 5;              // the rail edge and noses sit about this much higher than the centre of a ball
+
+  function toHsv(img) {
+    const n = img.width * img.height, d = img.data, Hh = new Float32Array(n), S = new Float32Array(n), V = new Float32Array(n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const r = d[p] / 255, g = d[p + 1] / 255, b = d[p + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+      let h = 0; if (c > 1e-6) { if (mx === r) h = ((g - b) / c) % 6; else if (mx === g) h = (b - r) / c + 2; else h = (r - g) / c + 4; h *= 60; if (h < 0) h += 360; }
+      Hh[i] = h; S[i] = mx > 1e-6 ? c / mx : 0; V[i] = mx;
+    }
+    return { H: Hh, S, V };
+  }
+  const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+  /* The cloth: dominant saturated hue in the middle of the picture, then the largest connected patch of it. */
+  function findCloth(img, c) {
+    const w = img.width, h = img.height, bins = new Float64Array(36);
+    for (let y = Math.floor(h * 0.2); y < h * 0.8; y += 2) for (let x = Math.floor(w * 0.2); x < w * 0.8; x += 2) { const i = y * w + x; if (c.S[i] > 0.3 && c.V[i] > 0.25) bins[Math.floor(c.H[i] / 10) % 36] += c.S[i]; }
+    let best = 0; for (let k = 1; k < 36; k++) if (bins[k] + bins[(k + 1) % 36] > bins[best] + bins[(best + 1) % 36]) best = k;
+    const total = bins.reduce((a, b) => a + b, 0); if (!total) return null;
+    let sx = 0, sy = 0; for (const k of [best, (best + 1) % 36]) { const a = (k * 10 + 5) * Math.PI / 180; sx += Math.cos(a) * bins[k]; sy += Math.sin(a) * bins[k]; }
+    const hue = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
+    /* how saturated the cloth itself is, so that paler things of the same hue (jeans, a sofa, a wall) are left out */
+    const sat = []; for (let y = Math.floor(h * 0.2); y < h * 0.8; y += 3) for (let x = Math.floor(w * 0.2); x < w * 0.8; x += 3) { const i = y * w + x; if (c.S[i] > 0.3 && c.V[i] > 0.25 && hueGap(c.H[i], hue) < 14) sat.push(c.S[i]); }
+    sat.sort((a, b) => a - b); const sMid = sat.length ? sat[sat.length >> 1] : 0.5, sMin = Math.max(0.22, sMid * 0.68);
+    const is = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) if (c.V[i] > 0.18 && c.S[i] >= sMin && hueGap(c.H[i], hue) < 24) is[i] = 1;
+    /* largest 4-connected patch */
+    const lab = new Int32Array(w * h), stack = new Int32Array(w * h); let top = 0, bestArea = 0;
+    for (let s = 0, id = 0; s < w * h; s++) {
+      if (!is[s] || lab[s]) continue; id++; let n = 0, area = 0; stack[n++] = s; lab[s] = id;
+      while (n) { const i = stack[--n]; area++; const x = i % w; if (x > 0 && is[i - 1] && !lab[i - 1]) { lab[i - 1] = id; stack[n++] = i - 1; } if (x < w - 1 && is[i + 1] && !lab[i + 1]) { lab[i + 1] = id; stack[n++] = i + 1; } if (i >= w && is[i - w] && !lab[i - w]) { lab[i - w] = id; stack[n++] = i - w; } if (i < w * h - w && is[i + w] && !lab[i + w]) { lab[i + w] = id; stack[n++] = i + w; } }
+      if (area > bestArea) { bestArea = area; top = id; }
+    }
+    if (bestArea < w * h * 0.03) return null;
+    const mask = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) if (lab[i] === top) mask[i] = 1;
+    /* The cloth's rim is a few blurred pixels where the colour fades into the rail: let the patch grow into paler pixels of
+       the same hue, a few steps only, so that the outline sits on the rim and not somewhere inside the fade. */
+    const sLow = Math.max(0.15, sMid * 0.4), pale = i => !mask[i] && c.V[i] > 0.3 && c.S[i] >= sLow && hueGap(c.H[i], hue) < 26;
+    for (let step = 0; step < 4; step++) {
+      const add = [];
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (pale(i) && (mask[i - 1] || mask[i + 1] || mask[i - w] || mask[i + w])) add.push(i); }
+      if (!add.length) break; for (const i of add) mask[i] = 1;
+    }
+    return { hue, sMin, mask, like: is, area: bestArea };
+  }
+
+  /* Outline points -> convex hull -> the four-sided shape that wraps it with the least extra area. */
+  function outline(mask, w, h) {
+    const pts = [];
+    for (let y = 0; y < h; y++) { let a = -1, b = -1; for (let x = 0; x < w; x++) if (mask[y * w + x]) { if (a < 0) a = x; b = x; } if (a >= 0) { pts.push([a, y]); if (b !== a) pts.push([b, y]); } }
+    for (let x = 0; x < w; x++) { let a = -1, b = -1; for (let y = 0; y < h; y++) if (mask[y * w + x]) { if (a < 0) a = y; b = y; } if (a >= 0) { pts.push([x, a]); if (b !== a) pts.push([x, b]); } }
+    return pts;
+  }
+  function hullOf(points) {
+    const pts = points.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+    for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    lo.pop(); up.pop(); return lo.concat(up);
+  }
+  function meet(a, b, c, d) {   // where line a-b meets line c-d
+    const x1 = a[0], y1 = a[1], x2 = b[0], y2 = b[1], x3 = c[0], y3 = c[1], x4 = d[0], y4 = d[1], den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    if (Math.abs(den) < 1e-9) return null; const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den; return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
+  }
+  function fourSides(hull) {
+    let P = hull.slice();
+    const tri = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
+    /* drop corners that barely bend the outline, then remove the cheapest side until four are left */
+    for (let changed = true; changed && P.length > 4;) { changed = false; for (let i = 0; i < P.length && P.length > 4; i++) { const a = P[(i + P.length - 1) % P.length], b = P[i], c = P[(i + 1) % P.length]; if (tri(a, b, c) < 0.6) { P.splice(i, 1); changed = true; i--; } } }
+    while (P.length > 4) {
+      let bi = -1, bq = null, ba = Infinity; const n = P.length;
+      for (let i = 0; i < n; i++) {   // remove side i (P[i] -> P[i+1]) by extending its two neighbours
+        const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], d = P[(i + 2) % n], q = meet(a, b, d, c); if (!q) continue;
+        const ahead = (q[0] - b[0]) * (b[0] - a[0]) + (q[1] - b[1]) * (b[1] - a[1]), back = (q[0] - c[0]) * (c[0] - d[0]) + (q[1] - c[1]) * (c[1] - d[1]); if (ahead < 0 || back < 0) continue;
+        const area = tri(b, q, c); if (area < ba) { ba = area; bi = i; bq = q; }
+      }
+      if (bi < 0) break; const n2 = P.length; if (bi === n2 - 1) { P[bi] = bq; P.shift(); } else P.splice(bi, 2, bq);
+    }
+    return P.length === 4 ? P : null;
+  }
+  /* Each side again, as the straight line through the outline points that lie along it (many points instead of the two that
+     happened to stick out furthest). Points well inside the line are something standing in front of the edge and are left out. */
+  function refine(quad, pts) {
+    const cx = (quad[0][0] + quad[1][0] + quad[2][0] + quad[3][0]) / 4, cy = (quad[0][1] + quad[1][1] + quad[2][1] + quad[3][1]) / 4, lines = [];
+    for (let i = 0; i < 4; i++) {
+      const a = quad[i], b = quad[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = uy, ny = -ux; if ((cx - a[0]) * nx + (cy - a[1]) * ny > 0) { nx = -nx; ny = -ny; }   // n points away from the table
+      let px = a[0], py = a[1], use = pts.filter(p => { const t = (p[0] - a[0]) * ux + (p[1] - a[1]) * uy, d = (p[0] - a[0]) * nx + (p[1] - a[1]) * ny; return t > L * 0.1 && t < L * 0.9 && d > -3 && d < 2.5; });
+      for (let round = 0; round < 4 && use.length >= 12; round++) {
+        let mx = 0, my = 0; for (const p of use) { mx += p[0]; my += p[1]; } mx /= use.length; my /= use.length;
+        let sxx = 0, sxy = 0, syy = 0; for (const p of use) { const dx = p[0] - mx, dy = p[1] - my; sxx += dx * dx; sxy += dx * dy; syy += dy * dy; }
+        const th = 0.5 * Math.atan2(2 * sxy, sxx - syy); let vx = Math.cos(th), vy = Math.sin(th); if (vx * ux + vy * uy < 0) { vx = -vx; vy = -vy; }
+        ux = vx; uy = vy; nx = uy; ny = -ux; if ((cx - mx) * nx + (cy - my) * ny > 0) { nx = -nx; ny = -ny; } px = mx; py = my;
+        const keep = use.filter(p => { const d = (p[0] - px) * nx + (p[1] - py) * ny; return d > -1.1 && d < 1.6; }); if (keep.length < 12 || keep.length === use.length) break; use = keep;
+      }
+      lines.push([[px, py], [px + ux, py + uy]]);
+    }
+    const out = []; for (let i = 0; i < 4; i++) { const q = meet(lines[(i + 3) % 4][0], lines[(i + 3) % 4][1], lines[i][0], lines[i][1]); if (!q || Math.hypot(q[0] - quad[i][0], q[1] - quad[i][1]) > 12) return quad; out.push(q); }
+    return out;
+  }
+  function orderQuad(q) {   // top-left, top-right, bottom-right, bottom-left as seen in the picture
+    const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4;
+    const s = q.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));   // clockwise on a screen, starting somewhere on the left
+    let k = 0; for (let i = 1; i < 4; i++) if (s[i][0] + s[i][1] < s[k][0] + s[k][1]) k = i;
+    return [s[k], s[(k + 1) % 4], s[(k + 2) % 4], s[(k + 3) % 4]];
+  }
+
+  /* Perspective between four point pairs, and small matrix helpers. */
+  function solve(A, b) {
+    const n = b.length; for (let i = 0; i < n; i++) A[i].push(b[i]);
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; if (Math.abs(A[p][c]) < 1e-12) return null; [A[c], A[p]] = [A[p], A[c]]; for (let r = 0; r < n; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; if (f) for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; } }
+    return A.map((row, i) => row[n] / row[i]);
+  }
+  function homography(src, dst) {
+    const A = [], b = []; for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+    const s = solve(A, b); return s ? [s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 1] : null;
+  }
+  const map = (m, x, y) => { const k = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / k, (m[3] * x + m[4] * y + m[5]) / k]; };
+  const inside = (q, x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (c > 0) s++; else if (c < 0) s--; } return Math.abs(s) === 4; };
+  function widthAt(q, y) { let lo = Infinity, hi = -Infinity; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; if ((a[1] - y) * (b[1] - y) > 0 || a[1] === b[1]) continue; const x = a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]); lo = Math.min(lo, x); hi = Math.max(hi, x); } return hi > lo ? hi - lo : 0; }
+
+  /* Table corners that the picture's corners (top-left, top-right, bottom-right, bottom-left) stand for.
+     'short': the camera is behind a short rail, which is the bottom side of the picture; the far end becomes this app's right.
+     'long':  the camera is at a long rail; left in the picture stays left. Both are plain turns, never a mirror image. */
+  function tableCorners(view, flip) {
+    const m = CUSHION, a = view === 'short' ? [[W + m, -m], [W + m, H + m], [-m, H + m], [-m, -m]] : [[-m, -m], [W + m, -m], [W + m, H + m], [-m, H + m]];
+    return flip ? a.map(p => [W - p[0], H - p[1]]) : a;
+  }
+
+  /* Round patches of white, yellow and red inside the cloth. */
+  function patches(img, c, quad, cloth) {
+    const w = img.width, h = img.height, cls = new Uint8Array(w * h);
+    const x0 = Math.max(0, Math.floor(Math.min(...quad.map(p => p[0])))), x1 = Math.min(w - 1, Math.ceil(Math.max(...quad.map(p => p[0])))), y0 = Math.max(0, Math.floor(Math.min(...quad.map(p => p[1])))), y1 = Math.min(h - 1, Math.ceil(Math.max(...quad.map(p => p[1]))));
+    /* The brightest spots on the table are the lamps' reflections on the balls: their colour is the colour of the light. Dividing
+       by it makes a white ball white again under dim or yellowish lamps. */
+    const hist = new Uint32Array(256); let total = 0;
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) if (inside(quad, x, y)) { hist[Math.round(c.V[y * w + x] * 255)]++; total++; }
+    let cut = 255, acc = 0; while (cut > 0 && acc + hist[cut] < Math.max(12, total * 0.003)) acc += hist[cut--];
+    let lr = 0, lg = 0, lb = 0, ln = 0; const d = img.data;
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { const i = y * w + x; if (c.V[i] * 255 >= cut && inside(quad, x, y)) { lr += d[i * 4]; lg += d[i * 4 + 1]; lb += d[i * 4 + 2]; ln++; } }
+    let gr = 1, gg = 1, gb = 1; if (ln) { lr /= ln; lg /= ln; lb /= ln; const mx = Math.max(lr, lg, lb), mn = Math.min(lr, lg, lb); if (mx > 40 && (mx - mn) / mx < 0.5) { gr = 247 / lr; gg = 247 / lg; gb = 247 / lb; } }
+    const cH = new Float32Array(w * h), cS = new Float32Array(w * h), cV = new Float32Array(w * h);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y * w + x, r = Math.min(1, d[i * 4] * gr / 255), g = Math.min(1, d[i * 4 + 1] * gg / 255), b = Math.min(1, d[i * 4 + 2] * gb / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), ch = mx - mn;
+      let hh = 0; if (ch > 1e-6) { if (mx === r) hh = ((g - b) / ch) % 6; else if (mx === g) hh = (b - r) / ch + 2; else hh = (r - g) / ch + 4; hh *= 60; if (hh < 0) hh += 360; }
+      cH[i] = hh; cS[i] = mx > 1e-6 ? ch / mx : 0; cV[i] = mx;
+    }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (!inside(quad, x, y)) continue; const i = y * w + x, hh = cH[i], s = cS[i], v = cV[i];
+      if (s >= 0.3 && v >= 0.25 && (hh >= 325 || hh <= 16)) cls[i] = 3;
+      else if (s >= 0.34 && v >= 0.4 && hh >= 19 && hh <= 70) cls[i] = 2;
+      else if (v >= 0.76 && (s < 0.24 || (s < 0.36 && hh >= 20 && hh <= 75))) cls[i] = 1;
+    }
+    const seen = new Uint8Array(w * h), stack = [], out = [], span = Math.sqrt(Math.abs((quad[0][0] - quad[2][0]) * (quad[1][1] - quad[3][1]) - (quad[1][0] - quad[3][0]) * (quad[0][1] - quad[2][1])) / 2);   // side of a square as large as the cloth in the picture
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const s0 = y * w + x, k = cls[s0]; if (!k || seen[s0]) continue;
+      let n = 0, sx = 0, sy = 0, ax = x, bx = x, ay = y, by = y; stack.length = 0; stack.push(s0); seen[s0] = 1; const px = [];
+      while (stack.length) { const i = stack.pop(), qx = i % w, qy = (i - qx) / w; n++; sx += qx; sy += qy; px.push(i); if (qx < ax) ax = qx; if (qx > bx) bx = qx; if (qy < ay) ay = qy; if (qy > by) by = qy;
+        for (const j of [i - 1, i + 1, i - w, i + w]) { if (j < 0 || j >= w * h || seen[j] || cls[j] !== k) continue; if ((j === i - 1 && qx === 0) || (j === i + 1 && qx === w - 1)) continue; seen[j] = 1; stack.push(j); } }
+      const bw = bx - ax + 1, bh = by - ay + 1; if (n < 12 || bw < 5 || bh < 4) continue;
+      const fill = n / (Math.PI / 4 * bw * bh), asp = bw / bh, rel = Math.max(bw, bh) / span;
+      if (fill < 0.5 || asp < 0.6 || asp > 1.9 || rel < 0.012 || rel > 0.16) continue;
+      out.push({ kind: k, n, cx: sx / n, cy: sy / n, ax, bx, ay, by, bw, bh, fill, asp, rel, px });
+    }
+    /* the whole silhouette of each patch (a white ball's shaded underside, a red ball's highlight): everything around it that is
+       neither cloth nor dark, as long as that is still ball-sized */
+    for (const b of out) {
+      const pad = Math.ceil(Math.max(b.bw, b.bh) * 1.1) + 2, wx0 = Math.max(0, b.ax - pad), wx1 = Math.min(w - 1, b.bx + pad), wy0 = Math.max(0, b.ay - pad), wy1 = Math.min(h - 1, b.by + pad), ww = wx1 - wx0 + 1, wh = wy1 - wy0 + 1, mark = new Uint8Array(ww * wh), st = [];
+      const free = i => !cloth.like[i] && cV[i] > 0.3;
+      for (const i of b.px) { const qx = i % w - wx0, qy = Math.floor(i / w) - wy0; mark[qy * ww + qx] = 1; st.push(qy * ww + qx); }
+      let n = 0, ax = Infinity, bx = -Infinity, ay = Infinity, by = -Infinity, edge = false;
+      while (st.length) { const i = st.pop(), qx = i % ww, qy = (i - qx) / ww; n++; if (qx < ax) ax = qx; if (qx > bx) bx = qx; if (qy < ay) ay = qy; if (qy > by) by = qy; if (qx === 0 || qy === 0 || qx === ww - 1 || qy === wh - 1) edge = true;
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= ww || ny >= wh || mark[ny * ww + nx]) continue; if (!free((ny + wy0) * w + nx + wx0)) continue; mark[ny * ww + nx] = 1; st.push(ny * ww + nx); } }
+      const sw = bx - ax + 1, sh = by - ay + 1;
+      if (!edge && sw <= b.bw * 1.9 && sh <= b.bh * 2.1 && sw / sh > 0.7 && sw / sh < 1.45) { b.ix = wx0 + (ax + bx) / 2; b.iy = wy0 + (ay + by) / 2; b.d = Math.max(sw, sh); b.whole = true; }
+      else { b.ix = (b.ax + b.bx) / 2; b.iy = (b.ay + b.by) / 2; b.d = Math.max(b.bw, b.bh); b.whole = false; }
+      b.score = b.fill * Math.min(b.asp, 1 / b.asp) * (b.whole ? 1.2 : 1) * Math.sqrt(b.n); delete b.px;
+    }
+    return out;
+  }
+
+  /* Where the camera stands, in table millimetres, from the perspective itself (assuming the lens looks at the middle of the
+     picture). Used only for the small height correction, so a rough answer is enough; null when the numbers are not believable. */
+  function camera(toImage, w, h) {
+    const g = toImage.slice(), cx = w / 2, cy = h / 2;   // table (in metres) -> picture, origin moved to the picture's middle
+    const a = [g[0] - cx * g[6], g[3] - cy * g[6], g[6]], b = [g[1] - cx * g[7], g[4] - cy * g[7], g[7]], t = [g[2] - cx * g[8], g[5] - cy * g[8], g[8]];
+    const f1 = Math.abs(a[2] * b[2]) > 1e-9 ? -(a[0] * b[0] + a[1] * b[1]) / (a[2] * b[2]) : NaN, den = a[2] * a[2] - b[2] * b[2], f2 = Math.abs(den) > 1e-9 ? (b[0] * b[0] + b[1] * b[1] - a[0] * a[0] - a[1] * a[1]) / den : NaN;
+    const ok = v => Number.isFinite(v) && v > (0.35 * Math.max(w, h)) ** 2 && v < (6 * Math.max(w, h)) ** 2;
+    let f2use = ok(f1) && ok(f2) ? (Math.abs(a[2] * b[2]) > Math.abs(den) ? f1 : f2) : ok(f1) ? f1 : ok(f2) ? f2 : NaN; if (!ok(f2use)) return null;
+    const f = Math.sqrt(f2use), m1 = [a[0] / f, a[1] / f, a[2]], m2 = [b[0] / f, b[1] / f, b[2]], m3 = [t[0] / f, t[1] / f, t[2]];
+    let lam = 2 / (Math.hypot(...m1) + Math.hypot(...m2)); if (m3[2] * lam < 0) lam = -lam;
+    const r1 = m1.map(v => v * lam), r2 = m2.map(v => v * lam), tt = m3.map(v => v * lam), r3 = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];
+    const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    return { x: -dot(r1, tt) * 1000, y: -dot(r2, tt) * 1000, z: Math.abs(dot(r3, tt)) * 1000, f, agree: ok(f1) && ok(f2) ? Math.min(f1, f2) / Math.max(f1, f2) : 0 };
+  }
+
+  /* quad: the cloth's four corners in the picture (any order). view: 'short', 'long' or null to decide from the balls' size.
+     Returns the balls found, each with its place in the picture and on this app's table. */
+  function locate(img, quadIn, view = null, flip = false, pre = null) {
+    const c = pre && pre.c || toHsv(img), cloth = pre && pre.cloth || findCloth(img, c); if (!cloth) return { ok: false, balls: [] };
+    const quad = orderQuad(quadIn), found = patches(img, c, quad, cloth);
+    const sizeIn = (v, x, y) => { const cs = tableCorners(v, false), fwd = homography(quad, cs), inv = homography(cs, quad); if (!fwd || !inv) return 0; const p = map(fwd, x, y), a = map(inv, p[0] - R, p[1]), b = map(inv, p[0] + R, p[1]), e = map(inv, p[0], p[1] - R), g = map(inv, p[0], p[1] + R); return Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(e[0] - g[0], e[1] - g[1])); };
+    if (!view) {   // read the wrong way round, the table's grid is stretched two to one and no ball comes out ball-sized
+      const round = found.filter(b => b.whole || b.fill > 0.72).sort((p, q) => q.n - p.n).slice(0, 4), off = v => { const e = round.map(b => Math.abs(Math.log(b.d / (sizeIn(v, b.ix, b.iy) || 1) / 1.07))).sort((p, q) => p - q); return e.length ? e[e.length >> 1] : 9; };
+      const bottom = Math.hypot(quad[2][0] - quad[3][0], quad[2][1] - quad[3][1]), side = (Math.hypot(quad[0][0] - quad[3][0], quad[0][1] - quad[3][1]) + Math.hypot(quad[1][0] - quad[2][0], quad[1][1] - quad[2][1])) / 2;
+      view = round.length ? (off('short') <= off('long') ? 'short' : 'long') : (bottom > side * 1.6 ? 'long' : 'short');
+    }
+    const corners = tableCorners(view, flip), toTable = homography(quad, corners), toImage = homography(corners.map(p => [p[0] / 1000, p[1] / 1000]), quad); if (!toTable || !toImage) return { ok: false, balls: [] };
+    let cam = camera(toImage, img.width, img.height);
+    const guess = (() => { const mid = map(toTable, (quad[2][0] + quad[3][0]) / 2, (quad[2][1] + quad[3][1]) / 2), ctr = [W / 2, H / 2], dx = mid[0] - ctr[0], dy = mid[1] - ctr[1], L = Math.hypot(dx, dy) || 1; return { x: mid[0] + dx / L * 860, y: mid[1] + dy / L * 860, z: 780, guessed: true }; })();   // about a metre behind the near rail, at standing eye height
+    if (!cam || cam.z < 250 || cam.z > 4000 || Math.hypot(cam.x - W / 2, cam.y - H / 2) > 9000) cam = guess;
+    const balls = [];
+    for (const b of found) {
+      const want = sizeIn(view, b.ix, b.iy) || 1, ratio = b.d / want; if (ratio < 0.55 || ratio > 1.75) continue;
+      const p = map(toTable, b.ix, b.iy), k = LIFT / Math.max(100, cam.z - LIFT), x = p[0] + (p[0] - cam.x) * k, y = p[1] + (p[1] - cam.y) * k;
+      if (x < -R || y < -R || x > W + R || y > H + R) continue;
+      balls.push({ kind: ['', 'white', 'yellow', 'red'][b.kind], ix: b.ix, iy: b.iy, d: b.d, ratio, x, y, score: b.score * (1 - Math.min(0.6, Math.abs(Math.log(ratio)))) });
+    }
+    balls.sort((p, q) => q.score - p.score);
+    const pick = [], count = { white: 0, yellow: 0, red: 0 }, most = { white: 1, yellow: 1, red: 2 };
+    for (const b of balls) { if (count[b.kind] >= most[b.kind]) continue; if (pick.some(o => Math.hypot(o.ix - b.ix, o.iy - b.iy) < (o.d + b.d) * 0.4)) continue; count[b.kind]++; pick.push(b); }
+    return { ok: true, view, flip, quad, cam, balls: pick, all: balls.length };
+  }
+
+  /* The cloth's corners, found without help. null when no cloth stands out. */
+  function corners(img, pre = null) {
+    const c = pre && pre.c || toHsv(img), cloth = pre && pre.cloth || findCloth(img, c); if (!cloth) return null;
+    const pts = outline(cloth.mask, img.width, img.height), q = fourSides(hullOf(pts)); return q ? refine(orderQuad(q), pts) : null;
+  }
+  function analyze(img) {
+    const c = toHsv(img), cloth = findCloth(img, c), pre = { c, cloth }, quad = cloth ? corners(img, pre) : null;
+    return { pre, quad, hue: cloth ? cloth.hue : null, found: quad ? locate(img, quad, null, false, pre) : { ok: false, balls: [] } };
+  }
+  /* Positions for this app's four balls (white, red, red, yellow) from what was found; balls that were not found keep their
+     place. Everything is kept on the table and apart from each other. */
+  function layout(balls, current) {
+    const out = current.map(p => ({ x: p.x, y: p.y })), reds = balls.filter(b => b.kind === 'red'), set = [];
+    const put = (i, b) => { if (b) { out[i] = { x: Math.min(W - R, Math.max(R, b.x)), y: Math.min(H - R, Math.max(R, b.y)) }; set.push(i); } };
+    put(0, balls.find(b => b.kind === 'white')); put(3, balls.find(b => b.kind === 'yellow')); put(1, reds[0]); put(2, reds[1]);
+    for (let round = 0; round < 60; round++) {
+      let moved = false;
+      for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+        const dx = out[j].x - out[i].x, dy = out[j].y - out[i].y, dist = Math.hypot(dx, dy); if (dist >= D + 0.01) continue;
+        const a = dist > 1e-6 ? Math.atan2(dy, dx) : (i + j), push = (D + 0.02 - dist) / 2, mi = set.includes(i) && !set.includes(j) ? 0 : set.includes(j) && !set.includes(i) ? 2 : 1, mj = 2 - mi;   // a ball that was not found gives way to one that was
+        out[i].x -= Math.cos(a) * push * mi; out[i].y -= Math.sin(a) * push * mi; out[j].x += Math.cos(a) * push * mj; out[j].y += Math.sin(a) * push * mj; moved = true;
+      }
+      for (const p of out) { p.x = Math.min(W - R, Math.max(R, p.x)); p.y = Math.min(H - R, Math.max(R, p.y)); }
+      if (!moved) break;
+    }
+    return { positions: out, placed: set };
+  }
+  return { analyze, corners, locate, layout, tableCorners, homography, map, orderQuad, W, H, D, CUSHION, LIFT };
+})();
+if (typeof module !== 'undefined') module.exports = PhotoTable;
+</script>
 <script id="mission-core">/* Mission rules, shared by the generator (Node) and the app.
    Balls: 0 white (cue), 1 red ①, 2 red ②, 3 yellow (opponent's cue ball).
    Rails: top/bottom are the long rails (장), left/right the short rails (단). */
@@ -1000,7 +1297,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.1', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 4.2', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
@@ -1280,7 +1577,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     for (const n of document.querySelectorAll('#aimBar button, #placeBar button, #aimPad button, .waim')) n.disabled = locked;
     const ab = $('angleBtn'), ang = angleDeg.toFixed(2) + '°'; if (ab.textContent !== ang) ab.textContent = ang;
     const sel = engine.balls[selected];
-    $('coordBtn').textContent = `X ${sel.x.toFixed(1)} · Y ${sel.y.toFixed(1)} mm`;
+    $('coordBtn').textContent = `X ${sel.x.toFixed(1)} · Y ${sel.y.toFixed(1)}` + (window.innerWidth > 720 ? ' mm' : '');   // narrow phones: no room for the unit
     $('stepBtn').textContent = stepMm + 'mm';
 
     const shoot = $('shoot');
@@ -1409,6 +1706,73 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   function nudge(dx, dy, amount) {
     if (busy() || mode !== 'place') return;
     const before = snapshot(), b = engine.balls[selected]; place(b.x + dx * amount, b.y + dy * amount); remember(before);
+  }
+
+  /* ---------- a photo of a real table -> the same layout (practice only; the photo never leaves the phone) ---------- */
+  let photo = null, photoDrag = null;
+  const photoOK = () => !mission && !duel && !busy();
+  function photoPick() { if (!photoOK()) return; $('photoFile').value = ''; $('photoFile').click(); }
+  function photoLoad(file) {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); toast('사진을 열 수 없습니다'); };
+    im.onload = () => {
+      try {
+        const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+        const cv = $('photoCanvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+        const img = g.getImageData(0, 0, w, h), r = PhotoTable.analyze(img);
+        photo = { img, pre: r.pre, auto: !!r.quad, quad: r.quad || [[w * 0.3, h * 0.25], [w * 0.7, h * 0.25], [w * 0.9, h * 0.8], [w * 0.1, h * 0.8]], view: r.found.ok ? r.found.view : 'short', flip: false, found: r.found, scale: 1 };
+        if (!r.quad) photoFind();
+        $('photoBox').hidden = false; photoFit(); photoDraw();
+        if (!photo.auto) toast('당구대를 자동으로 찾지 못했습니다 · 네 모서리를 직접 맞춰 주세요', 4200);
+      } catch (error) { URL.revokeObjectURL(url); toast('사진을 읽지 못했습니다'); }
+    };
+    im.src = url;
+  }
+  function photoFind() { if (!photo) return; photo.found = photo.pre && photo.pre.cloth ? PhotoTable.locate(photo.img, photo.quad, photo.view, photo.flip, photo.pre) : { ok: false, balls: [] }; if (photo.found.ok) photo.quad = photo.found.quad; }
+  function photoFit() {
+    if (!photo) return; const cv = $('photoCanvas'); cv.style.width = cv.style.height = '1px';   // measure the room without the picture in it
+    const st = $('photoStage'), w = photo.img.width, h = photo.img.height, k = Math.min((st.clientWidth - 4) / w, (st.clientHeight - 4) / h); photo.scale = k > 0 ? k : 1;
+    cv.style.width = Math.floor(w * photo.scale) + 'px'; cv.style.height = Math.floor(h * photo.scale) + 'px'; $('photoSvg').setAttribute('viewBox', `0 0 ${w} ${h}`);
+  }
+  function photoDraw() {
+    if (!photo) return; const k = 1 / photo.scale, q = photo.quad, f = photo.found, tint = { white: '#ffffff', yellow: '#ffd23c', red: '#ff5f5f' }, name = { white: '흰공', yellow: '노란공', red: '빨간공' };
+    let s = `<polygon points="${q.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="#c8f06a" stroke-width="${1.6 * k}" stroke-dasharray="${6 * k} ${4 * k}"/>`;
+    for (const b of f.balls || []) s += `<circle cx="${b.ix.toFixed(1)}" cy="${b.iy.toFixed(1)}" r="${(b.d / 2 + 3 * k).toFixed(1)}" fill="none" stroke="#000" stroke-width="${4 * k}" opacity=".55"/><circle cx="${b.ix.toFixed(1)}" cy="${b.iy.toFixed(1)}" r="${(b.d / 2 + 3 * k).toFixed(1)}" fill="none" stroke="${tint[b.kind]}" stroke-width="${2 * k}"/>`;
+    q.forEach((p, i) => { s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${11 * k}" fill="#c8f06a" fill-opacity="${photoDrag && photoDrag.i === i ? 0.15 : 0.35}" stroke="#c8f06a" stroke-width="${2 * k}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${1.6 * k}" fill="#fff"/>`; });
+    $('photoSvg').innerHTML = s;
+    const got = { white: 0, yellow: 0, red: 0 }; for (const b of f.balls || []) got[b.kind]++;
+    const miss = []; if (!got.white) miss.push('흰공'); if (!got.yellow) miss.push('노란공'); if (got.red < 2) miss.push('빨간공' + (got.red ? ' 1개' : ' 2개'));
+    $('photoFound').textContent = `공 ${(f.balls || []).length}개 찾음` + (miss.length ? ` · 못 찾음: ${miss.join(', ')}` : '');
+    /* the small table: how it will be placed, and which side the camera stood on */
+    let m = `<rect x="0" y="0" width="${W}" height="${H}" fill="#2f6fb0"/>`;
+    if (f.ok) { const c = f.cam, cx = clamp(c.x, 110, W - 110), cy = clamp(c.y, 110, H - 110); m += `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="120" fill="#0b1410" fill-opacity=".55"/><text x="${cx.toFixed(0)}" y="${(cy + 62).toFixed(0)}" font-size="170" text-anchor="middle">📷</text>`; }   // the side the picture was taken from
+    for (const b of f.balls || []) m += `<circle cx="${clamp(b.x, R, W - R).toFixed(0)}" cy="${clamp(b.y, R, H - R).toFixed(0)}" r="52" fill="${tint[b.kind]}" stroke="#0008" stroke-width="8"><title>${name[b.kind]}</title></circle>`;
+    $('photoMini').innerHTML = m; $('photoApply').disabled = !(f.balls && f.balls.length);
+  }
+  function photoLoupe(e, p) {
+    const lp = $('photoLoupe'), g = lp.getContext('2d'), st = $('photoStage').getBoundingClientRect(), span = 36; lp.hidden = false;
+    lp.style.left = e.clientX - st.left > st.width / 2 ? '6px' : ''; lp.style.right = e.clientX - st.left > st.width / 2 ? '' : '6px';
+    g.fillStyle = '#000'; g.fillRect(0, 0, 208, 208); g.imageSmoothingEnabled = false; g.drawImage($('photoCanvas'), p[0] - span / 2, p[1] - span / 2, span, span, 0, 0, 208, 208);
+    g.strokeStyle = '#c8f06a'; g.lineWidth = 2; g.beginPath(); g.moveTo(104, 60); g.lineTo(104, 96); g.moveTo(104, 112); g.lineTo(104, 148); g.moveTo(60, 104); g.lineTo(96, 104); g.moveTo(112, 104); g.lineTo(148, 104); g.stroke();
+  }
+  function photoDown(e) {
+    if (!photo) return; const r = $('photoCanvas').getBoundingClientRect(), x = (e.clientX - r.left) / photo.scale, y = (e.clientY - r.top) / photo.scale; let best = -1, bd = 80 / photo.scale;
+    photo.quad.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } }); if (best < 0) return;
+    photoDrag = { i: best, x: e.clientX, y: e.clientY, p: photo.quad[best].slice(), id: e.pointerId }; try { $('photoStage').setPointerCapture(e.pointerId); } catch (error) { /* fine without capture */ } e.preventDefault(); photoLoupe(e, photo.quad[best]); photoDraw();
+  }
+  function photoMove(e) {
+    if (!photo || !photoDrag || e.pointerId !== photoDrag.id) return; const w = photo.img.width, h = photo.img.height;
+    const p = [clamp(photoDrag.p[0] + (e.clientX - photoDrag.x) / photo.scale, 0, w - 1), clamp(photoDrag.p[1] + (e.clientY - photoDrag.y) / photo.scale, 0, h - 1)];
+    photo.quad = photo.quad.map((q, i) => i === photoDrag.i ? p : q); photoLoupe(e, p); photoDraw();
+  }
+  function photoUp(e) { if (!photo || !photoDrag || e.pointerId !== photoDrag.id) return; photoDrag = null; $('photoLoupe').hidden = true; photoFind(); photoDraw(); }
+  function photoClose() { photo = null; photoDrag = null; $('photoBox').hidden = true; $('photoLoupe').hidden = true; $('photoSvg').innerHTML = ''; const cv = $('photoCanvas'); cv.width = cv.height = 1; }
+  function photoApply() {
+    if (!photo || !photoOK()) return; const f = photo.found; if (!f.ok || !f.balls.length) { toast('공을 찾지 못했습니다 · 네 모서리를 맞춰 주세요'); return; }
+    const before = snapshot(), r = PhotoTable.layout(f.balls, before);
+    engine = make(r.positions, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; remember(before); photoClose(); render(); save();
+    const miss = [0, 1, 2, 3].filter(i => !r.placed.includes(i)).map(i => meta[i].name);
+    toast(miss.length ? `사진대로 배치 · ${miss.join(', ')}은 못 찾아 그대로 둠` : '사진대로 공 4개를 배치했습니다', 4200);
   }
 
   /* ---------- shot ---------- */
@@ -1613,6 +1977,12 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   $('shotMode').onclick = () => setMode('shot'); $('placeMode').onclick = () => setMode('place');
   $('replay').onclick = () => startShot(true); $('restore').onclick = restoreShot;
   $('stepBtn').onclick = () => { stepMm = { 1: 5, 5: 10, 10: 1 }[stepMm] || 5; render(); };
+  $('photoBtn').onclick = photoPick; $('photoFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) photoLoad(f); };
+  $('photoCancel').onclick = photoClose; $('photoApply').onclick = photoApply;
+  $('photoFlip').onclick = () => { if (photo) { photo.flip = !photo.flip; photoFind(); photoDraw(); } };
+  $('photoView').onclick = () => { if (photo) { photo.view = photo.view === 'short' ? 'long' : 'short'; photoFind(); photoDraw(); } };
+  $('photoStage').addEventListener('pointerdown', photoDown); $('photoStage').addEventListener('pointermove', photoMove); $('photoStage').addEventListener('pointerup', photoUp); $('photoStage').addEventListener('pointercancel', photoUp);
+  window.addEventListener('resize', () => { if (photo) { photoFit(); photoDraw(); } });
   $('undo').onclick = () => {
     if (busy() || !history.length) return;
     armed = false; loadPositions(history.pop()); toast('이전 배치로 되돌렸습니다.');
@@ -2909,7 +3279,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     get engine() { return engine; }, get state() { return state; }, get angle() { return angleDeg; }, get power() { return powerPct; }, get armed() { return armed; },
     get prediction() { return predict(); }, get lastShot() { return lastShot; }, get scale() { return scale; }, get mission() { return mission; }, get verdict() { return verdict; },
     get progress() { return prog; }, get level() { return levelOf(); }, missions: MISSIONS,
-    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, mode: 'two', first, miss, fin, three, limit }; if (three) { duelSet.t3[0] = h1; duelSet.t3[1] = h2; } else { duelSet.h[0] = h1; duelSet.h[1] = h2; } startDuel(); }, startDuelN: (mode, hs, o = {}) => { duelSet = { ...duelSet, mode, first: 0, miss: o.miss !== false, fin: o.fin || 2, three: !!o.three, limit: o.limit || 0 }; hs.forEach((v, i) => { if (o.three) duelSet.t3[i] = v; else duelSet.h[i] = v; }); startDuel(); }, get cueNow() { return duel ? duelCue() : cue; }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2, thick: f.thick, spread: f.spread })) }; }, get solving() { return solving; }, sayNow: (w, ms) => say(w, ms), voiceTest: { suspend: () => actx && actx.suspend(), breakClip: id => { const c = Object.values(CLIP).find(q => q.id === id); if (c) { c.buf = null; c.bad = true; c.el = null; } return !!c; }, lines: () => LINES }, duelOutcome: (code, c = 0) => { if (!duel || net || busy() || duel.over) return null; const text = duelApply(code, c); duelTail(text, code); return lastTurn; }, get lastTurn() { return lastTurn; }, lineKeys: () => Object.keys(LINES), get voiceClips() { const all = Object.values(CLIP); return { n: all.length, keys: Object.keys(VOICE), decoded: all.filter(c => c.buf).map(c => [c.id, +c.buf.duration.toFixed(2)]), bad: all.filter(c => c.bad).map(c => c.id) }; }, line, get sound() { return { on: soundOn, ctx: actx ? actx.state : 'none', voice: voice ? voice.name : '', ...sfxLog }; }, setSound, sfxProbe: async (name, v = 1) => { audio(); const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new AC(1, 66150, 44100), keepOut = aout, keepNoise = anoise; aout = o.createGain(); aout.gain.value = 0.85; aout.connect(o.destination); anoise = o.createBuffer(1, 22050, 44100); const nz = anoise.getChannelData(0); for (let k = 0; k < nz.length; k++) nz[k] = Math.random() * 2 - 1; SFX[name](o, 0.01, v); aout = keepOut; anoise = keepNoise; const buf = (await o.startRendering()).getChannelData(0); let peak = 0, sum = 0, last = 0, zc = 0; for (let k = 0; k < buf.length; k++) { const x = Math.abs(buf[k]); if (x > peak) peak = x; sum += x * x; if (x > 0.003) last = k; if (k && (buf[k] >= 0) !== (buf[k - 1] >= 0) && x > 0.003) zc++; } return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / (last + 1)).toFixed(3), ms: Math.round(last / 44.1) - 10, hz: Math.round(zc / 2 / Math.max(last / 44100, 0.001)) }; }, get ansRuns() { return ansCache ? [].concat(...[...ansCache.runs.entries()].map(([id, rs]) => rs.map(r => ({ tag: id.split('/')[0], ...r })))) : []; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0, mode = 'two') => { duelSet.mode = mode; if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
+    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, mode: 'two', first, miss, fin, three, limit }; if (three) { duelSet.t3[0] = h1; duelSet.t3[1] = h2; } else { duelSet.h[0] = h1; duelSet.h[1] = h2; } startDuel(); }, startDuelN: (mode, hs, o = {}) => { duelSet = { ...duelSet, mode, first: 0, miss: o.miss !== false, fin: o.fin || 2, three: !!o.three, limit: o.limit || 0 }; hs.forEach((v, i) => { if (o.three) duelSet.t3[i] = v; else duelSet.h[i] = v; }); startDuel(); }, get cueNow() { return duel ? duelCue() : cue; }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2, thick: f.thick, spread: f.spread })) }; }, get solving() { return solving; }, sayNow: (w, ms) => say(w, ms), get photo() { return photo && { open: !$('photoBox').hidden, auto: photo.auto, quad: photo.quad, view: photo.view, flip: photo.flip, scale: photo.scale, size: [photo.img.width, photo.img.height], cam: photo.found.cam, balls: (photo.found.balls || []).map(b => ({ kind: b.kind, ix: b.ix, iy: b.iy, x: b.x, y: b.y, d: b.d })) }; }, voiceTest: { suspend: () => actx && actx.suspend(), breakClip: id => { const c = Object.values(CLIP).find(q => q.id === id); if (c) { c.buf = null; c.bad = true; c.el = null; } return !!c; }, lines: () => LINES }, duelOutcome: (code, c = 0) => { if (!duel || net || busy() || duel.over) return null; const text = duelApply(code, c); duelTail(text, code); return lastTurn; }, get lastTurn() { return lastTurn; }, lineKeys: () => Object.keys(LINES), get voiceClips() { const all = Object.values(CLIP); return { n: all.length, keys: Object.keys(VOICE), decoded: all.filter(c => c.buf).map(c => [c.id, +c.buf.duration.toFixed(2)]), bad: all.filter(c => c.bad).map(c => c.id) }; }, line, get sound() { return { on: soundOn, ctx: actx ? actx.state : 'none', voice: voice ? voice.name : '', ...sfxLog }; }, setSound, sfxProbe: async (name, v = 1) => { audio(); const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new AC(1, 66150, 44100), keepOut = aout, keepNoise = anoise; aout = o.createGain(); aout.gain.value = 0.85; aout.connect(o.destination); anoise = o.createBuffer(1, 22050, 44100); const nz = anoise.getChannelData(0); for (let k = 0; k < nz.length; k++) nz[k] = Math.random() * 2 - 1; SFX[name](o, 0.01, v); aout = keepOut; anoise = keepNoise; const buf = (await o.startRendering()).getChannelData(0); let peak = 0, sum = 0, last = 0, zc = 0; for (let k = 0; k < buf.length; k++) { const x = Math.abs(buf[k]); if (x > peak) peak = x; sum += x * x; if (x > 0.003) last = k; if (k && (buf[k] >= 0) !== (buf[k - 1] >= 0) && x > 0.003) zc++; } return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / (last + 1)).toFixed(3), ms: Math.round(last / 44.1) - 10, hz: Math.round(zc / 2 / Math.max(last / 44100, 0.001)) }; }, get ansRuns() { return ansCache ? [].concat(...[...ansCache.runs.entries()].map(([id, rs]) => rs.map(r => ({ tag: id.split('/')[0], ...r })))) : []; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0, mode = 'two') => { duelSet.mode = mode; if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
     finishNow() { if (state !== 'running') return; cancelAnimationFrame(raf); try { let n = 0; while (engine.moving() && n++ < 40000) engine.step(DT); } catch (error) { /* reported by finish */ } finish(); }
   };
 })();

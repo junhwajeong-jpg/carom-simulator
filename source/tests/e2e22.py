@@ -36,7 +36,7 @@ with sync_playwright() as p:
     assert a2['tick'] - a1['tick'] >= 3
     S(r'''()=>{const c=__carom,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off})),me=c.cueNow;for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);let cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===me&&hit.length<2)cush++;continue}if(ev.i!==me&&ev.j!==me)continue;const o=ev.i===me?ev.j:ev.i;if(!hit.includes(o))hit.push(o)}if(hit.length===2&&cush>=3){c.setAim(a,p);c.shoot();c.finishNow();return}}}''')
     pg.wait_for_timeout(500); a3 = S(SND); res['win'] = [S("()=>__carom.duel.over"), a3['win'] - a2['win'], a3['spoken'][-1:]]
-    assert S("()=>__carom.duel.over") and a3['win'] - a2['win'] == 1 and '승리' in a3['spoken'][-1]
+    assert S("()=>__carom.duel.over") and a3['win'] - a2['win'] == 1 and ('승리' in a3['spoken'][-1] or a3['spoken'][-1].startswith('win_'))
     # every sound renders without clipping
     res['levels'] = {n: S("(n)=>__carom.sfxProbe(n,1)", n) for n in ['cue', 'ball', 'wall', 'good', 'bad', 'start', 'win', 'tick']}
     assert all(0.05 < v['peak'] < 1 for v in res['levels'].values())
