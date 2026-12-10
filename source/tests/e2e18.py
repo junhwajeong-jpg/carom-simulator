@@ -13,7 +13,7 @@ with sync_playwright() as p:
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
     pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = pg.evaluate
-    pg.goto('http://localhost:8871/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose')
+    pg.goto('http://localhost:8871/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose'); pg.evaluate("()=>__carom.setGather(true)")   # 4.3: gathering belongs to a helper; this test is about the gathering answers
     res['buttons'] = [pg.inner_text('#answerBtn'), pg.inner_text('#answerBtn3'), pg.is_visible('#answerBtn'), pg.is_visible('#answerBtn3'), S("()=>{const a=document.getElementById('answerBtn3').getBoundingClientRect(),m=document.getElementById('missionBtn').getBoundingClientRect();return a.bottom<=m.top}")]
     def solve(btn):
         pg.click(btn); t = time.time(); pg.wait_for_timeout(60)

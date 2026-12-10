@@ -32,6 +32,20 @@ faces = {k: 'data:image/webp;base64,' + base64.b64encode((ROOT / 'src' / 'faces'
 voice_file = (ROOT / 'src' / 'voice' / 'voice.json')
 assert base.count('/*__VOICE__*/{}') == 1
 base = base.replace('/*__VOICE__*/{}', voice_file.read_text(encoding='utf-8') if voice_file.exists() else '{}')
+# 추가 도우미: src/helpers/<id>/ 에 helper.json({"name": ...}), faces/<상황>.webp|png|jpg, lines.json, voice.json(sound/voice_pack.py <폴더> 로 만듦)
+helpers = []
+helpers_dir = (ROOT / 'src' / 'helpers')
+if helpers_dir.exists():
+    for d in sorted(q for q in helpers_dir.iterdir() if q.is_dir()):
+        meta = json.loads((d / 'helper.json').read_text(encoding='utf-8')) if (d / 'helper.json').exists() else {}
+        kinds = {'.webp': 'webp', '.png': 'png', '.jpg': 'jpeg', '.jpeg': 'jpeg'}
+        pics = {f.stem: 'data:image/' + kinds[f.suffix.lower()] + ';base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((d / 'faces').glob('*')) if f.suffix.lower() in kinds} if (d / 'faces').exists() else {}
+        said = {}
+        if (d / 'lines.json').exists():
+            for e in json.loads((d / 'lines.json').read_text(encoding='utf-8')): said.setdefault(e['key'], []).append(e['t'])
+        helpers.append({'id': d.name, 'name': meta.get('name', d.name), 'faces': pics, 'voice': json.loads((d / 'voice.json').read_text(encoding='utf-8')) if (d / 'voice.json').exists() else {}, 'lines': said, 'alias': meta.get('alias', {}), 'gather': bool(meta.get('gather'))})
+assert base.count('/*__HELPERS__*/[]') == 1
+base = base.replace('/*__HELPERS__*/[]', json.dumps(helpers, ensure_ascii=False, separators=(',', ':')))
 assert base.count('/*__SFX__*/null') == 1
 base = base.replace('/*__SFX__*/null', (ROOT / 'src' / 'sfx' / 'sfx.json').read_text())
 assert base.count('/*__FACES__*/{}') == 1
