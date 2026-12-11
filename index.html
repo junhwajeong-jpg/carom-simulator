@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="724e62f7">
+<meta name="app-build" content="fa03ff6e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -213,6 +213,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .askbox{background:var(--panel);border:1px solid #57704b;border-radius:14px;padding:14px;display:grid;gap:8px;min-width:250px}
 .askbox b{font-size:14px;text-align:center;padding-bottom:2px}
 .askbox button{height:44px;font-size:14px}
+.askbox.errand{width:min(440px,92vw)}
+.guidetip{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--muted);text-align:center}.guidetip em{font-style:normal;color:var(--text,#eef3e2)}
+.errgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.errgrid button{height:48px;padding:0 6px}
+.askbox p{margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted);text-align:center}
 .photobox{width:100%;height:100%;min-width:0;min-height:0;display:flex;gap:8px;align-items:stretch;overflow:hidden}
 .photostage{flex:1;min-width:0;position:relative;background:#05090799;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;touch-action:none}
 .photostage .wrap{position:relative;line-height:0}
@@ -344,7 +349,6 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       <button id="coordBtn" class="readout wide" aria-label="공 중심 좌표 입력">X 612.0 · Y 612.0 mm</button>
       <button data-dx="-1" data-dy="0" aria-label="왼쪽으로 이동">←</button><button data-dx="0" data-dy="-1" aria-label="위로 이동">↑</button><button data-dx="0" data-dy="1" aria-label="아래로 이동">↓</button><button data-dx="1" data-dy="0" aria-label="오른쪽으로 이동">→</button>
       <button id="stepBtn" aria-label="이동 단위 변경">5mm</button>
-      <button id="photoBtn" aria-label="당구대 사진대로 공 배치">📷</button>
     </div>
     <button id="wideBtn" class="widebtn" aria-pressed="false" aria-label="왼쪽 메뉴 접고 당구대 크게 보기">⤢</button>
     <button id="soundBtn" class="widebtn" aria-pressed="true" aria-label="소리 켜기·끄기">🔊</button>
@@ -376,7 +380,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         <rect x="0" y="0" width="2448" height="1224" fill="none" stroke="#102e21" stroke-width="4"/>
         <path id="gridLayer" class="ns" visibility="hidden"/>
         <g id="diamonds"></g>
-        <g fill="#e2f0d0" opacity=".2"><circle cx="612" cy="612" r="4"/><circle cx="1224" cy="612" r="4"/><circle cx="1836" cy="612" r="4"/></g>
+        <g fill="#e2f0d0" opacity=".62"><circle cx="612" cy="612" r="9"/><circle cx="1224" cy="612" r="6"/><circle cx="1836" cy="612" r="9"/><circle cx="2142" cy="612" r="9"/><circle cx="612" cy="725" r="7"/><circle cx="612" cy="499" r="7"/></g>   <!-- where the balls stand for the opening shot (and the centre spot) -->
         <text x="1224" y="1327" text-anchor="middle" fill="#acaa82" font-size="26" letter-spacing="10">J U N ' S   C A R O M</text>
         <g id="trails"></g>
         <g id="aim">
@@ -467,12 +471,18 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 </div>
 <input id="photoFile" type="file" accept="image/*" hidden>
 <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
-<div id="photoAsk" class="overlay" hidden>
-  <div class="askbox" role="dialog" aria-label="당구대 사진">
-    <b>당구대 사진대로 배치</b>
-    <button id="photoShoot">📷 지금 찍기</button>
-    <button id="photoAlbum">🖼 사진첩에서 고르기</button>
-    <button id="photoAskClose">취소</button>
+<div id="errand" class="overlay" hidden>
+  <div class="askbox errand" role="dialog" aria-label="도우미에게 시키기">
+    <b id="errandTitle">도우미에게 시키기</b>
+    <div class="errgrid">
+      <button id="erShoot">📷 사진 찍고 정답 보기</button>
+      <button id="erAlbum">🖼 사진첩 사진으로</button>
+      <button id="erBreak">🎯 초구 배치</button>
+      <button id="erFix">🛠 방금 사진 고치기</button>
+      <button id="erHelper">🔁 도우미 바꾸기</button>
+      <button id="erClose">닫기</button>
+    </div>
+    <p id="errandNote"></p>
   </div>
 </div>
 
@@ -488,6 +498,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       <div><b>2</b><strong>[샷] 버튼 누르기</strong><p>오른쪽 아래 <em>샷</em> 버튼을 누르면 발사 준비 상태가 됩니다. 세기는 오른쪽 막대에서 정합니다.</p></div>
       <div><b>3</b><strong>드래그하고 손 떼기</strong><p>테이블을 드래그해 큐대를 미세하게 조정한 뒤 <em>손을 떼면 샷</em>이 됩니다. 조정 없이 치려면 [발사], 그만두려면 [✕ 취소]를 누르세요.</p></div>
     </div>
+    <p class="guidetip">오른쪽 위 <em>도우미 그림</em>을 누르면 심부름 메뉴가 열립니다 — 당구대 사진 찍고 정답 보기 · 초구 배치 · 도우미 바꾸기</p>
     <button id="guideClose" class="ok">시작하기</button>
   </div>
 </div>
@@ -1083,7 +1094,26 @@ const PhotoTable = (() => {
       const bw = bx - ax + 1, bh = by - ay + 1; if (n < 12 || bw < 5 || bh < 4) continue;
       const fill = n / (Math.PI / 4 * bw * bh), asp = bw / bh, rel = Math.max(bw, bh) / span;
       if (fill < 0.5 || asp < 0.6 || asp > 1.9 || rel < 0.012 || rel > 0.16) continue;
-      out.push({ kind: k, n, cx: sx / n, cy: sy / n, ax, bx, ay, by, bw, bh, fill, asp, rel, px });
+      let ss = 0; for (const i of px) ss += cS[i];
+      out.push({ kind: k, n, cx: sx / n, cy: sy / n, ax, bx, ay, by, bw, bh, fill, asp, rel, px, sat: ss / n });
+    }
+    /* A white ball does not always look white: it takes on the cloth's blue underneath, the lamp's yellow on top, and may carry
+       coloured dots. So also collect every light patch that is not cloth, whatever its tint ("pale"); it is used only when no
+       plainly white ball is found. */
+    {
+      const pale = new Uint8Array(w * h);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * w + x; if (!inside(quad, x, y)) continue; if (cls[i] === 1 || (!cls[i] && !cloth.like[i] && cV[i] >= 0.5 && cS[i] < 0.5)) pale[i] = 1; }
+      const done = new Uint8Array(w * h);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const s0 = y * w + x; if (!pale[s0] || done[s0]) continue;
+        let n = 0, sx = 0, sy = 0, ax = x, bx = x, ay = y, by = y; stack.length = 0; stack.push(s0); done[s0] = 1; const px = [];
+        while (stack.length) { const i = stack.pop(), qx = i % w, qy = (i - qx) / w; n++; sx += qx; sy += qy; px.push(i); if (qx < ax) ax = qx; if (qx > bx) bx = qx; if (qy < ay) ay = qy; if (qy > by) by = qy;
+          for (const j of [i - 1, i + 1, i - w, i + w]) { if (j < 0 || j >= w * h || done[j] || !pale[j]) continue; if ((j === i - 1 && qx === 0) || (j === i + 1 && qx === w - 1)) continue; done[j] = 1; stack.push(j); } }
+        const bw = bx - ax + 1, bh = by - ay + 1; if (n < 12 || bw < 5 || bh < 4) continue;
+        const fill = n / (Math.PI / 4 * bw * bh), asp = bw / bh, rel = Math.max(bw, bh) / span;
+        if (fill < 0.55 || asp < 0.65 || asp > 1.6 || rel < 0.012 || rel > 0.16) continue;
+        out.push({ kind: 4, n, cx: sx / n, cy: sy / n, ax, bx, ay, by, bw, bh, fill, asp, rel, px });
+      }
     }
     /* the whole silhouette of each patch (a white ball's shaded underside, a red ball's highlight): everything around it that is
        neither cloth nor dark, as long as that is still ball-sized */
@@ -1137,11 +1167,27 @@ const PhotoTable = (() => {
       const want = sizeIn(view, b.ix, b.iy) || 1, ratio = b.d / want; if (ratio < 0.55 || ratio > 1.75) continue;
       const p = map(toTable, b.ix, b.iy), k = LIFT / Math.max(100, cam.z - LIFT), x = p[0] + (p[0] - cam.x) * k, y = p[1] + (p[1] - cam.y) * k;
       if (x < -R || y < -R || x > W + R || y > H + R) continue;
-      balls.push({ kind: ['', 'white', 'yellow', 'red'][b.kind], ix: b.ix, iy: b.iy, d: b.d, ratio, x, y, score: b.score * (1 - Math.min(0.6, Math.abs(Math.log(ratio)))) });
+      balls.push({ kind: ['', 'white', 'yellow', 'red', 'pale'][b.kind], ix: b.ix, iy: b.iy, d: b.d, ratio, x, y, sat: b.sat || 0, score: b.score * (1 - Math.min(0.6, Math.abs(Math.log(ratio)))) });
+    }
+    /* A white ball is often only partly white in the picture (lit top, shaded underside). Where a light patch covers the same
+       ball more completely, take the ball's place and size from that patch. */
+    for (const wb of balls) {
+      if (wb.kind !== 'white') continue;
+      const whole = balls.filter(o => o.kind === 'pale' && Math.hypot(o.ix - wb.ix, o.iy - wb.iy) < (o.d + wb.d) * 0.5).sort((p, q) => Math.abs(Math.log(p.ratio)) - Math.abs(Math.log(q.ratio)))[0];
+      if (whole && Math.abs(Math.log(whole.ratio)) < Math.abs(Math.log(wb.ratio)) && whole.d > wb.d) { wb.ix = whole.ix; wb.iy = whole.iy; wb.d = whole.d; wb.x = whole.x; wb.y = whole.y; wb.ratio = whole.ratio; wb.score = Math.max(wb.score, whole.score); wb.widened = true; }
     }
     balls.sort((p, q) => q.score - p.score);
     const pick = [], count = { white: 0, yellow: 0, red: 0 }, most = { white: 1, yellow: 1, red: 2 };
-    for (const b of balls) { if (count[b.kind] >= most[b.kind]) continue; if (pick.some(o => Math.hypot(o.ix - b.ix, o.iy - b.iy) < (o.d + b.d) * 0.4)) continue; count[b.kind]++; pick.push(b); }
+    for (const b of balls) { if (b.kind === 'pale' || count[b.kind] >= most[b.kind]) continue; if (pick.some(o => Math.hypot(o.ix - b.ix, o.iy - b.iy) < (o.d + b.d) * 0.4)) continue; count[b.kind]++; pick.push(b); }
+    if (!count.white && count.yellow) {   // under yellow lamps the white ball can read as a second, paler yellow one
+      const apart = (p, q) => Math.hypot(p.ix - q.ix, p.iy - q.iy) >= (p.d + q.d) * 0.4, y1 = pick.find(b => b.kind === 'yellow');
+      const y2 = balls.filter(b => b.kind === 'yellow' && b !== y1 && pick.every(o => o === y1 || apart(o, b)) && apart(y1, b) && b.ratio > 0.7 && b.ratio < 1.5)[0];
+      if (y2 && Math.abs(y1.sat - y2.sat) > 0.08) { const paler = y1.sat < y2.sat ? y1 : y2, deep = paler === y1 ? y2 : y1; if (deep === y2) { pick[pick.indexOf(y1)] = y2; } paler.kind = 'white'; paler.guessed = true; pick.push(paler); count.white = 1; }
+    }
+    if (!count.white) {   // no plainly white ball: the best light round patch that is not one of the balls already taken
+      const spare = balls.find(b => b.kind === 'pale' && b.ratio > 0.7 && b.ratio < 1.5 && !pick.some(o => Math.hypot(o.ix - b.ix, o.iy - b.iy) < (o.d + b.d) * 0.4));
+      if (spare) { spare.kind = 'white'; spare.guessed = true; pick.push(spare); }
+    }
     return { ok: true, view, flip, quad, cam, balls: pick, all: balls.length };
   }
 
@@ -1311,7 +1357,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.3', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 4.4', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
@@ -1619,7 +1665,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     }
     $('hintClassic').hidden = kind !== 'classic'; $('hintSpin').hidden = kind !== 'spin';
     document.querySelectorAll('#engineSeg button').forEach(n => { n.setAttribute('aria-pressed', String(n.dataset.kind === kind)); n.disabled = locked || fixed; });
-    $('gatherHint').textContent = `지금 도우미(${helper.name}): ${gatherOn ? '모아치기 — 쿠션 수가 같으면 다음 공이 모이는 길을 먼저 보여 줍니다.' : '쉬운 길 — 쿠션 수가 적고 조준 여유가 넓은 길을 보여 줍니다.'} 오른쪽 위 도우미 그림을 누르면 도우미와 함께 바뀝니다. 쿠션 정답에는 모아치기를 적용하지 않습니다.`;
+    $('gatherHint').textContent = `지금 도우미(${helper.name}): ${gatherOn ? '모아치기 — 쿠션 수가 같으면 다음 공이 모이는 길을 먼저 보여 줍니다.' : '쉬운 길 — 쿠션 수가 적고 조준 여유가 넓은 길을 보여 줍니다.'} 오른쪽 위 도우미 그림을 눌러 도우미를 바꾸면 함께 바뀝니다. 쿠션 정답에는 모아치기를 적용하지 않습니다.`;
     $('tipBtn').hidden = kind !== 'spin'; $('tipBtn').disabled = locked;
     $('tipLabel').textContent = '당점 ' + tipWords(tipA, tipB);
     $('tipMini').setAttribute('cx', (tipA * TIP * 11).toFixed(2)); $('tipMini').setAttribute('cy', (-tipB * TIP * 11).toFixed(2));
@@ -1729,8 +1775,28 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   const photoOK = () => !mission && !duel && !busy();
   /* Two ways in, because a plain picture chooser on newer Android phones offers the album only: one input that asks for the
      camera outright, one that opens the album. */
-  function photoPick() { if (!photoOK()) return; $('photoAsk').hidden = false; }
-  function photoFrom(id) { $('photoAsk').hidden = true; if (!photoOK()) return; const el = $(id); el.value = ''; el.click(); }
+  let photoAuto = false, lastPhoto = null;
+  function photoFrom(id, auto) { errandClose(); if (!photoOK()) return; photoAuto = !!auto; const el = $(id); el.value = ''; el.click(); }
+  /* The helper's errands: a tap on the helper's picture opens a small menu — take a photo and get the answer, use a photo from
+     the album, set up the opening shot, fix the last photo, change helper. Keeps the bars free of rarely used buttons. */
+  function errandOpen() {
+    if (busy()) return; const ok = photoOK(), next = HELPERS[(HELPERS.indexOf(helper) + 1) % HELPERS.length];
+    $('errandTitle').textContent = `${helper.name}에게 시키기`;
+    for (const id of ['erShoot', 'erAlbum', 'erBreak']) $(id).disabled = !ok;
+    $('erFix').hidden = !lastPhoto; $('erFix').disabled = !ok; $('erHelper').hidden = HELPERS.length < 2; $('erHelper').textContent = `🔁 도우미 바꾸기 → ${next.name}`;
+    $('errandNote').textContent = ok ? `사진을 찍으면 공을 그대로 놓고 4구 정답(${gatherOn ? '모아치기' : '쉬운 길'})까지 바로 보여 줍니다.` : '사진과 초구 배치는 연습 모드에서만 됩니다.';
+    $('errand').hidden = false;
+  }
+  function errandClose() { $('errand').hidden = true; }
+  function breakLayout() {
+    errandClose(); if (!photoOK()) return; const before = snapshot(); if (cue !== 0 && cue !== 3) cue = selected = 0;
+    engine = make(duelBreak(cue === 3, false).map(p => ({ x: p.x, y: p.y })), { ...cfg }); state = 'ready'; verdict = null; lastShot = null; mode = 'shot'; remember(before); render(); save();
+    toast(`초구 배치 · ${meta[cue].name}이 칩니다`, 2600);
+  }
+  function photoReopen() {
+    errandClose(); if (!lastPhoto || !photoOK()) return; photo = lastPhoto; const cv = $('photoCanvas'); cv.width = photo.img.width; cv.height = photo.img.height; cv.getContext('2d', { willReadFrequently: true }).putImageData(photo.img, 0, 0);
+    $('photoBox').hidden = false; photoFit(); photoDraw();
+  }
   function photoLoad(file) {
     const url = URL.createObjectURL(file), im = new Image();
     im.onerror = () => { URL.revokeObjectURL(url); toast('사진을 열 수 없습니다'); };
@@ -1739,10 +1805,13 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
         const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
         const cv = $('photoCanvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
         const img = g.getImageData(0, 0, w, h), r = PhotoTable.analyze(img);
-        photo = { img, pre: r.pre, auto: !!r.quad, quad: r.quad || [[w * 0.3, h * 0.25], [w * 0.7, h * 0.25], [w * 0.9, h * 0.8], [w * 0.1, h * 0.8]], view: r.found.ok ? r.found.view : 'short', flip: false, found: r.found, scale: 1 };
+        photo = { img, pre: r.pre, auto: !!r.quad, quad: r.quad || [[w * 0.3, h * 0.25], [w * 0.7, h * 0.25], [w * 0.9, h * 0.8], [w * 0.1, h * 0.8]], view: r.found.ok ? r.found.view : 'short', flip: false, found: r.found, scale: 1, answer: photoAuto };
         if (!r.quad) photoFind();
+        const got = k => (photo.found.balls || []).filter(q => q.kind === k).length, all = photo.auto && photo.found.ok && got('white') === 1 && got('yellow') === 1 && got('red') === 2;
+        if (photo.answer && all) { photoApply(); return; }   // everything found: no confirmation screen, straight to the layout and the answer
         $('photoBox').hidden = false; photoFit(); photoDraw();
         if (!photo.auto) toast('당구대를 자동으로 찾지 못했습니다 · 네 모서리를 직접 맞춰 주세요', 4200);
+        else if (photo.answer) toast('공을 다 찾지 못했습니다 · 확인하고 "이대로 배치"를 눌러 주세요', 4200);
       } catch (error) { URL.revokeObjectURL(url); toast('사진을 읽지 못했습니다'); }
     };
     im.src = url;
@@ -1789,9 +1858,10 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   function photoApply() {
     if (!photo || !photoOK()) return; const f = photo.found; if (!f.ok || !f.balls.length) { toast('공을 찾지 못했습니다 · 네 모서리를 맞춰 주세요'); return; }
     const before = snapshot(), r = PhotoTable.layout(f.balls, before);
-    engine = make(r.positions, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; remember(before); photoClose(); render(); save();
+    const keep = photo; engine = make(r.positions, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; remember(before); photoClose(); lastPhoto = keep; render(); save();
     const miss = [0, 1, 2, 3].filter(i => !r.placed.includes(i)).map(i => meta[i].name);
     toast(miss.length ? `사진대로 배치 · ${miss.join(', ')}은 못 찾아 그대로 둠` : '사진대로 공 4개를 배치했습니다', 4200);
+    if (keep.answer) { if (cue !== 0 && cue !== 3) cue = selected = 0; mode = 'shot'; render(); setTimeout(() => answerTap('four'), 60); }   // asked through the helper: go on to the answer
   }
 
   /* ---------- shot ---------- */
@@ -1996,8 +2066,9 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   $('shotMode').onclick = () => setMode('shot'); $('placeMode').onclick = () => setMode('place');
   $('replay').onclick = () => startShot(true); $('restore').onclick = restoreShot;
   $('stepBtn').onclick = () => { stepMm = { 1: 5, 5: 10, 10: 1 }[stepMm] || 5; render(); };
-  $('photoBtn').onclick = photoPick; for (const id of ['photoFile', 'photoCam']) $(id).onchange = e => { const f = e.target.files && e.target.files[0]; if (f) photoLoad(f); };
-  $('photoShoot').onclick = () => photoFrom('photoCam'); $('photoAlbum').onclick = () => photoFrom('photoFile'); $('photoAskClose').onclick = () => { $('photoAsk').hidden = true; };
+  for (const id of ['photoFile', 'photoCam']) $(id).onchange = e => { const f = e.target.files && e.target.files[0]; if (f) photoLoad(f); };
+  $('erShoot').onclick = () => photoFrom('photoCam', true); $('erAlbum').onclick = () => photoFrom('photoFile', true); $('erBreak').onclick = breakLayout; $('erFix').onclick = photoReopen;
+  $('erHelper').onclick = () => { errandClose(); nextHelper(); }; $('erClose').onclick = errandClose; $('errand').addEventListener('pointerdown', e => { if (e.target === $('errand')) errandClose(); });
   $('photoCancel').onclick = photoClose; $('photoApply').onclick = photoApply;
   $('photoFlip').onclick = () => { if (photo) { photo.flip = !photo.flip; photoFind(); photoDraw(); } };
   $('photoView').onclick = () => { if (photo) { photo.view = photo.view === 'short' ? 'long' : 'short'; photoFind(); photoDraw(); } };
@@ -3196,7 +3267,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (error) { /* ignore */ } } });
   $('answerBtn').onclick = () => answerTap('four');
   $('answerBtn3').onclick = () => answerTap('cush');
-  $('face').onclick = nextHelper; if (HELPERS.length > 1) $('face').style.cursor = 'pointer';
+  $('face').onclick = errandOpen; $('face').style.cursor = 'pointer';
   $('duelQuit').onclick = quitTap; $('duelQuitTop').onclick = quitTap;
 
   /* ---------- in-app number pad (no system keyboard, works in either orientation) ---------- */
