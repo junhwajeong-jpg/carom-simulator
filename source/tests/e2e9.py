@@ -31,7 +31,7 @@ with sync_playwright() as p:
     res['form_defaults'] = S("()=>[...document.querySelectorAll('#duelBody [aria-pressed=true]')].map(n=>n.innerText)")
     res['form_fits'] = S("()=>{const r=document.getElementById('duelBody');return [r.scrollHeight<=r.clientHeight+1, Math.round(r.getBoundingClientRect().bottom), innerHeight]}")
     for _ in range(5): pg.click('[data-act="h0-"]'); pg.click('[data-act="h1-"]')
-    for _ in range(3): pg.click('[data-act="lim-"]')
+    for _ in range(4): pg.click('[data-act="lim+"]')   # no limit: the last choice
     pg.click('[data-act="start"]'); pg.wait_for_timeout(120); S(FIND)
     res['start4'] = {'state': S(ST), 'cards': S(CARDS), 'goal_hidden': S("()=>document.getElementById('goal').hidden"), 'rail': S("()=>['picks','undo','selTitle'].map(i=>getComputedStyle(document.getElementById(i)).display)"), 'labels': S("()=>[...document.querySelectorAll('.ball-label')].map(t=>t.textContent)"), 'mini': pg.inner_text('#mini'),
         'cards_over_table': S("()=>{const a=document.getElementById('duelCards').getBoundingClientRect(),t=document.getElementById('stage').getBoundingClientRect();return !(a.right<=t.left||a.left>=t.right||a.bottom<=t.top||a.top>=t.bottom)}")}

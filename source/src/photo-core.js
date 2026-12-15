@@ -172,7 +172,26 @@ const PhotoTable = (() => {
       const bw = bx - ax + 1, bh = by - ay + 1; if (n < 12 || bw < 5 || bh < 4) continue;
       const fill = n / (Math.PI / 4 * bw * bh), asp = bw / bh, rel = Math.max(bw, bh) / span;
       if (fill < 0.5 || asp < 0.6 || asp > 1.9 || rel < 0.012 || rel > 0.16) continue;
-      out.push({ kind: k, n, cx: sx / n, cy: sy / n, ax, bx, ay, by, bw, bh, fill, asp, rel, px });
+      let ss = 0; for (const i of px) ss += cS[i];
+      out.push({ kind: k, n, cx: sx / n, cy: sy / n, ax, bx, ay, by, bw, bh, fill, asp, rel, px, sat: ss / n });
+    }
+    /* A white ball does not always look white: it takes on the cloth's blue underneath, the lamp's yellow on top, and may carry
+       coloured dots. So also collect every light patch that is not cloth, whatever its tint ("pale"); it is used only when no
+       plainly white ball is found. */
+    {
+      const pale = new Uint8Array(w * h);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * w + x; if (!inside(quad, x, y)) continue; if (cls[i] === 1 || (!cls[i] && !cloth.like[i] && cV[i] >= 0.5 && cS[i] < 0.5)) pale[i] = 1; }
+      const done = new Uint8Array(w * h);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const s0 = y * w + x; if (!pale[s0] || done[s0]) continue;
+        let n = 0, sx = 0, sy = 0, ax = x, bx = x, ay = y, by = y; stack.length = 0; stack.push(s0); done[s0] = 1; const px = [];
+        while (stack.length) { const i = stack.pop(), qx = i % w, qy = (i - qx) / w; n++; sx += qx; sy += qy; px.push(i); if (qx < ax) ax = qx; if (qx > bx) bx = qx; if (qy < ay) ay = qy; if (qy > by) by = qy;
+          for (const j of [i - 1, i + 1, i - w, i + w]) { if (j < 0 || j >= w * h || done[j] || !pale[j]) continue; if ((j === i - 1 && qx === 0) || (j === i + 1 && qx === w - 1)) continue; done[j] = 1; stack.push(j); } }
+        const bw = bx - ax + 1, bh = by - ay + 1; if (n < 12 || bw < 5 || bh < 4) continue;
+        const fill = n / (Math.PI / 4 * bw * bh), asp = bw / bh, rel = Math.max(bw, bh) / span;
+        if (fill < 0.55 || asp < 0.65 || asp > 1.6 || rel < 0.012 || rel > 0.16) continue;
+        out.push({ kind: 4, n, cx: sx / n, cy: sy / n, ax, bx, ay, by, bw, bh, fill, asp, rel, px });
+      }
     }
     /* the whole silhouette of each patch (a white ball's shaded underside, a red ball's highlight): everything around it that is
        neither cloth nor dark, as long as that is still ball-sized */
@@ -226,11 +245,27 @@ const PhotoTable = (() => {
       const want = sizeIn(view, b.ix, b.iy) || 1, ratio = b.d / want; if (ratio < 0.55 || ratio > 1.75) continue;
       const p = map(toTable, b.ix, b.iy), k = LIFT / Math.max(100, cam.z - LIFT), x = p[0] + (p[0] - cam.x) * k, y = p[1] + (p[1] - cam.y) * k;
       if (x < -R || y < -R || x > W + R || y > H + R) continue;
-      balls.push({ kind: ['', 'white', 'yellow', 'red'][b.kind], ix: b.ix, iy: b.iy, d: b.d, ratio, x, y, score: b.score * (1 - Math.min(0.6, Math.abs(Math.log(ratio)))) });
+      balls.push({ kind: ['', 'white', 'yellow', 'red', 'pale'][b.kind], ix: b.ix, iy: b.iy, d: b.d, ratio, x, y, sat: b.sat || 0, score: b.score * (1 - Math.min(0.6, Math.abs(Math.log(ratio)))) });
+    }
+    /* A white ball is often only partly white in the picture (lit top, shaded underside). Where a light patch covers the same
+       ball more completely, take the ball's place and size from that patch. */
+    for (const wb of balls) {
+      if (wb.kind !== 'white') continue;
+      const whole = balls.filter(o => o.kind === 'pale' && Math.hypot(o.ix - wb.ix, o.iy - wb.iy) < (o.d + wb.d) * 0.5).sort((p, q) => Math.abs(Math.log(p.ratio)) - Math.abs(Math.log(q.ratio)))[0];
+      if (whole && Math.abs(Math.log(whole.ratio)) < Math.abs(Math.log(wb.ratio)) && whole.d > wb.d) { wb.ix = whole.ix; wb.iy = whole.iy; wb.d = whole.d; wb.x = whole.x; wb.y = whole.y; wb.ratio = whole.ratio; wb.score = Math.max(wb.score, whole.score); wb.widened = true; }
     }
     balls.sort((p, q) => q.score - p.score);
     const pick = [], count = { white: 0, yellow: 0, red: 0 }, most = { white: 1, yellow: 1, red: 2 };
-    for (const b of balls) { if (count[b.kind] >= most[b.kind]) continue; if (pick.some(o => Math.hypot(o.ix - b.ix, o.iy - b.iy) < (o.d + b.d) * 0.4)) continue; count[b.kind]++; pick.push(b); }
+    for (const b of balls) { if (b.kind === 'pale' || count[b.kind] >= most[b.kind]) continue; if (pick.some(o => Math.hypot(o.ix - b.ix, o.iy - b.iy) < (o.d + b.d) * 0.4)) continue; count[b.kind]++; pick.push(b); }
+    if (!count.white && count.yellow) {   // under yellow lamps the white ball can read as a second, paler yellow one
+      const apart = (p, q) => Math.hypot(p.ix - q.ix, p.iy - q.iy) >= (p.d + q.d) * 0.4, y1 = pick.find(b => b.kind === 'yellow');
+      const y2 = balls.filter(b => b.kind === 'yellow' && b !== y1 && pick.every(o => o === y1 || apart(o, b)) && apart(y1, b) && b.ratio > 0.7 && b.ratio < 1.5)[0];
+      if (y2 && Math.abs(y1.sat - y2.sat) > 0.08) { const paler = y1.sat < y2.sat ? y1 : y2, deep = paler === y1 ? y2 : y1; if (deep === y2) { pick[pick.indexOf(y1)] = y2; } paler.kind = 'white'; paler.guessed = true; pick.push(paler); count.white = 1; }
+    }
+    if (!count.white) {   // no plainly white ball: the best light round patch that is not one of the balls already taken
+      const spare = balls.find(b => b.kind === 'pale' && b.ratio > 0.7 && b.ratio < 1.5 && !pick.some(o => Math.hypot(o.ix - b.ix, o.iy - b.iy) < (o.d + b.d) * 0.4));
+      if (spare) { spare.kind = 'white'; spare.guessed = true; pick.push(spare); }
+    }
     return { ok: true, view, flip, quad, cam, balls: pick, all: balls.length };
   }
 

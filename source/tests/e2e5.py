@@ -30,7 +30,8 @@ with sync_playwright() as p:
     # host through the UI
     A.click('#duelBtn'); A.wait_for_timeout(80); A.click('[data-act="mode-host"]'); A.wait_for_timeout(60); A.screenshot(path='/home/claude/tests/70_host_form.png')
     for _ in range(5): A.click('[data-act="h0-"]')
-    for _ in range(3): A.click('[data-act="lim-"]')
+    for _ in range(4): A.click('[data-act="lim+"]')   # 20 -> 30 -> 40 -> 60 -> no limit (the last choice)
+    res['limit_none_is_last'] = [A.inner_text('.duelrow:has([data-act="lim+"]) strong'), S(A, "()=>__carom.duelSet.limit")]; assert res['limit_none_is_last'] == ['무제한', 0], res['limit_none_is_last']
     A.click('[data-act="host"]'); A.wait_for_timeout(80); res['name_required'] = A.evaluate("()=>__carom.net===null")
     A.fill('#nameIn', '준부장<b>!'); A.wait_for_timeout(50); res['name_clean'] = A.evaluate("()=>__carom.myName")
     A.click('[data-act="host"]'); res['host_up'] = wait(A, "()=>__carom.net&&__carom.net.up"); A.wait_for_timeout(100); A.screenshot(path='/home/claude/tests/71_lobby.png')
@@ -42,22 +43,22 @@ with sync_playwright() as p:
     B.click('[data-act="h1-"]'); B.fill('#nameIn', '김대리')
     for ch in code: B.click(f'[data-act="k{ch}"]')
     B.wait_for_timeout(60); B.screenshot(path='/home/claude/tests/72_join_form.png'); B.click('[data-act="join"]')
-    res['rps_open'] = wait(A, "()=>__carom.net.stage==='rps'&&!document.getElementById('duelBox').hidden") and wait(B, "()=>__carom.net.stage==='rps'&&!document.getElementById('duelBox').hidden")
-    A.wait_for_timeout(100); A.screenshot(path='/home/claude/tests/77_rps.png')
-    A.click('[data-act="rps0"]'); B.wait_for_timeout(300); res['no_peek'] = S(B, "()=>__carom.rpsState.done===null&&!document.getElementById('duelBody').innerText.includes('가위 ·')")
-    B.click('[data-act="rps0"]'); res['tie'] = wait(A, "()=>__carom.rpsState.ties===1&&__carom.rpsState.my===null") and wait(B, "()=>__carom.rpsState.ties===1&&__carom.rpsState.my===null")
-    A.click('[data-act="rps1"]'); B.click('[data-act="rps0"]'); res['rps_done'] = wait(B, "()=>__carom.rpsState&&__carom.rpsState.done&&__carom.rpsState.done.winner===0", 4000); B.wait_for_timeout(100); B.screenshot(path='/home/claude/tests/78_rps_done_B.png')
+    # host 30 against guest 120: the lower handicap breaks, with no rock-paper-scissors (that is only for level players: see e2e26)
+    res['no_rps'] = wait(A, "()=>!!__carom.duel", 8000) and S(A, "()=>__carom.net.stage") == 'play' and S(A, "()=>__carom.rpsState") is None; assert res['no_rps']
     res['paired'] = wait(A, "()=>!!__carom.duel") and wait(B, "()=>!!__carom.duel")
     res['names'] = [S(A, "()=>__carom.names"), S(B, "()=>__carom.names")]
     res['opening'] = S(A, "()=>__carom.engine.balls.map(b=>[+(b.x/306).toFixed(2),+(b.y/306).toFixed(2)])")
     pv = S(A, "()=>{__carom.setAim(200,60);const p=__carom.prediction;return {share:p.share,end:[p[p.length-1].x,p[p.length-1].y],n:p.path1.length}}"); pvB = None
-    wait(B, "()=>Math.abs(__carom.angle-200)<1e-6", 3000); res['preview_host30'] = {'share': pv['share'], 'watcher_share': S(B, "()=>__carom.prediction.share")}
+    res['preview_host30'] = {'share': pv['share']}
     a, g = S(A, ST), S(B, ST); res['start'] = {'h': a['duel']['h'], 'same_pos': a['pos'] == g['pos'], 'A_mine': a['net']['mine'], 'B_mine': g['net']['mine'], 'B_wait_locked': g['wait'], 'A_wait': a['wait'], 'hudA': A.inner_text('#duelCards'), 'hudB': B.inner_text('#duelCards')}
     A.wait_for_timeout(200); A.screenshot(path='/home/claude/tests/73_online_A.png'); B.screenshot(path='/home/claude/tests/74_online_B.png')
     # guest cannot shoot out of turn
     S(B, "()=>{__carom.setAim(10,50);__carom.shoot()}"); res['guest_blocked'] = S(B, "()=>__carom.state") != 'running'
-    # the watcher sees the shooter's aim
-    S(A, "()=>{__carom.setTip(1,-1);__carom.setAim(123.45,67)}"); res['aim_seen'] = wait(B, "()=>Math.abs(__carom.angle-123.45)<1e-6&&__carom.power===67&&__carom.tip[0]===1&&__carom.tip[1]===-1", 3000)
+    # the watcher does not see the shooter's aim: no cue, no path, and the angle, power and tip stay this phone's own
+    b0 = S(B, "()=>[__carom.angle,__carom.power,__carom.tip[0],__carom.tip[1]]")
+    S(A, "()=>{__carom.setTip(1,-1);__carom.setAim(123.45,67)}"); B.wait_for_timeout(900)
+    res['aim_hidden'] = {'unchanged': S(B, "()=>[__carom.angle,__carom.power,__carom.tip[0],__carom.tip[1]]") == b0, 'cue_hidden': S(B, "()=>document.getElementById('aim').getAttribute('visibility')") == 'hidden', 'shooter_sees_own': S(A, "()=>document.getElementById('aim').getAttribute('visibility')") == 'visible', 'label': B.inner_text('#engineState')}
+    assert res['aim_hidden']['unchanged'] and res['aim_hidden']['cue_hidden'] and res['aim_hidden']['shooter_sees_own'] and res['aim_hidden']['label'] == '상대 차례', res['aim_hidden']
     S(A, "()=>__carom.setTip(0,0)")
     def play(wants, real=False):
         st = S(A, ST); sh, wt = (A, B) if st['net']['mine'] else (B, A)
@@ -105,8 +106,7 @@ with sync_playwright() as p:
     res['records'] = [S(A, "()=>__carom.records.map(g=>[g.opp,g.win,g.s,g.tg])"), S(B, "()=>__carom.records.map(g=>[g.opp,g.win,g.s,g.tg])")]
     # host starts a new match in the same room
     A.click('#dAgain'); A.wait_for_timeout(100); A.screenshot(path='/home/claude/tests/76_rematch_form.png'); A.click('[data-act="start"]')
-    wait(B, "()=>__carom.net.stage==='rps'", 5000); A.click('[data-act="rps0"]'); B.click('[data-act="rps1"]')
-    res['rematch_first'] = wait(A, "()=>__carom.duel&&!__carom.duel.over&&__carom.duel.turn===1", 8000) and S(A, "()=>__carom.engine.balls.map(b=>[+(b.x/306).toFixed(2),+(b.y/306).toFixed(2)])")
+    res['rematch_first'] = wait(A, "()=>__carom.duel&&!__carom.duel.over&&__carom.duel.turn===0", 8000) and S(A, "()=>__carom.rpsState") is None and S(A, "()=>__carom.engine.balls.map(b=>[+(b.x/306).toFixed(2),+(b.y/306).toFixed(2)])")
     res['rematch'] = wait(B, "()=>__carom.duel&&!__carom.duel.over&&__carom.duel.p[0].score===0", 6000) and S(A, ST)['duel'] == S(B, ST)['duel']
     x = play(['one']); res['rematch_play'] = x['duel']['turn']
     res['records_once'] = [len(S(A, "()=>__carom.records")), len(S(B, "()=>__carom.records"))]

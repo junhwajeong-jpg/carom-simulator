@@ -41,18 +41,38 @@ with sync_playwright() as p:
     assert res['iphone_app_upright']['stretched'] == '844px', res['iphone_app_upright']   # (the test browser's window is not really that tall, so what lies 'outside' here means nothing)
 
     c, pg = page(844, 390); S = lambda expr, arg=None: pg.evaluate(expr, arg)
-    # --- photo: camera or album ---
-    pg.click('#placeMode'); pg.wait_for_timeout(120); pg.click('#photoBtn'); pg.wait_for_timeout(120)
-    res['photo_ask'] = {'shown': pg.is_visible('#photoAsk'), 'camera_input': S("()=>[document.querySelector('#photoCam').getAttribute('capture'),document.querySelector('#photoCam').accept]"), 'album_input': S("()=>[document.querySelector('#photoFile').getAttribute('capture'),document.querySelector('#photoFile').accept]")}
-    assert res['photo_ask'] == {'shown': True, 'camera_input': ['environment', 'image/*'], 'album_input': [None, 'image/*']}
-    with pg.expect_file_chooser() as fc: pg.click('#photoShoot')
-    res['photo_ask']['camera_opens'] = fc.value.element.get_attribute('id'); assert res['photo_ask']['camera_opens'] == 'photoCam' and not pg.is_visible('#photoAsk')
+    def swap(): pg.click('#face'); pg.wait_for_timeout(120); pg.click('#erHelper'); pg.wait_for_timeout(250)   # helper picture -> errand menu -> change helper
+    # --- the helper's errand menu: photo to answer, album, opening layout, fix the last photo ---
+    assert not pg.locator('#photoBtn').count()   # the placement bar no longer carries a photo button
+    pg.click('#face'); pg.wait_for_timeout(150)
+    res['errand'] = {'shown': pg.is_visible('#errand'), 'title': pg.inner_text('#errandTitle'), 'items': S("()=>[...document.querySelectorAll('.errgrid button')].filter(b=>!b.hidden).map(b=>b.textContent)"), 'camera_input': S("()=>[document.querySelector('#photoCam').getAttribute('capture'),document.querySelector('#photoCam').accept]"), 'fits': S("()=>{const r=document.querySelector('.askbox.errand').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}")}
+    assert res['errand']['shown'] and '아가씨' in res['errand']['title'] and len(res['errand']['items']) == 6 and any('온돌' in x for x in res['errand']['items']) and res['errand']['camera_input'] == ['environment', 'image/*'] and res['errand']['fits'], res['errand']
+    pg.screenshot(path='/home/claude/tests/251_errand.png')
+    with pg.expect_file_chooser() as fc: pg.click('#erShoot')
+    res['errand']['camera_opens'] = fc.value.element.get_attribute('id'); assert res['errand']['camera_opens'] == 'photoCam' and not pg.is_visible('#errand')
     if pathlib.Path('/home/claude/photo/b.jpg').exists():
-        fc.value.set_files('/home/claude/photo/b.jpg'); pg.wait_for_function("()=>__carom.photo&&__carom.photo.open", timeout=8000); res['photo_ask']['camera_picture_balls'] = len(S("()=>__carom.photo.balls")); assert res['photo_ask']['camera_picture_balls'] == 4; pg.click('#photoCancel')
-    pg.click('#photoBtn'); pg.wait_for_timeout(100)
-    with pg.expect_file_chooser() as fc: pg.click('#photoAlbum')
-    res['photo_ask']['album_opens'] = fc.value.element.get_attribute('id'); assert res['photo_ask']['album_opens'] == 'photoFile'
-    pg.click('#photoBtn'); pg.wait_for_timeout(100); pg.click('#photoAskClose'); assert not pg.is_visible('#photoAsk')
+        # all four balls found: no confirmation screen — the balls are placed and the four-ball answer follows by itself
+        before = S("()=>__carom.engine.balls.map(b=>[Math.round(b.x),Math.round(b.y)])"); fc.value.set_files('/home/claude/photo/b.jpg')
+        pg.wait_for_function("()=>__carom.answers&&__carom.answers.list.length&&!__carom.solving", timeout=60000); pg.wait_for_timeout(200)
+        after = S("()=>__carom.engine.balls.map(b=>[Math.round(b.x),Math.round(b.y)])")
+        res['photo_to_answer'] = {'editor_skipped': not pg.is_visible('#photoBox'), 'balls_moved': after != before, 'white_at': after[0], 'answers': S("()=>__carom.answers.list.length"), 'toast': pg.inner_text('#toast')[:22], 'mode': S("()=>document.querySelector('#shotMode').getAttribute('aria-pressed')")}
+        assert res['photo_to_answer']['editor_skipped'] and res['photo_to_answer']['balls_moved'] and abs(after[0][0] - 392) < 30 and abs(after[0][1] - 263) < 30 and '정답' in res['photo_to_answer']['toast'] and res['photo_to_answer']['mode'] == 'true', res['photo_to_answer']
+        # fix the last photo: the editor opens again with the same picture
+        pg.click('#face'); pg.wait_for_timeout(120); assert pg.is_visible('#erFix'); pg.click('#erFix'); pg.wait_for_timeout(200)
+        res['fix'] = {'editor': pg.is_visible('#photoBox'), 'balls': len(S("()=>__carom.photo.balls")), 'drawn': S("()=>{const c=document.querySelector('#photoCanvas');return c.width>100&&c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3]===255}")}
+        assert res['fix'] == {'editor': True, 'balls': 4, 'drawn': True}; pg.click('#photoCancel')
+        # a picture where a ball is missing opens the editor instead of guessing
+        open('/home/claude/tests/blank_cloth.png', 'wb').write(__import__('base64').b64decode(S("()=>{const c=document.createElement('canvas');c.width=600;c.height=400;const g=c.getContext('2d');g.fillStyle='#7a6a55';g.fillRect(0,0,600,400);g.fillStyle='#2f74d0';g.beginPath();g.moveTo(180,60);g.lineTo(420,60);g.lineTo(560,360);g.lineTo(40,360);g.fill();g.fillStyle='#d03030';g.beginPath();g.arc(300,200,11,0,7);g.fill();return c.toDataURL('image/png').split(',')[1]}")))
+        pg.click('#face'); pg.wait_for_timeout(120)
+        with pg.expect_file_chooser() as fc: pg.click('#erAlbum')
+        res['errand']['album_opens'] = fc.value.element.get_attribute('id'); assert res['errand']['album_opens'] == 'photoFile'
+        fc.value.set_files('/home/claude/tests/blank_cloth.png'); pg.wait_for_function("()=>__carom.photo&&__carom.photo.open", timeout=8000); pg.wait_for_timeout(150)
+        res['incomplete'] = {'editor': pg.is_visible('#photoBox'), 'found': pg.inner_text('#photoFound'), 'toast': pg.inner_text('#toast')[:14]}; assert res['incomplete']['editor'] and '못 찾음' in res['incomplete']['found']; pg.click('#photoCancel')
+    # opening layout: the same places as a duel's first shot, for the cue ball in use
+    pg.click('#face'); pg.wait_for_timeout(120); pg.click('#erBreak'); pg.wait_for_timeout(150)
+    res['opening'] = {'balls': S("()=>__carom.engine.balls.map(b=>[Math.round(b.x),Math.round(b.y)])"), 'toast': pg.inner_text('#toast'), 'spots': S("()=>[...document.querySelectorAll('#board circle')].filter(c=>c.getAttribute('cy')==='612'&&!c.id).map(c=>+c.getAttribute('cx')).sort((a,b)=>a-b)")}
+    assert res['opening']['balls'] == [[612, 725], [612, 612], [1836, 612], [2142, 612]] and '초구' in res['opening']['toast'] and all(x in res['opening']['spots'] for x in (612, 1836, 2142)), res['opening']
+    pg.click('#undo'); pg.wait_for_timeout(120)
     pg.click('#shotMode'); pg.wait_for_timeout(120)
     # --- answers ---
     def ask(btn):
@@ -67,7 +87,7 @@ with sync_playwright() as p:
     cu, t_cu = ask('#answerBtn3'); res['cushion'] = {'n': len(cu), 'none_marked': not any(f['g'] for f in cu), 'toast_plain': '다음 공' not in t_cu, 'three_or_more': all(f['c'] >= 3 for f in cu)}
     assert res['cushion']['none_marked'] and res['cushion']['toast_plain'] and res['cushion']['three_or_more']
     # tap the picture: the other helper, and with it gathering; the four-ball button recalculates instead of stepping on
-    pg.click('#face'); pg.wait_for_timeout(200); res['switch_mode'] = {'helper': S("()=>[__carom.helper.id,__carom.helper.name,__carom.gather]"), 'toast': pg.inner_text('#toast'), 'label_reset': pg.inner_text('#answerBtn')}
+    swap(); res['switch_mode'] = {'helper': S("()=>[__carom.helper.id,__carom.helper.name,__carom.gather]"), 'toast': pg.inner_text('#toast'), 'label_reset': pg.inner_text('#answerBtn')}
     assert res['switch_mode']['helper'] == ['h2', '삼촌', True] and '모아치기' in res['switch_mode']['toast'] and '/' not in res['switch_mode']['label_reset']
     on, t_on = ask('#answerBtn')
     res['four_gather'] = {'n': len(on), 'all_marked': all(f['g'] for f in on), 'toast_tells': '다음 공' in t_on and '모아치기' in t_on, 'first': on[0]}
@@ -75,18 +95,20 @@ with sync_playwright() as p:
     cu2, t_cu2 = ask('#answerBtn3'); res['cushion']['same_with_the_gathering_helper'] = [f['a'] for f in cu2] == [f['a'] for f in cu] and '다음 공' not in t_cu2; assert res['cushion']['same_with_the_gathering_helper']
     pg.click('#menu'); pg.click('#tabs button[data-tab="view"]'); pg.wait_for_timeout(100); res['menu_hint'] = pg.inner_text('#gatherHint')[:40]; assert '삼촌' in res['menu_hint'] and '모아치기' in res['menu_hint']; pg.click('#sheetClose')
     pg.reload(); pg.wait_for_timeout(400); res['kept'] = S("()=>[__carom.helper.id,__carom.gather]"); assert res['kept'] == ['h2', True]
-    pg.click('#face'); pg.wait_for_timeout(200); assert S("()=>[__carom.helper.id,__carom.gather]") == ['main', False]
+    swap(); assert S("()=>[__carom.helper.id,__carom.gather]") == ['main', False]
     # tapping the picture goes round every helper and comes back to the first
     h0 = S("()=>__carom.helper"); seen = [h0['id']]
-    for _ in range(h0['n']): pg.click('#face'); pg.wait_for_timeout(120); seen.append(S("()=>__carom.helper.id"))
+    for _ in range(h0['n']): swap(); seen.append(S("()=>__carom.helper.id"))
     res['round'] = seen; assert seen[0] == 'main' and seen[-1] == 'main' and len(set(seen)) == h0['n']
     c.close()
 
     # --- two helpers ---
-    c, pg = page(844, 390, port=8764); S = lambda expr, arg=None: pg.evaluate(expr, arg); snd = "()=>{const s=__carom.sound;return {clips:s.clips,spoken:s.spoken.slice(),silent:s.silent||0,tts:s.viaTts}}"
+    c, pg = page(844, 390, port=8764); S = lambda expr, arg=None: pg.evaluate(expr, arg)
+    def swap(): pg.click('#face'); pg.wait_for_timeout(120); pg.click('#erHelper'); pg.wait_for_timeout(250)
+    snd0 = 0; snd = "()=>{const s=__carom.sound;return {clips:s.clips,spoken:s.spoken.slice(),silent:s.silent||0,tts:s.viaTts}}"
     src0 = S("()=>document.querySelector('#face').src.length"); total = S("()=>__carom.helper.n")
     for _ in range(total):
-        pg.click('#face'); pg.wait_for_timeout(300)
+        swap(); pg.wait_for_timeout(150)
         if S("()=>__carom.helper.id") == 'zz_test': break
     h = S("()=>__carom.helper"); a = S(snd)
     res['switch'] = {'now': [h['id'], h['name'], h['n']], 'picture_changed': S("()=>document.querySelector('#face').src.length") != src0, 'toast': pg.inner_text('#toast'), 'greeting': [pg.inner_text('#say'), a['spoken'][-1] if a['spoken'] else None], 'situations': h['situations']}
@@ -97,6 +119,6 @@ with sync_playwright() as p:
     res['second_helper'] = {'recorded_line': [say1, s1['spoken'][-1]], 'words_only_line': [say2, s2['clips'] - s1['clips'], s2['silent'] - s1['silent'], s2['tts'] - s1['tts']], 'falls_back_to_general_line': [say3, s3['clips'] - s2['clips'], s3['tts'] - s2['tts']], 'no_line_at_all': S("()=>__carom.line('hurry')")}
     assert res['second_helper']['recorded_line'] == ['들어갔다!', 't_score'] and res['second_helper']['words_only_line'] == ['에이, 아깝네', 0, 1, 0] and res['second_helper']['falls_back_to_general_line'] == ['에이, 아깝네', 0, 0] and res['second_helper']['no_line_at_all'] == ''
     pg.reload(); pg.wait_for_timeout(400); res['kept_after_reload'] = S("()=>__carom.helper.id"); assert res['kept_after_reload'] == 'zz_test'
-    pg.click('#face'); pg.wait_for_timeout(250); res['back'] = [S("()=>__carom.helper.id"), pg.inner_text('#say')]; assert res['back'][0] == 'main' and res['back'][1] == '자, 시작해 볼까? 화이팅!'   # zz_test sorts last, so the next one is the first again
+    swap(); res['back'] = [S("()=>__carom.helper.id"), pg.inner_text('#say')]; assert res['back'][0] == 'main' and res['back'][1] == '자, 시작해 볼까? 화이팅!'   # zz_test sorts last, so the next one is the first again
     c.close(); b.close()
 print(json.dumps(res, ensure_ascii=False, indent=1)); print('errors', errors); assert not errors

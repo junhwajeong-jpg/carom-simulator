@@ -32,12 +32,11 @@ with sync_playwright() as p:
     for _ in range(5): A.click('[data-act="h0-"]')
     A.fill('#nameIn', '준부장'); A.click('[data-act="game3"]')
     for _ in range(7): A.click('[data-act="t0-"]')
-    for _ in range(3): A.click('[data-act="lim-"]')
+    for _ in range(4): A.click('[data-act="lim+"]')   # no limit: the last choice
     A.wait_for_timeout(60); A.screenshot(path='/home/claude/tests/95_host_form3.png')
     A.click('[data-act="host"]'); assert wait(A, "()=>__carom.net&&__carom.net.up"); code = S(A, "()=>__carom.net.code")
     S(B, f"()=>__carom.netJoin('{code}',30,'김대리',4)")
-    assert wait(A, "()=>__carom.net.stage==='rps'") and wait(B, "()=>__carom.net.stage==='rps'")
-    S(A, "()=>__carom.rps(1)"); S(B, "()=>__carom.rps(0)")
+    # 3 points against 4: the lower one (the host) breaks, no rock-paper-scissors
     assert wait(A, "()=>!!__carom.duel") and wait(B, "()=>!!__carom.duel")
     a, g = S(A, ST), S(B, ST); res['start'] = {'same': a['duel'] == g['duel'] and a['pos'] == g['pos'], 'duel': a['duel'], 'pos': [q if q == 'off' else [round(q[0]/306, 2), round(q[1]/306, 2)] for q in a['pos']],
         'cardsB': B.inner_text('#duelCards'), 'labelsB': S(B, "()=>[...document.querySelectorAll('#balls text')].map(t=>t.textContent)") }

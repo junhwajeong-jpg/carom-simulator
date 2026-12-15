@@ -56,10 +56,10 @@ with sync_playwright() as p:
     # three-ball, three players: both object balls are the red and the cue ball not in use
     k = shot(['three']) if S("()=>__find(['three'])") else None; d = S(D); res['three_ball_point'] = [k, d['s'], d['turn'], d['cue']]
     S("()=>__carom.exitDuel()")
-    # ---- two against two: A1 B1 A2 B2, one score per team (30+50 -> 8 points), closing cushion shared
-    S("()=>__carom.startDuelN('team',[30,30,50,30],{fin:1})"); pg.wait_for_timeout(150); S(FIND)
+    # ---- two against two: A1 B1 A2 B2, one score per team (B: 50+30 -> 8 points), closing cushion shared; team A (6) is lower and breaks
+    S("()=>__carom.startDuelN('team',[30,50,30,30],{fin:1})"); pg.wait_for_timeout(150); S(FIND)
     d = S(D); res['team_start'] = [d['tg'], d['turn'], d['cue'], pg.inner_text('#duelCards').split('\n')]
-    assert d['tg'] == [8, 6, 8, 6] and d['turn'] == 0 and d['cue'] == 0
+    assert d['tg'] == [6, 8, 6, 8] and d['turn'] == 0 and d['cue'] == 0
     seq = []
     for _ in range(4): seq.append([S(D)['turn'], S(D)['cue']]); shot(['one'])
     res['team_order'] = seq; assert seq == [[0, 0], [1, 3], [2, 0], [3, 3]], seq
@@ -75,7 +75,7 @@ with sync_playwright() as p:
         else: shot(['one', 'miss'])
     pg.wait_for_timeout(600); d = S(D); pg.screenshot(path='/home/claude/tests/m6_team_end.png')
     res['team_end'] = {'shots': guard, 'over': d['over'], 'winner_team': d['winner'] % 2, 's': d['s'], 'c': d['c'], 'cheer': [S("()=>document.getElementById('cheerName').textContent"), S("()=>document.getElementById('cheerSub').textContent")], 'cards': pg.inner_text('#duelCards').split('\n')}
-    assert d['over'] and d['winner'] % 2 == 0 and d['s'][0] == d['s'][2] == 8 and d['c'][0] == d['c'][2] == 1
+    assert d['over'] and d['winner'] % 2 == 0 and d['s'][0] == d['s'][2] == 6 and d['c'][0] == d['c'][2] == 1
     S("()=>__carom.exitDuel()"); res['exit_ok'] = S("()=>__carom.duel===null&&__carom.engine.balls.filter(b=>!b.off).length===4")
     b.close()
 for k, v in res.items(): print(k, json.dumps(v, ensure_ascii=False))

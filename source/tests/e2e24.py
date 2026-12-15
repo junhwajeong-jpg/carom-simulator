@@ -13,7 +13,6 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and '404' not in m.text else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = lambda expr, arg=None: pg.evaluate(expr, arg)
     pg.goto('http://localhost:8762/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); pg.click('#placeMode'); pg.wait_for_timeout(150)
-    assert pg.is_visible('#photoBtn')
     over = S("()=>{const r=document.querySelector('#placeBar').getBoundingClientRect(),w=document.documentElement.clientWidth;return [Math.round(r.right),w,document.documentElement.scrollWidth]}"); res['bar'] = over; assert over[0] <= over[1] and over[2] <= over[1]
     for n in 'abc':
         pg.set_input_files('#photoFile', f'/home/claude/photo/{n}.jpg'); pg.wait_for_function("()=>__carom.photo&&__carom.photo.open", timeout=8000); pg.wait_for_timeout(150)
@@ -51,6 +50,6 @@ with sync_playwright() as p:
         else:
             pg.click('#photoCancel'); pg.wait_for_timeout(100); assert not pg.is_visible('#photoBox')
     # not offered during a duel
-    S("()=>__carom.startDuel(30,30,0,false,2,false,0)"); pg.wait_for_timeout(200); res['duel'] = {'button_visible': pg.is_visible('#photoBtn')}; assert not pg.is_visible('#photoBtn')
+    S("()=>__carom.startDuel(30,30,0,false,2,false,0)"); pg.wait_for_timeout(200); pg.click('#face'); pg.wait_for_timeout(120); res['duel'] = {'photo_errands_off': S("()=>['erShoot','erAlbum','erBreak'].map(i=>document.querySelector('#'+i).disabled)"), 'note': pg.inner_text('#errandNote')}; assert res['duel']['photo_errands_off'] == [True, True, True] and '연습 모드' in res['duel']['note']
     b.close()
 print(json.dumps(res, ensure_ascii=False, indent=1)); print('errors', errors); assert not errors

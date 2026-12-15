@@ -10,7 +10,7 @@ for (const [n, r] of [['a', A], ['b', B], ['c', C]]) { out[n] = { view: r.found.
 // the red ball that did not move between the first two pictures comes out at the same place
 const ra = A.found.balls.filter(b => b.kind === 'red'), rb = B.found.balls.filter(b => b.kind === 'red'), same = Math.min(...ra.flatMap(p => rb.map(q => Math.hypot(p.x - q.x, p.y - q.y)))); out.same_ball_mm = +same.toFixed(1); ok(same < 10, 'same ball, two pictures');
 // one picture turned on its side, enlarged, shrunk, with a green cloth, and under dim yellowish light
-for (const [n, lim, want, view] of [['b_rot', 3, 'red,red,white,yellow', 'long'], ['b_big', 15, 'red,red,white,yellow', 'short'], ['b_small', 15, 'red,red,white,yellow', 'short'], ['b_green', 5, 'red,red,white', 'short'], ['b_warm_dim', 20, 'red,red,white,yellow', 'short']]) {
+for (const [n, lim, want, view] of [['b_rot', 3, 'red,red,white,yellow', 'long'], ['b_big', 15, 'red,red,white,yellow', 'short'], ['b_small', 15, 'red,red,white,yellow', 'short'], ['b_green', 5, 'red,red,white', 'short'], ['b_warm_dim', 20, 'red,red,white,yellow', 'short'], ['b_greywhite', 12, 'red,red,white,yellow', 'short'], ['b_bluish', 12, 'red,red,white,yellow', 'short'], ['b_tintwhite', 25, 'red,red,white,yellow', 'short']]) {   // the last three: a white ball that is shaded grey, tinted by the cloth, lit yellow on top
   const r = run(n), worst = r.found.ok ? Math.max(...r.found.balls.map(b => near(B.found, b))) : 1e9; out[n] = { view: r.found.view, balls: kinds(r.found), worst_mm: +worst.toFixed(1) };
   ok(r.found.ok && r.found.view === view && kinds(r.found) === want && worst < lim, n);
 }
