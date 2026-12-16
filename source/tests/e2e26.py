@@ -85,7 +85,10 @@ try:
     card = lambda pg=A: pg.inner_text('#duelCards').replace('\n', '|')
     seq = [card()]
     out = lambda code: (S(A, f"()=>{{__carom.duelOutcome('{code}',0);__carom.setAim(10,40)}}"), A.wait_for_timeout(80))   # the hook scores a turn without a shot; setAim redraws
-    for code in ['score', 'score', 'miss']: out(code)
+    out('score'); out('score'); runs = "()=>[...document.querySelectorAll('#duelCards .rb')].map(n=>[n.classList.contains('on'),n.textContent,getComputedStyle(n).backgroundColor])"
+    res['run_in_this_inning'] = [seq[0], card(), S(A, runs)]   # as on a broadcast scoreboard: the shooter's ball-coloured circle carries the points of this inning
+    assert '0/3|0|1이닝' in seq[0] and '2/3|2|1이닝' in res['run_in_this_inning'][1] and res['run_in_this_inning'][2] == [[True, '2', 'rgb(241, 237, 224)'], [False, '', 'rgb(245, 189, 10)']], res['run_in_this_inning']
+    out('miss'); res['run_passes_on'] = S(A, runs); assert res['run_passes_on'] == [[False, '', 'rgb(241, 237, 224)'], [True, '0', 'rgb(245, 189, 10)']], res['run_passes_on']
     seq.append(card()); out('one'); seq.append(card()); out('foul'); seq.append(card())
     res['innings'] = {'cards': seq, 'avg': [S(A, "()=>__carom.avg(0)"), S(A, "()=>__carom.avg(1)")], 'inn': S(A, "()=>__carom.duel.p.map(q=>q.innings)"), 'score': S(A, "()=>__carom.duel.p.map(q=>q.score)")}
     assert '1이닝' in seq[0] and 'Avg –' in seq[0] and '1이닝' in seq[1] and 'Avg 2.00' in seq[1] and '2이닝' in seq[2] and res['innings']['inn'] == [2, 1] and res['innings']['score'] == [1, 0] and res['innings']['avg'] == ['0.50', '0.00'], res['innings']
@@ -161,7 +164,8 @@ try:
     res['bad_pics_ignored'] = S(A, "()=>document.getElementById('picCss').textContent") == before and A.is_visible('#board'); assert res['bad_pics_ignored']
     # the guest takes the photo away: it goes from the host's screen too (the next message says so)
     S(B, "()=>__carom.setMyPic('')"); res['removed'] = wait(A, "()=>__carom.pics[1]===0", 9000); assert res['removed'], S(A, "()=>__carom.pics")
-    res['chips_after_removal'] = S(A, "()=>[...document.querySelectorAll('#duelCards .dcard')].map(n=>[!!n.querySelector('.pp'),!!n.querySelector('.bdot')])"); assert res['chips_after_removal'] == [[True, False], [False, True]], res['chips_after_removal']
+    A.wait_for_timeout(200)
+    res['chips_after_removal'] = S(A, "()=>[...document.querySelectorAll('#duelCards .dcard')].map(n=>[!!n.querySelector('.pp'),!!n.querySelector('.rb')])"); assert res['chips_after_removal'] == [[True, True], [False, True]], res['chips_after_removal']
     S(B, "(d)=>__carom.setMyPic(d)", good); assert wait(A, "()=>__carom.pics[1]>0", 9000)
     # the guest reloads: the room, the cold cloth and both photos come back
     B.wait_for_timeout(500); B.reload(); B.wait_for_function("()=>window.__carom"); B.wait_for_timeout(600)

@@ -44,6 +44,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .aimpad{display:flex;flex-direction:column;gap:5px;flex:none}
 .rail .aimbtn{height:56px;font-size:27px;line-height:1;background:#22362c;border-color:#57704b;border-radius:12px}
 .rail .aimbtn:active{background:#3b5035}
+.rail .aimpad .thickout{height:26px;display:flex;align-items:center;justify-content:center;border:1px solid #405146;border-radius:9px;background:#111d17;font-size:12.5px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rail .aimpad .thickout.none{color:var(--muted);font-weight:500}
+@media (max-height:372px){.rail .aimbtn{height:48px}}
 .rail .aimpad .readout{height:30px;font-size:13px;font-weight:600;background:#111d17;border-color:#405146;font-variant-numeric:tabular-nums}
 .strip .picks{display:flex;gap:4px;flex:none;grid-template-columns:none}
 .strip .pick{width:40px;height:34px;display:flex;align-items:center;justify-content:center;background:#1c2922}
@@ -186,6 +189,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .ghost.stop{fill-opacity:.28;stroke-dasharray:none}
 .dim-label{fill:#a8bcaa;letter-spacing:1px}
 .diamond{fill:#d9f6ff;opacity:.85}
+/* light running round the neon rim: a turning gradient seen only through a thin ring (transform only, so the table itself is not redrawn) */
+.neonspin{position:absolute;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.neonspin i{position:absolute;left:50%;top:50%;width:124%;aspect-ratio:1;margin:-62% 0 0 -62%;background:conic-gradient(from 0deg,#fff0 0 6%,#ff3fd0 15%,#fff 21%,#fff0 23% 56%,#27e3ff 65%,#fff 71%,#fff0 73%);animation:neonspin 8s linear infinite;will-change:transform}
+@keyframes neonspin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.neonspin i{animation:none}}
 #heatLamp .led{fill:#4a3530}#heatLamp.on .led{fill:#ffb27a}#heatLamp .glow{display:none}#heatLamp.on .glow{display:inline}#heatLamp text{fill:#6f6470}#heatLamp.on text{fill:#ffb38a}
 #gridLayer{fill:none;stroke:#e2f0ce;stroke-width:.6px;opacity:.22}
 
@@ -324,6 +332,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .inn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;height:34px;padding:0 5px;line-height:1.15}
 .inn b{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ffc9f3}
 .dcards .inn small{font-size:8.5px;display:none}
+.rb{flex:none;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13.5px;letter-spacing:-.5px;color:#191a10;background:#f1ede0;opacity:.5;font-variant-numeric:tabular-nums}
+.dcard em .ck{font-style:normal}
+.rb.b1{background:#f5bd0a}.rb.on{opacity:1;box-shadow:0 0 0 2px #0b1410,0 0 9px #fff6}
 .turnpic{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:12px;padding:8px 20px 8px 8px;border-radius:48px;background:#0b1410d9;border:1px solid var(--line);pointer-events:none;animation:turnpic 1.9s ease forwards}
 .turnpic b{font-size:16px;white-space:nowrap}
 @keyframes turnpic{0%{opacity:0;transform:translateX(-50%) scale(.9)}12%{opacity:1;transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
@@ -339,7 +350,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .score.live{grid-template-columns:auto repeat(5,1fr)}
 .dcard{overflow:hidden}
 /* narrow phones: the photo stands for the name, and only the shooter's average is shown, in the inning chip */
-@media (max-width:760px){.dcards{gap:4px}.dcard{padding:0 6px;gap:5px}.dcards .nm small{display:none}.dcards .inn small{display:block}.dcard.pic .nm{display:none}.dcards>small:not(.warn){display:none}#app.duel #tipLabel{display:none}#app.duel .bar .tipbtn{padding:0 6px}}
+@media (max-width:760px){.rb{width:21px;height:21px;font-size:12.5px}.dcards.n3{gap:3px}.dcards.n3 .dcard{padding:0 4px;gap:3px}.dcards.n3 .dcard strong{font-size:13px}.dcards.n3 .ck{display:none}.dcards{gap:4px}.dcard{padding:0 6px;gap:5px}.dcards .nm small{display:none}.dcards .inn small{display:block}.dcard.pic .nm{display:none}.dcards>small:not(.warn){display:none}#app.duel #tipLabel{display:none}#app.duel .bar .tipbtn{padding:0 6px}}
 </style>
 <style id="picCss"></style>
 </head>
@@ -351,6 +362,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   <div class="aimpad" id="aimPad" aria-label="큐 방향 미세 조정 (오른쪽 0° · 위쪽 90°)">
     <button id="aimL" class="aimbtn" data-da="0.1" aria-label="큐 방향 반시계로: 한 번 누르면 0.1도, 길게 누르면 계속 돌아감">↺</button>
     <button id="angleBtn" class="readout" aria-label="샷 방향 각도 입력">20.00°</button>
+    <div id="thickOut" class="thickout none" aria-label="첫 공을 맞히는 두께 (정면 100%, 스치면 1%)">두께 –</div>
     <button id="aimR" class="aimbtn" data-da="-0.1" aria-label="큐 방향 시계로: 한 번 누르면 0.1도, 길게 누르면 계속 돌아감">↻</button>
   </div>
   <button id="duelQuit" class="dquit" hidden>나가기</button>
@@ -432,6 +444,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         <g id="balls"></g>
       </g>
     </svg>
+    <div id="neonSpin" class="neonspin" aria-hidden="true"><i></i></div>
     <div id="armbar" class="armbar" hidden><span id="armText">큐대를 드래그해 미세 조준 · 손을 떼면 발사</span><button id="cancelArm">✕ 취소</button></div>
     <div id="updbar" class="armbar upd" hidden><span>새 버전이 있습니다</span><button id="applyUpdate">적용</button></div>
     <div id="loupe" class="L" hidden><svg id="loupeSvg" viewBox="0 0 200 200" aria-hidden="true"><use href="#scene"/></svg><b id="loupeLabel">첫 접촉</b></div>
@@ -458,7 +471,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     <header><div class="tabs" id="tabs"><button data-tab="result">샷 결과</button><button data-tab="view">표시 · 배치</button><button data-tab="phys">물리 설정</button><button data-tab="info">정보</button><button data-tab="help">사용법</button></div><button id="sheetClose" aria-label="닫기">✕</button></header>
     <div class="sheetbody" id="sheetBody">
       <section data-pane="result">
-        <div class="telemetry"><div><span>시뮬레이션 시간</span><strong id="elapsed">0.00 s</strong></div><div><span>수구 속도</span><strong id="liveSpeed">0.00 m/s</strong></div><div><span>공 충돌 / 쿠션</span><strong id="hitCount">0 / 0</strong></div><div><span>수구 이동 거리</span><strong id="travelDistance">0.00 m</strong></div><div class="wide"><span>최근 쿠션 각도 · 법선 기준</span><strong id="reboundAngles">—</strong></div></div>
+        <div class="telemetry"><div><span>시뮬레이션 시간</span><strong id="elapsed">0.00 s</strong></div><div><span>공 충돌 / 쿠션</span><strong id="hitCount">0 / 0</strong></div><div><span>수구 이동 거리</span><strong id="travelDistance">0.00 m</strong></div><div class="wide"><span>최근 쿠션 각도 · 법선 기준</span><strong id="reboundAngles">—</strong></div></div>
         <div class="shot-report"><strong id="shotReportTitle">무회전 샷 연습</strong><span id="shotReport">점선은 수구의 예상 경로(두 번째 충돌까지), 색 실선은 실제 계산된 이동 궤적입니다.</span></div>
       </section>
       <section data-pane="view" hidden>
@@ -586,7 +599,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.5', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
+  const VERSION = 'mobile 4.7', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
   const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
@@ -599,8 +612,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   ];
   const TIP = CaromSpinPhysics.TIP, MAX_TIPS = 3;
   const DEFAULTS = {
-    classic: { ballRestitution: .96, cushionRestitution: .84, friction: .012 },
-    spin: (({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }) => ({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }))(CaromSpinPhysics.DEFAULTS)
+    classic: { ballRestitution: .65, cushionRestitution: .84, friction: .012 },
+    spin: (({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }) => ({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }))({ ...CaromSpinPhysics.DEFAULTS, ballRestitution: .65 })
   };
   const PHYS = {
     classic: {
@@ -621,6 +634,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 
   // Two engines: 'classic' (the web version's no-spin engine, untouched) and 'spin' (beta).
   let kind = 'classic', tipA = 0, tipB = 0;
+  const MISSION_CFG = { ...DEFAULTS.classic, ballRestitution: .96 };   // the missions and their answers were made and checked with this ball elasticity
   const store = { classic: { ...DEFAULTS.classic }, spin: { ...DEFAULTS.spin } };
   let cfg = store.classic;
   /* Table heater. The values in the settings are the heated cloth; with the heater off the cloth coefficient is 1.25 times as
@@ -647,7 +661,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   let prog = { done: {}, guide: 0 };
   const DKEY = 'jun-carom-duel-v1', HANDI = [30, 50, 80, 100, 120, 150, 200, 250, 300, 400, 500];
   let lastTurn = null, dry = [0, 0, 0, 0];
-  let duel = null, duelForm = false, duelMode = 'local', joinCode = '', duelSet = { mode: 'two', h: [150, 150, 150, 150], t3: [10, 10, 10, 10], first: 0, miss: true, fin: 2, three: false, limit: 20 };
+  let duel = null, duelForm = false, duelMode = 'local', joinCode = '', duelSet = { mode: 'two', h: [150, 150, 150, 150], t3: [10, 10, 10, 10], first: 0, miss: true, fin: 2, three: false, limit: 60 };
   let hideTrail = false, trailTimer = 0, quitArm = 0, answers = null, answerAt = -1, answerKey = '', answerGather = true, gatherOn = true, solving = false, solvePct = 0, answerMs = 0, answerType = 'four';
   const ANS_NAME = { four: '4구', cush: '쿠션' };
   let FACES = /*__FACES__*/{}; const LIMITS = [10, 15, 20, 30, 40, 60, 0], FEE10 = 1500;   // 0: no limit (the last choice, after 60 s)
@@ -655,7 +669,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   let wide = false; try { wide = localStorage.getItem('jun-carom-wide-v1') === '1'; } catch (error) { wide = false; }
   function setGather(on) { gatherOn = !!on; render(); }   // set by the helper in use (see setHelper); also a hook for tests
   let net = null, netRemote = false, netTimer = 0;
-  const NKEY = 'jun-carom-name-v1', RKEY = 'jun-carom-record-v1', PV = 6;
+  const NKEY = 'jun-carom-name-v1', RKEY = 'jun-carom-record-v1', PV = 7;
   let myName = '', records = [], recAsk = false;
   const nodes = [], picks = [], paths = [], labels = []; let labelMm = 30;
   const busy = () => state === 'running' || state === 'paused';
@@ -721,6 +735,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     scale = Math.min(w / vb[2], h / vb[3]);
+    { const ns = $('neonSpin'), pad = Math.max(2.5, 10 * scale), x0 = (w - vb[2] * scale) / 2 - vb[0] * scale, y0 = (h - vb[3] * scale) / 2 - vb[1] * scale;   // keep the moving light on the rim tube (frame rect -123..2571 × -123..1347)
+      ns.style.left = (x0 - 123 * scale - pad / 2) + 'px'; ns.style.top = (y0 - 123 * scale - pad / 2) + 'px'; ns.style.width = (2694 * scale + pad) + 'px'; ns.style.height = (1470 * scale + pad) + 'px'; ns.style.padding = pad + 'px'; ns.style.borderRadius = (36 * scale + pad / 2) + 'px'; ns.style.boxSizing = 'border-box'; }
     // Text is sized in screen pixels; geometry (table, balls, cue) stays in millimetres.
     const labelSize = 9.5 / scale; labelMm = labelSize;
     labels.forEach(t => t.setAttribute('font-size', labelSize.toFixed(1)));
@@ -752,10 +768,14 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   function predict() {
     const ansMode = !duelFrac() && answerOn(), frac = duelFrac() || (ansMode ? 1 : 0), key = JSON.stringify([engine.balls.map(b => [b.x, b.y]), cue, angleDeg, powerPct, cfg, kind, tipA, tipB, frac, heatOn()]);
     if (key === predictionKey) return prediction;
-    const sim = make(snapshot(), { ...cfg }), c = cue, hits = [], redsHit = []; let scoreAt = null;
+    const sim = make(snapshot(), { ...cfg }), c = cue, hits = [], redsHit = []; let scoreAt = null, thick = null;
     const pair = sim.resolvePair, wall = sim.resolveWall;
     sim.resolvePair = function (i, j) {
-      const ok = pair.call(this, i, j);
+      const me = this.balls[c], vx = me.vx, vy = me.vy, ok = pair.call(this, i, j);
+      if (ok && thick === null && (i === c || j === c)) {   // thickness of the cue ball's first hit on a ball: 1 at dead centre, towards 0 for a graze (how far its line of travel passes from the other ball's centre)
+        const o = this.balls[i === c ? j : i], v = Math.hypot(vx, vy) || 1, off = Math.abs((o.x - me.x) * vy - (o.y - me.y) * vx) / v;
+        thick = clamp(1 - off / D, 0, 1);
+      }
       if (ok && (i === c || j === c) && hits.length < 2) hits.push({ kind: 'ball', other: i === c ? j : i, x: this.balls[c].x, y: this.balls[c].y });
       if (ok && ansMode && (i === c || j === c)) { const o = i === c ? j : i; if ((o === 1 || o === 2) && !redsHit.includes(o)) { redsHit.push(o); if (redsHit.length === 2) scoreAt = { x: this.balls[c].x, y: this.balls[c].y }; } }
       return ok;
@@ -784,13 +804,13 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       if (k > 0 && acc[k] > limit && acc[k] > acc[k - 1]) { const u = (limit - acc[k - 1]) / (acc[k] - acc[k - 1]); path[k] = { x: tr[k - 1].x + (tr[k].x - tr[k - 1].x) * u, y: tr[k - 1].y + (tr[k].y - tr[k - 1].y) * u }; }
       const last = path[path.length - 1] || points[0], end = { kind: 'stop', x: last.x, y: last.y }, h0 = hits[0] ? at(hits[0], 1) : -1;
       const pts = [points[0]]; if (h0 > 0 && h0 < k) pts.push(hits[0]); pts.push(end);
-      pts.path1 = path.length > 1 ? path : [points[0], end]; pts.path2 = null; pts.share = frac; pts.total = total;
+      pts.path1 = path.length > 1 ? path : [points[0], end]; pts.path2 = null; pts.share = frac; pts.total = total; pts.thick = thick;
       predictionKey = key; prediction = pts; return pts;
     }
     const i1 = hits[0] ? at(hits[0], 1) : trail.length - 1, i2 = hits[0] && i1 > 0 ? (hits[1] ? at(hits[1], i1 + 1) : trail.length - 1) : -1;
     points.path1 = i1 > 0 ? trail.slice(0, i1 + 1) : [points[0], points[1]];
     points.path2 = !points[2] ? null : i2 > i1 ? trail.slice(i1, i2 + 1) : [points[1], points[2]];
-    predictionKey = key; prediction = points;
+    points.thick = thick; predictionKey = key; prediction = points;
     return points;
   }
   function quad(b, dx, dy, t0, t1, w0, w1) {
@@ -798,11 +818,13 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     return `M${p(t0, w0, 1)}L${p(t1, w1, 1)}L${p(t1, w1, -1)}L${p(t0, w0, -1)}Z`;
   }
   function renderAim() {
-    const show = mode === 'shot' && !busy() && !(net && duel && !duel.over && !netMine());   // online: while another player aims, no cue and no path — the shot is seen only once it is played
+    const show = mode === 'shot' && !busy() && !(net && duel && !duel.over && !netMine()), tk = $('thickOut');
+    if (!show) { if (!tk.classList.contains('none')) { tk.classList.add('none'); tk.textContent = '두께 –'; } }   // online: while another player aims, no cue and no path — the shot is seen only once it is played
     $('aim').setAttribute('visibility', show ? 'visible' : 'hidden');
     if (!show) return null;
     const aid = mission ? COURSES.find(c => c.id === mission.course).aid : 2;
     const full = predict(), pts = aid < 2 ? full.slice(0, 2) : full, b = engine.balls[cue];
+    { const t = full.thick == null ? '두께 –' : `두께 ${Math.max(1, Math.round(full.thick * 100))}%`; if (tk.textContent !== t) { tk.textContent = t; tk.classList.toggle('none', full.thick == null); } }
     $('pv1').setAttribute('visibility', aid ? 'inherit' : 'hidden'); $('pv2').setAttribute('visibility', aid ? 'inherit' : 'hidden');
     const line = path => path.map((q, j) => `${j ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('');
     $('pv1').setAttribute('d', line(full.path1));
@@ -912,7 +934,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     $('goal').hidden = !inMission; $('duelBtn').setAttribute('aria-pressed', String(inDuel));
     $('duelCards').hidden = !inDuel;
     picSync();
-    if (inDuel) { const cards = duelCards(); if (cards !== cardsNow) { cardsNow = cards; $('duelCards').innerHTML = cards; } } else cardsNow = '';
+    if (inDuel) { const cards = duelCards(); if (cards !== cardsNow) { cardsNow = cards; $('duelCards').innerHTML = cards; $('duelCards').classList.toggle('n3', duel.mode === 'three'); } } else cardsNow = '';
     $('dresult').hidden = !(inDuel && duel.over && !locked);
     if (inDuel && duel.over) $('dresultText').textContent = duel.last || `🏆 ${who(duel.winner)} 승리`;
     const ab2 = $('answerBtn'), fresh = !!answers && answerKey === ansKey() && (answerType !== 'four' || answerGather === gatherOn);
@@ -937,12 +959,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     labels.forEach(t => t.setAttribute('visibility', view.label && !inDuel ? 'inherit' : 'hidden'));
 
     const tracked = lastShot && state !== 'ready' ? lastShot.cue : cue, ball = engine.balls[tracked];
-    const live = (Math.hypot(ball.vx, ball.vy) / 1000).toFixed(2) + ' m/s';
-    $('elapsed').textContent = engine.time.toFixed(2) + ' s'; $('liveSpeed').textContent = live;
+    $('elapsed').textContent = engine.time.toFixed(2) + ' s';
     $('hitCount').textContent = engine.ballHits + ' / ' + engine.cushionHits;
     $('travelDistance').textContent = (engine.distance[tracked] / 1000).toFixed(2) + ' m';
     $('reboundAngles').textContent = engine.lastRebound ? `입사 ${engine.lastRebound.incoming.toFixed(1)}° → 반사 ${engine.lastRebound.outgoing.toFixed(1)}°` : '—';
-    $('mini').textContent = inDuel ? duelLine() : `${locked ? live + ' · ' : ''}${engine.time.toFixed(2)} s · 공 ${engine.ballHits} · 쿠션 ${engine.cushionHits}`;
+    $('mini').textContent = inDuel ? duelLine() : `${engine.time.toFixed(2)} s · 공 ${engine.ballHits} · 쿠션 ${engine.cushionHits}`;
     $('shotReportTitle').textContent = report.title; $('shotReport').textContent = report.text;
     renderLoupe(renderAim());
     clearTimeout(loupeTimer); if (performance.now() < loupeUntil) loupeTimer = setTimeout(requestRender, loupeUntil - performance.now() + 20);
@@ -1417,7 +1438,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (busy()) return;
     if (!mission) keep = { positions: snapshot(), cfg: { ...store.classic }, spin: { ...store.spin }, kind, tipA, tipB, cue, angle: angleDeg, power: powerPct };
     mission = m; tries = 0; usedAnswer = false; verdict = null; armed = false; history = []; lastShot = null;
-    kind = 'classic'; store.classic = { ...DEFAULTS.classic }; cfg = store.classic; tipA = 0; tipB = 0;
+    kind = 'classic'; store.classic = { ...MISSION_CFG }; cfg = store.classic; tipA = 0; tipB = 0;
     engine = make(m.balls, { ...cfg }); state = 'ready'; mode = 'shot'; selected = cue = 0;
     // Start with the cue pointing at red ① (a neutral starting aim, not the answer).
     angleDeg = wrap(Math.atan2(m.balls[0].y - m.balls[1].y, m.balls[1].x - m.balls[0].x) * 180 / Math.PI); powerPct = 45;
@@ -1873,15 +1894,17 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   const duelAvg = i => { const q = duel.p[i], m = mateOf(i); return avgOf(q.score, q.innings + (m >= 0 ? duel.p[m].innings : 0)); };
   const duelInning = () => { const d = duel, q = d.p[d.turn]; return Math.max(1, q.innings + (d.inning || d.over ? 0 : 1)); };
   function duelCards() {
-    const d = duel, left = turnLeft(), clock = !d.over && left >= 0 ? `<em class="${left <= 5 ? 'hot' : ''}">⏱${left}</em>` : '';
+    const d = duel, left = turnLeft(), clock = !d.over && left >= 0 ? `<em class="${left <= 5 ? 'hot' : ''}"><i class="ck">⏱</i>${left}</em>` : '';
     const count = q => `<strong${finishing(q) ? ' class="c"' : ''}>${duelCount(q)}</strong>`, avg = i => `<small>Avg ${duelAvg(i)}</small>`;
+    const rb = (ball, on) => `<i class="rb${ball ? ' b1' : ''}${on ? ' on' : ''}">${on ? d.p[d.turn].run : ''}</i>`;   // the ball that side shoots; the one at the table shows the points made in this inning
     let cards;
-    if (d.mode === 'team') cards = [0, 1].map(t => { const on = !d.over && d.turn % 2 === t, pic = on && picOf(d.turn) ? `<i class="pp s${d.turn}${t ? ' b1' : ''}"></i>` : ''; return `<div class="dcard${on ? ' on' : ''}${pic ? ' pic' : ''}">${pic}<div class="nm"><span>${pic ? '' : `<i class="bdot b${t}"></i>`}${d.over && d.winner % 2 === t ? '🏆 ' : ''}${t ? 'B' : 'A'}팀${on ? ' ' + esc(who(d.turn)) : ''}${net && net.me % 2 === t ? ' (나)' : ''}</span>${avg(t)}</div>${count(d.p[t])}${on ? clock : ''}</div>`; });
+    if (d.mode === 'team') cards = [0, 1].map(t => { const on = !d.over && d.turn % 2 === t, pic = on && picOf(d.turn) ? `<i class="pp s${d.turn}${t ? ' b1' : ''}"></i>` : ''; return `<div class="dcard${on ? ' on' : ''}${pic ? ' pic' : ''}">${pic}<div class="nm"><span>${d.over && d.winner % 2 === t ? '🏆 ' : ''}${t ? 'B' : 'A'}팀${on ? ' ' + esc(who(d.turn)) : ''}${net && net.me % 2 === t ? ' (나)' : ''}</span>${avg(t)}</div>${count(d.p[t])}${rb(t, on)}${on ? clock : ''}</div>`; });
     else cards = d.p.map((q, i) => {
-      const on = !d.over && d.turn === i, dot = d.mode === 'three' ? (on ? `<i class="bdot b${d.cue ? 1 : 0}"></i>` : '') : `<i class="bdot b${i}"></i>`;
+      const on = !d.over && d.turn === i;
       const pic = picOf(i) ? `<i class="pp s${i}${d.mode === 'three' ? (on ? (d.cue ? ' b1' : '') : ' nb') : i ? ' b1' : ''}"></i>` : '';   // the ring is the colour of the ball that player shoots
       const medal = q.rank ? ['', '🥇', '🥈', '💸'][d.mode === 'three' && q.rank === d.p.length ? 3 : q.rank] || '' : d.over && d.winner === i ? '🏆 ' : '';
-      return `<div class="dcard${on ? ' on' : ''}${pic ? ' pic' : ''}">${pic}<div class="nm"><span>${pic ? '' : dot}${medal}${esc(who(i))}${net && net.me === i ? ' (나)' : ''}</span>${avg(i)}</div>${q.out ? '<strong class="c">나감</strong>' : count(q)}${on ? clock : ''}</div>`;
+      const ball = q.out ? '' : d.mode === 'three' ? (on ? rb(d.cue ? 1 : 0, true) : '') : rb(i, on);   // three players take turns with either ball: only the shooter has one
+      return `<div class="dcard${on ? ' on' : ''}${pic ? ' pic' : ''}">${pic}<div class="nm"><span>${medal}${esc(who(i))}${net && net.me === i ? ' (나)' : ''}</span>${avg(i)}</div>${q.out ? '<strong class="c">나감</strong>' : count(q)}${ball}${on ? clock : ''}</div>`;
     });
     const inn = `<div class="inn"><b>${duelInning()}이닝</b><small>Avg ${duelAvg(d.mode === 'team' ? d.turn % 2 : d.turn)}</small></div>`;   // between the two scores (three players: in front)
     cards = cards.length === 2 ? cards[0] + inn + cards[1] : inn + cards.join('');
@@ -2648,7 +2671,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   function save() {
     if (busy() || (mission && state !== 'ready')) return;
     try { const free = (mission || duel) ? keep : { positions: snapshot(), cue, angle: angleDeg, power: powerPct, cfg: store.classic, spin: store.spin, kind, tipA, tipB };
-      localStorage.setItem(KEY, JSON.stringify({ v: 1, sv: 2, positions: free.positions, cue: free.cue, angle: free.angle, power: free.power, cfg: free.cfg, spin: free.spin, kind: free.kind, tip: [free.tipA, free.tipB], view, stepMm })); } catch (error) { /* storage may be unavailable */ }
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, sv: 2, dv: 2, positions: free.positions, cue: free.cue, angle: free.angle, power: free.power, cfg: free.cfg, spin: free.spin, kind: free.kind, tip: [free.tipA, free.tipB], view, stepMm })); } catch (error) { /* storage may be unavailable */ }
   }
   function restore() {
     let saved = null;
@@ -2661,6 +2684,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (Number.isFinite(saved.angle)) angleDeg = wrap(saved.angle);
     if (Number.isFinite(saved.power)) powerPct = clamp(Math.round(saved.power), 1, 100);
     for (const [which, from] of [['classic', saved.cfg], ['spin', saved.sv === 2 ? saved.spin : null]]) for (const [k, spec] of Object.entries(PHYS[which])) if (from && Number.isFinite(from[k])) store[which][k] = +clamp(from[k], spec.min, spec.max).toFixed(spec.dp);
+    if (saved.dv !== 2) { if (store.classic.ballRestitution === .96) store.classic.ballRestitution = DEFAULTS.classic.ballRestitution; if (store.spin.ballRestitution === .95) store.spin.ballRestitution = DEFAULTS.spin.ballRestitution; }   // settings saved before 4.7 that still held the old default move to the new one; a value the player chose stays
     if (saved.kind === 'spin') kind = 'spin';
     if (Array.isArray(saved.tip) && saved.tip.every(v => Number.isFinite(v) && Math.abs(v * 2 - Math.round(v * 2)) < 1e-9) && Math.hypot(saved.tip[0], saved.tip[1]) <= MAX_TIPS + 1e-9) [tipA, tipB] = saved.tip;
     cfg = store[kind]; engine = make(snapshot(), { ...cfg });

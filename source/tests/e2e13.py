@@ -31,7 +31,8 @@ with sync_playwright() as p:
     # duel: no labels on balls, colour dots on the cards and the strip
     S("()=>__carom.startDuel(30,30,0,true,2,false,0)"); pg.wait_for_timeout(200)
     res['duel_labels_visible'] = S("()=>[...document.querySelectorAll('.ball-label')].filter(t=>getComputedStyle(t).visibility!=='hidden').length")
-    res['dots'] = S("()=>[...document.querySelectorAll('#duelCards .dcard')].map(n=>{const d=n.querySelector('.bdot');const r=d.getBoundingClientRect();return [n.innerText.replace(/\\n/g,' '),getComputedStyle(d).backgroundImage.match(/rgb\\([^)]*\\)/g)[1],Math.round(r.width)]})")
+    res['dots'] = S("()=>[...document.querySelectorAll('#duelCards .dcard')].map(n=>{const d=n.querySelector('.rb');const r=d.getBoundingClientRect();return [n.innerText.replace(/\\n/g,' '),getComputedStyle(d).backgroundColor,Math.round(r.width),d.classList.contains('on'),d.textContent]})")
+    assert [x[1] for x in res['dots']] == ['rgb(241, 237, 224)', 'rgb(245, 189, 10)'] and [x[3] for x in res['dots']].count(True) == 1 and [x[4] for x in res['dots'] if x[3]] == ['0'] and [x[4] for x in res['dots'] if not x[3]] == [''], res['dots']   # each side's ball colour; the shooter's circle carries this inning's points
     res['strip'] = pg.inner_text('#mini'); pg.screenshot(path='/home/claude/tests/b0_duel.png')
     shoot(200, 50); r = [S(TRAIL)]; pg.click('#aimL'); pg.wait_for_timeout(100); r.append(S(TRAIL)); res['duel_trail'] = r
     S("()=>__carom.exitDuel()"); pg.wait_for_timeout(100); res['free_labels_back'] = S("()=>[...document.querySelectorAll('.ball-label')].filter(t=>getComputedStyle(t).visibility!=='hidden').map(t=>t.textContent)")
