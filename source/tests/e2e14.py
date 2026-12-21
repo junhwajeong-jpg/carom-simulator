@@ -12,7 +12,7 @@ with sync_playwright() as p:
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
     pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = pg.evaluate
-    pg.goto('http://localhost:8831/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose')
+    pg.goto('http://localhost:8831/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose'))
     res['free'] = S(BOX); h0 = res['free'][3]
     res['version'] = S("()=>{const t=document.getElementById('verTag'),r=t.getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect(),o=document.getElementById('toast').getBoundingClientRect();return [t.textContent,Math.round(s.right-r.right),Math.round(s.bottom-r.bottom),r.left>o.right||o.width===0]}")
     S("()=>__carom.startDuel(10,10,0,true,2,true,40)"); pg.wait_for_timeout(700)

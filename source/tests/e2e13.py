@@ -12,7 +12,7 @@ with sync_playwright() as p:
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
     pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = pg.evaluate
-    pg.goto('http://localhost:8821/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose')
+    pg.goto('http://localhost:8821/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose'))
     def shoot(a=33, pw=60): S(f"()=>{{__carom.setAim({a},{pw});__carom.shoot();__carom.finishNow()}}"); pg.wait_for_timeout(120)
     # free practice: path stays after the shot, goes with the +1 button
     shoot(); r = [S(TRAIL)]; pg.wait_for_timeout(3200); r.append(S(TRAIL)); pg.click('#aimL'); pg.wait_for_timeout(120); r.append(S(TRAIL)); res['free_button'] = r

@@ -21,7 +21,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
         c.add_init_script("window.__caromRelays=['ws://127.0.0.1:8852/mqtt']")
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto('http://localhost:8851/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); return pg
+        pg.goto('http://localhost:8851/index.html'); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); return pg
     A = page(); B = page()
     res['free_hidden'] = S(A, Q)[0] is False and S(A, Q)[3] is False
     def room(first_a=True):
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     B.wait_for_timeout(3300); res['tap_expires'] = S(B, Q)[1:2] + [S(B, "()=>!!__carom.duel")]
     B.click('#duelQuit'); B.wait_for_timeout(120); B.click('#duelQuit'); B.wait_for_timeout(300)
     res['guest_left'] = [S(B, "()=>__carom.duel===null&&__carom.net===null"), S(B, Q)[0], S(B, "()=>__carom.engine.balls.filter(b=>!b.off).length"), wait(A, "()=>document.getElementById('duelCards').innerText.includes('상대가 나감')", 6000)]
-    B.reload(); B.wait_for_timeout(600); res['guest_stays_out_after_reload'] = S(B, "()=>__carom.duel===null&&__carom.net===null"); B.click('#guideClose') if B.locator('#guideClose').is_visible() else None
+    B.reload(); B.wait_for_timeout(600); res['guest_stays_out_after_reload'] = S(B, "()=>__carom.duel===null&&__carom.net===null"); (B.check('#guideNever'), B.click('#guideClose')) if B.locator('#guideClose').is_visible() else None
     # host leaves the dead room with the same button
     A.click('#duelQuit'); A.wait_for_timeout(120); A.click('#duelQuit'); A.wait_for_timeout(300); res['host_left'] = S(A, "()=>__carom.duel===null&&__carom.net===null")
     # 2) guest leaves while the host's ball is rolling on the guest's screen

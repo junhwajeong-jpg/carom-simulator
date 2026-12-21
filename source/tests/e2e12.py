@@ -22,7 +22,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
         c.add_init_script("window.__caromRelays=['ws://127.0.0.1:8812/mqtt']")
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto('http://localhost:8811/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); return pg
+        pg.goto('http://localhost:8811/index.html'); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); return pg
     A = page(); B = page()
     S(A, "()=>__carom.netHost(30,true,'준부장',2,false,20)"); assert wait(A, "()=>__carom.net&&__carom.net.up"); code = S(A, "()=>__carom.net.code")
     S(B, f"()=>__carom.netJoin('{code}',30,'김대리')"); assert wait(B, "()=>__carom.net.stage==='rps'") and wait(A, "()=>__carom.net.stage==='rps'")

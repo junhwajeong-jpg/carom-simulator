@@ -9,7 +9,7 @@ bk = subprocess.Popen([sys.executable, '/home/claude/tests/broker.py', '8796']);
 errors = []; res = {}; log = []
 S = lambda pg, expr: pg.evaluate(expr)
 FIND = r'''()=>{window.__find=(wants)=>{const c=__carom,d=c.duel,me=d.p[d.turn].ball,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off}));
- for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
+ for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,CaromSpinPhysics.speedOf(p),{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
   let cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===me&&hit.length<2)cush++;continue}if(ev.i!==me&&ev.j!==me)continue;const o=ev.i===me?ev.j:ev.i;if(!hit.includes(o))hit.push(o)}
   const k=hit.length===0?'miss':hit.length===1?'one':cush>=3?'three':'score';if(wants.includes(k))return [a,p,k]}return null}}'''
 ST = "()=>{const d=__carom.duel,n=__carom.net;return {duel:d?{turn:d.turn,over:d.over,winner:d.winner,three:d.three,fin:d.fin,tg:d.p.map(p=>p.target),limit:d.limit,s:d.p.map(p=>p.score),c:d.p.map(p=>p.cush)}:null,seq:n&&n.seq,mine:n&&n.mine,pos:__carom.engine.balls.map(b=>b.off?'off':[+b.x.toFixed(6),+b.y.toFixed(6)]),state:__carom.state}}"
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
         c.add_init_script("window.__caromRelays=['ws://127.0.0.1:8796/mqtt']")
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto('http://localhost:8795/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); S(pg, FIND); return pg
+        pg.goto('http://localhost:8795/index.html'); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); S(pg, FIND); return pg
     A = page(); B = page()
     # host picks 3구 and one cushion through the form
     A.click('#duelBtn'); A.wait_for_timeout(80); A.click('[data-act="mode-host"]'); A.wait_for_timeout(60)

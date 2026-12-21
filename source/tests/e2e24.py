@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = c.new_page()
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and '404' not in m.text else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = lambda expr, arg=None: pg.evaluate(expr, arg)
-    pg.goto('http://localhost:8762/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); pg.click('#placeMode'); pg.wait_for_timeout(150)
+    pg.goto('http://localhost:8762/index.html'); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); pg.click('#placeMode'); pg.wait_for_timeout(150)
     over = S("()=>{const r=document.querySelector('#placeBar').getBoundingClientRect(),w=document.documentElement.clientWidth;return [Math.round(r.right),w,document.documentElement.scrollWidth]}"); res['bar'] = over; assert over[0] <= over[1] and over[2] <= over[1]
     for n in 'abc':
         pg.set_input_files('#photoFile', f'/home/claude/photo/{n}.jpg'); pg.wait_for_function("()=>__carom.photo&&__carom.photo.open", timeout=8000); pg.wait_for_timeout(150)

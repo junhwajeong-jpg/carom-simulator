@@ -12,7 +12,7 @@ with sync_playwright() as p:
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
     pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = pg.evaluate
-    pg.goto('http://localhost:8841/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose')
+    pg.goto('http://localhost:8841/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose'))
     res['version'] = [S("()=>document.getElementById('verTag').textContent"), S("()=>document.getElementById('appVersion').textContent")]
     EXP = "()=>{const ev=__carom.engine.events,c=__carom.lastShot.cue;let foul=false;const h=[];for(const e of ev){if(e.type!=='ball'||(e.i!==c&&e.j!==c))continue;const o=e.i===c?e.j:e.i;if(o===3-c)foul=true;else if(!h.includes(o))h.push(o)}return !foul&&h.length===2?'score':'fail'}"
     seen = {}
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     res['images'] = S("()=>Promise.all(['idle','score','fail','smoke','win','hurry','stop','sleep','winner'].map(k=>new Promise(r=>{const i=new Image();i.onload=()=>r([k,i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([k,0,0]);i.src=__carom.faces?__carom.faces[k]:''}))).catch(e=>String(e))") if S("()=>!!__carom.faces") else 'no hook'
     # ceremony with the new picture fits the table area
     S("()=>__carom.startDuel(1,1,0,true,2,true,0)"); pg.wait_for_timeout(200)
-    S(r'''()=>{const c=__carom,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off}));for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(0,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);let cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===0&&hit.length<2)cush++;continue}if(ev.i!==0&&ev.j!==0)continue;const o=ev.i===0?ev.j:ev.i;if(!hit.includes(o))hit.push(o)}if(hit.length===2&&cush>=3){c.setAim(a,p);c.shoot();c.finishNow();return}}}''')
+    S(r'''()=>{const c=__carom,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off}));for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(0,a,CaromSpinPhysics.speedOf(p),{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);let cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===0&&hit.length<2)cush++;continue}if(ev.i!==0&&ev.j!==0)continue;const o=ev.i===0?ev.j:ev.i;if(!hit.includes(o))hit.push(o)}if(hit.length===2&&cush>=3){c.setAim(a,p);c.shoot();c.finishNow();return}}}''')
     pg.wait_for_timeout(900); pg.screenshot(path='/home/claude/tests/d2_cheer.png')
     res['cheer'] = S("()=>{const s=document.getElementById('stage').getBoundingClientRect(),b=document.querySelector('.cheerbox').getBoundingClientRect(),i=document.getElementById('cheerImg');return [__carom.duel.over,!document.getElementById('cheer').hidden,i.naturalWidth,Math.round(i.getBoundingClientRect().width),Math.round(i.getBoundingClientRect().height),b.top>=s.top&&b.bottom<=s.bottom,__carom.face]}")
     b.close()

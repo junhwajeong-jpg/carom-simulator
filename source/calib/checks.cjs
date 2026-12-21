@@ -1,5 +1,5 @@
 // Theory checks for the spin engine: results that follow from the model itself.
-const fs=require('fs'),vm=require('vm');const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..','src','spin-engine.js'),'utf8'),ctx);
+const fs=require('fs'),vm=require('vm');const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('/home/claude/src/spin-engine.js','utf8'),ctx);
 const P=ctx.CaromSpinPhysics,DT=1/240,R=32.75;
 const run=(pos,cue,ang,v,tip,cfg,until)=>{const e=new P(pos,cfg||{});e.launch(cue,ang,v,tip||{a:0,b:0});let n=0,maxUp=0,E=e.energy();while(e.moving()&&n++<60000){e.step(DT);const E2=e.energy();maxUp=Math.max(maxUp,E2-E);E=E2;if(until&&until(e))break;}return{e,maxUp};};
 const far=[{x:300,y:612},{x:2300,y:100},{x:2300,y:1100},{x:2300,y:300}];

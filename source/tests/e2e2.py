@@ -19,8 +19,8 @@ with sync_playwright() as p:
     b, pg = new(p, 844, 390)
     # ---- first-run guide
     res['guide_first'] = S(pg, "()=>!document.getElementById('guide').hidden"); pg.screenshot(path='/home/claude/tests/30_guide.png')
-    pg.click('#guideClose'); pg.reload(); pg.wait_for_timeout(400); res['guide_second'] = S(pg, "()=>!document.getElementById('guide').hidden")
-    pg.click('#menu'); pg.click("#tabs button[data-tab=help]"); res['guide_from_menu'] = S(pg, "()=>!document.getElementById('guide').hidden"); pg.click('#guideClose')
+    (pg.check('#guideNever'), pg.click('#guideClose')); pg.reload(); pg.wait_for_timeout(400); res['guide_second'] = S(pg, "()=>!document.getElementById('guide').hidden")
+    pg.click('#menu'); pg.click("#tabs button[data-tab=help]"); res['guide_from_menu'] = S(pg, "()=>!document.getElementById('guide').hidden"); (pg.check('#guideNever'), pg.click('#guideClose'))
     # ---- only the cue ball's trail is drawn
     S(pg, "()=>{__carom.setAim(20,60);__carom.shoot();__carom.finishNow()}"); pg.wait_for_timeout(100)
     res['trails'] = S(pg, "()=>[...document.querySelectorAll('#trails path')].map(p=>p.getAttribute('d').length>0)")
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8766), functools.partial(Quiet, directory=str(SITE))); threading.Thread(target=srv.serve_forever, daemon=True).start()
     URL = 'http://localhost:8766/index.html'
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = c.new_page()
-    pg.on('pageerror', lambda e: errors.append(str(e))); pg.goto(URL); pg.wait_for_timeout(500); pg.screenshot(path='/home/claude/tests/41_portrait_guide.png'); pg.click('#guideClose')
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.goto(URL); pg.wait_for_timeout(500); pg.screenshot(path='/home/claude/tests/41_portrait_guide.png'); (pg.check('#guideNever'), pg.click('#guideClose'))
     pg.click('#missionBtn'); pg.wait_for_timeout(100)
     r = pg.evaluate("()=>{const r=document.getElementById('missionBody').getBoundingClientRect();return [r.left,r.top,r.width,r.height]}")
     # app 'up' is the physical right in the rotated layout: drag toward physical right-to-left = scroll down

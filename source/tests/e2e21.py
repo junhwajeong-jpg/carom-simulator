@@ -9,7 +9,7 @@ bk = subprocess.Popen([sys.executable, '/home/claude/tests/broker.py', '8912']);
 errors = []; res = {}
 S = lambda pg, expr: pg.evaluate(expr)
 FIND = r'''()=>{window.__find=(wants)=>{const c=__carom,d=c.duel,three=d.three,me=c.cueNow,opp=3-me,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off}));
- for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
+ for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,CaromSpinPhysics.speedOf(p),{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
   let foul=false,cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===me&&hit.length<2)cush++;continue}if(ev.i!==me&&ev.j!==me)continue;const o=ev.i===me?ev.j:ev.i;if(o===opp&&!three)foul=true;else if(!hit.includes(o))hit.push(o)}
   const k=foul?'foul':hit.length===0?'miss':hit.length===1?'one':cush>=3?'three':'two';if(wants.includes(k))return [a,p,k]}return null}}'''
 ST = "()=>{const d=__carom.duel,n=__carom.net;return {d:d&&{mode:d.mode,turn:d.turn,cue:__carom.cueNow,over:d.over,winner:d.winner,s:d.p.map(p=>p.score),c:d.p.map(p=>p.cush),tg:d.p.map(p=>p.target),rank:d.p.map(p=>p.rank),out:d.p.map(p=>!!p.out),inn:d.p.map(p=>p.innings)},seq:n&&n.seq,g:n&&n.g,me:n&&n.me,mine:n&&n.mine,stage:n&&n.stage,names:n&&n.names,pos:__carom.engine.balls.map(b=>b.off?'off':[+b.x.toFixed(5),+b.y.toFixed(5)]),state:__carom.state}}"
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, is_mobile=True); ctxs.append(c)
         c.add_init_script("window.__caromRelays=['ws://127.0.0.1:8912/mqtt']")
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto('http://localhost:8911/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); S(pg, FIND); return pg
+        pg.goto('http://localhost:8911/index.html'); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); S(pg, FIND); return pg
     def same(pages):
         sts = [S(q, ST) for q in pages]
         return all(x['d'] == sts[0]['d'] and x['pos'] == sts[0]['pos'] and x['seq'] == sts[0]['seq'] and x['g'] == sts[0]['g'] for x in sts), sts

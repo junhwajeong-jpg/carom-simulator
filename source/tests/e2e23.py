@@ -12,7 +12,7 @@ with sync_playwright() as p:
     c.add_init_script("window.__tts=0;try{const o=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(u.volume>0)window.__tts++;return o(u)}}catch(e){}")
     pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and '404' not in m.text else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = lambda expr, arg=None: pg.evaluate(expr, arg)
-    pg.goto('http://localhost:8761/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); pg.wait_for_timeout(1500)
+    pg.goto('http://localhost:8761/index.html'); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); pg.wait_for_timeout(1500)
     v = S("()=>__carom.voiceClips"); res['clips'] = v; want = json.load(open('/home/claude/src/voice/lines.json', encoding='utf-8'))
     assert v['n'] == len(want) and len(v['decoded']) == len(want) and not v['bad'], v
     assert all(0.4 < d < 3 for _, d in v['decoded'])
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # duel start greets with the recorded start line; the winner gets the recorded win line
     S("()=>__carom.startDuel(1,1,0,true,2,false,0)"); pg.wait_for_timeout(300); a3 = S(snd); res['start'] = [a3['spoken'][-1], pg.inner_text('#say')]
     assert a3['spoken'][-1].startswith('start_')
-    S(r'''()=>{const c=__carom,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off})),me=c.cueNow;for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);const hit=[];let foul=false;for(const ev of e.events){if(ev.type!=='ball'||(ev.i!==me&&ev.j!==me))continue;const o=ev.i===me?ev.j:ev.i;if(o===3-me)foul=true;if(!hit.includes(o))hit.push(o)}if(!foul&&hit.length===2){c.setAim(a,p);c.shoot();c.finishNow();return true}}return false}''')
+    S(r'''()=>{const c=__carom,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off})),me=c.cueNow;for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,CaromSpinPhysics.speedOf(p),{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);const hit=[];let foul=false;for(const ev of e.events){if(ev.type!=='ball'||(ev.i!==me&&ev.j!==me))continue;const o=ev.i===me?ev.j:ev.i;if(o===3-me)foul=true;if(!hit.includes(o))hit.push(o)}if(!foul&&hit.length===2){c.setAim(a,p);c.shoot();c.finishNow();return true}}return false}''')
     pg.wait_for_timeout(600); a4 = S(snd); res['after_score'] = [a4['spoken'][-1], a4['clips'] - a3['clips'], a4['tts'] - a3['tts']]
     assert a4['clips'] > a3['clips'] and a4['tts'] == a3['tts']
     # 4.0 situations, each with its recorded line: second and third score in a row, reaching the closing stage, a cushion made,
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     S("()=>__carom.startDuel(3,3,0,true,2,true,0)"); pg.wait_for_timeout(200)
     seq = [out('score', 3), out('score', 3)]; res['three_ball'] = seq; assert seq == ['cush_1', 'last_1'], seq
     S("()=>__carom.startDuel(80,80,0,false,2,false,0)"); pg.wait_for_timeout(200)
-    kiss = S(r"""()=>{const c=__carom,me=c.cueNow,opp=3-me,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off}));for(const p of [70,90,45,100,60,30])for(let a=0;a<360;a+=1){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);const hit=[];let foul=false,k=false;for(const ev of e.events){if(ev.type!=='ball')continue;if(ev.i!==me&&ev.j!==me){k=true;continue}const o=ev.i===me?ev.j:ev.i;if(o===opp)foul=true;else if(!hit.includes(o))hit.push(o)}if(!foul&&hit.length===1&&k){c.setAim(a,p);c.shoot();c.finishNow();return [a,p]}}return null}""")
+    kiss = S(r"""()=>{const c=__carom,me=c.cueNow,opp=3-me,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off}));for(const p of [70,90,45,100,60,30])for(let a=0;a<360;a+=1){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,CaromSpinPhysics.speedOf(p),{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);const hit=[];let foul=false,k=false;for(const ev of e.events){if(ev.type!=='ball')continue;if(ev.i!==me&&ev.j!==me){k=true;continue}const o=ev.i===me?ev.j:ev.i;if(o===opp)foul=true;else if(!hit.includes(o))hit.push(o)}if(!foul&&hit.length===1&&k){c.setAim(a,p);c.shoot();c.finishNow();return [a,p]}}return null}""")
     pg.wait_for_timeout(500); res['kiss'] = [kiss, last(), S("()=>__carom.lastTurn&&__carom.lastTurn.kiss")]
     assert kiss and last() == 'kiss_1', res['kiss']
     # mute: nothing plays

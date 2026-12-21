@@ -1,4 +1,4 @@
-# 4.7: thickness readout (100 % full … 1 % graze), no cue-ball speed readout, ball elasticity 0.65 by default (missions keep 0.96),
+# 4.7: thickness readout (100 % full … 1 % graze), no cue-ball speed readout, ball elasticity default (0.93 since 4.8; missions keep 0.96),
 # 60 s turn limit by default, light travelling round the neon rim.
 import json, math, shutil, threading, http.server, functools, pathlib, time
 from playwright.sync_api import sync_playwright
@@ -14,7 +14,7 @@ with sync_playwright() as p:
         if init: c.add_init_script(init)
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto('http://localhost:8981/index.html'); pg.wait_for_function("()=>window.__carom"); pg.wait_for_timeout(350)
-        if pg.is_visible('#guideClose'): pg.click('#guideClose')
+        if pg.is_visible('#guideClose'): (pg.check('#guideNever'), pg.click('#guideClose'))
         return pg
     pg = page(); S = lambda expr, arg=None: pg.evaluate(expr, arg)
     # ---- thickness: 1 - (how far the cue ball's line passes from the other ball's centre) / ball diameter
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     S("()=>__carom.startDuel(150,150,0,true,2,false,60)"); pg.wait_for_timeout(100); d['duel'] = S(e); S("()=>__carom.exitDuel()"); S("()=>__carom.setKind('classic')")
     S("()=>__carom.startMission(__carom.missions[0].id)"); pg.wait_for_timeout(120); d['mission'] = S(e); S("()=>__carom.exitMission()"); pg.wait_for_timeout(100); d['after_mission'] = S(e)
     pg.click('#menu'); pg.wait_for_timeout(150)
-    res['elasticity'] = d; assert d == {'classic': .65, 'spin': .65, 'duel': .65, 'mission': .96, 'after_mission': .65}, d
+    res['elasticity'] = d; assert d == {'classic': .93, 'spin': .93, 'duel': .93, 'mission': .96, 'after_mission': .93}, d
     pg.close()
     # settings saved by an earlier version: the old default moves to 0.65, a value the player chose stays, and it happens once
     KEY = [l for l in (ROOT / 'src/app.template.html').read_text(encoding='utf-8').splitlines() if "const KEY = '" in l][0].split("const KEY = '")[1].split("'")[0]
@@ -61,12 +61,17 @@ with sync_playwright() as p:
         out = q.evaluate("()=>{const c=__carom.engine.config.ballRestitution;__carom.setKind('spin');const s=__carom.engine.config.ballRestitution;__carom.setKind('classic');return [c,s]}")
         q.evaluate("()=>__carom.setAim(11,41)"); q.wait_for_timeout(700); q.reload(); q.wait_for_function("()=>window.__carom"); q.wait_for_timeout(300)
         out2 = q.evaluate("()=>{const c=__carom.engine.config.ballRestitution;__carom.setKind('spin');const s=__carom.engine.config.ballRestitution;return [c,s]}"); q.close(); return [out, out2]
-    base = {'v': 1, 'sv': 2, 'positions': [{'x': 600, 'y': 600}, {'x': 1400, 'y': 600}, {'x': 2100, 'y': 1100}, {'x': 2200, 'y': 200}], 'cue': 0, 'angle': 10, 'power': 40, 'kind': 'classic', 'tip': [0, 0]}
+    base = {'v': 1, 'sv': 2, 'positions': [{'x': 600, 'y': 600}, {'x': 1400, 'y': 600}, {'x': 2100, 'y': 1100}, {'x': 2200, 'y': 200}], 'cue': 0, 'angle': 10, 'power': 40, 'kind': 'classic', 'kv': 1, 'tip': [0, 0]}
     sp = {'ballRestitution': .95, 'cushionRestitution': .95, 'cushionGrip': .16, 'slideFriction': .2, 'rollFriction': .006, 'slideLimit': 0}
-    res['saved_settings'] = {'old_defaults': boot({**base, 'cfg': {'ballRestitution': .96, 'cushionRestitution': .84, 'friction': .012}, 'spin': sp}),
-                             'chosen_values_stay': boot({**base, 'cfg': {'ballRestitution': .9, 'cushionRestitution': .84, 'friction': .012}, 'spin': {**sp, 'ballRestitution': .8}}),
-                             'set_back_to_0.96_after_4.7': boot({**base, 'dv': 2, 'cfg': {'ballRestitution': .96, 'cushionRestitution': .84, 'friction': .012}, 'spin': sp})}
-    assert res['saved_settings'] == {'old_defaults': [[.65, .65], [.65, .65]], 'chosen_values_stay': [[.9, .8], [.9, .8]], 'set_back_to_0.96_after_4.7': [[.96, .95], [.96, .95]]}, res['saved_settings']
+    cl = lambda e: {'ballRestitution': e, 'cushionRestitution': .84, 'friction': .012}
+    res['saved_settings'] = {'before_4.7_old_defaults': boot({**base, 'cfg': cl(.96), 'spin': sp}),
+                             'before_4.7_chosen_0.65_stays': boot({**base, 'cfg': cl(.65), 'spin': {**sp, 'ballRestitution': .65}}),
+                             'chosen_values_stay': boot({**base, 'cfg': cl(.9), 'spin': {**sp, 'ballRestitution': .8}}),
+                             'from_4.7_its_default_0.65': boot({**base, 'dv': 2, 'cfg': cl(.65), 'spin': {**sp, 'ballRestitution': .65}}),
+                             'from_4.7_set_back_to_0.96': boot({**base, 'dv': 2, 'cfg': cl(.96), 'spin': sp}),
+                             'from_4.8_chosen_0.65_stays': boot({**base, 'dv': 3, 'cfg': cl(.65), 'spin': {**sp, 'ballRestitution': .65}})}
+    assert res['saved_settings'] == {'before_4.7_old_defaults': [[.93, .93], [.93, .93]], 'before_4.7_chosen_0.65_stays': [[.65, .65], [.65, .65]], 'chosen_values_stay': [[.9, .8], [.9, .8]],
+                                     'from_4.7_its_default_0.65': [[.93, .93], [.93, .93]], 'from_4.7_set_back_to_0.96': [[.96, .95], [.96, .95]], 'from_4.8_chosen_0.65_stays': [[.65, .65], [.65, .65]]}, res['saved_settings']
     # ---- turn limit: 60 s when the form opens for the first time
     pg = page(); S = lambda expr, arg=None: pg.evaluate(expr, arg)
     pg.click('#duelBtn'); pg.wait_for_timeout(120); res['limit_default'] = [pg.inner_text('.duelrow:has([data-act="lim+"]) strong'), S("()=>__carom.duelSet.limit")]; pg.click('[data-act="mode-host"]'); pg.wait_for_timeout(80); res['limit_default'].append(pg.inner_text('.duelrow:has([data-act="lim+"]) strong')); pg.click('[data-act="close"]')

@@ -8,7 +8,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8801), functools.partial(Qui
 errors = []; res = {}
 S = lambda pg, expr: pg.evaluate(expr)
 FIND = r'''()=>{window.__find=(wants,free)=>{const c=__carom,d=c.duel,three=d&&d.three,me=d?d.p[d.turn].ball:0,opp=d?d.p[1-d.turn].ball:3,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off}));
- for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new (c.kind==='spin'?CaromSpinPhysics:CaromPhysics)(pos,{...c.cfg});e.record=()=>{};const max=c.kind==='spin'?CaromSpinPhysics.MAX_SPEED:7400;e.launch(me,a,150+(max-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
+ for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new (c.kind==='spin'?CaromSpinPhysics:CaromPhysics)(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,c.kind==='spin'?CaromSpinPhysics.speedOf(p):150+(7400-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
   let foul=false,cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===me&&hit.length<2)cush++;continue}if(ev.i!==me&&ev.j!==me)continue;const o=ev.i===me?ev.j:ev.i;if(o===opp&&!three)foul=true;else if(!hit.includes(o))hit.push(o)}
   const k=foul?'foul':hit.length===0?'miss':hit.length===1?'one':cush>=3?'three':'two';if(wants.includes(k))return [a,p,k]}return null}}'''
 D = "()=>{const d=__carom.duel;return d&&{turn:d.turn,over:d.over,winner:d.winner,s:d.p.map(p=>p.score),c:d.p.map(p=>p.cush),f:d.p.map(p=>p.fouls),tg:d.p.map(p=>p.target),run:d.p.map(p=>p.run),three:d.three,limit:d.limit,last:d.last}}"
@@ -19,7 +19,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
     pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto('http://localhost:8801/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose'); S(pg, FIND)
+    pg.goto('http://localhost:8801/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose')); S(pg, FIND)
     # --- right rail: face, clock, power inside the bar
     res['rail'] = S(pg, "()=>{const r=id=>{const q=document.getElementById(id).getBoundingClientRect();return [Math.round(q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height)]};const pv=document.getElementById('powerValue'),tr=document.getElementById('powerTrack').getBoundingClientRect(),q=pv.getBoundingClientRect();return {face:r('face'),loaded:document.getElementById('face').naturalWidth,clock:[document.getElementById('gameTime').textContent,document.getElementById('gameFee').textContent],power:pv.textContent,powerInBar:q.top>=tr.top&&q.bottom<=tr.bottom&&q.left>=tr.left&&q.right<=tr.right,track:r('powerTrack'),shoot:r('shoot'),speedGone:!document.getElementById('launchSpeed'),label:!document.querySelector('.pinfo')}}")
     res['face0'] = S(pg, "()=>__carom.face"); pg.screenshot(path='/home/claude/tests/a0_free.png')

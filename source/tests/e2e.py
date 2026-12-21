@@ -7,7 +7,7 @@ def new(p, w, h):
     c=b.new_context(viewport={'width':w,'height':h}, device_scale_factor=3, has_touch=True, is_mobile=True)
     pg=c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type=='error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(300)
-    if pg.evaluate("()=>!document.getElementById('guide').hidden"): pg.click('#guideClose')
+    if pg.evaluate("()=>!document.getElementById('guide').hidden"): (pg.check('#guideNever'), pg.click('#guideClose'))
     return b,pg
 def center(pg, sel):
     r=pg.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width,r.height]}", sel); return r

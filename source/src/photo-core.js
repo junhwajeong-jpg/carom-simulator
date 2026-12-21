@@ -10,8 +10,9 @@
       then moved the few millimetres that the difference in height between the noses and a ball's centre makes from the
       camera's viewpoint. */
 const PhotoTable = (() => {
-  const W = 2448, H = 1224, D = 65.5, R = D / 2;
-  const CUSHION = 0.041 * H;   // cloth-covered cushion top, rail edge to nose: about 50 mm, measured against the rail sight dots
+  let W = 2448, H = 1224, D = 65.5, R = D / 2;   // the table in use (setTable): the middle table by default
+  const CUSHION = 0.041 * 1224;   // cloth-covered cushion top, rail edge to nose: about 50 mm, measured against the rail sight dots (taken to be the same on the large table)
+  function setTable(w, h, d) { W = w; H = h; D = d; R = d / 2; }
   const LIFT = 5;              // the rail edge and noses sit about this much higher than the centre of a ball
 
   function toHsv(img) {
@@ -281,21 +282,22 @@ const PhotoTable = (() => {
   /* Positions for this app's four balls (white, red, red, yellow) from what was found; balls that were not found keep their
      place. Everything is kept on the table and apart from each other. */
   function layout(balls, current) {
-    const out = current.map(p => ({ x: p.x, y: p.y })), reds = balls.filter(b => b.kind === 'red'), set = [];
-    const put = (i, b) => { if (b) { out[i] = { x: Math.min(W - R, Math.max(R, b.x)), y: Math.min(H - R, Math.max(R, b.y)) }; set.push(i); } };
+    const off = current.map(p => !!p.off), out = current.map(p => (p.off ? { x: -999, y: -999, off: true } : { x: p.x, y: p.y })), reds = balls.filter(b => b.kind === 'red'), set = [];   // off: a ball not on the table (three balls)
+    const put = (i, b) => { if (b && !off[i]) { out[i] = { x: Math.min(W - R, Math.max(R, b.x)), y: Math.min(H - R, Math.max(R, b.y)) }; set.push(i); } };
     put(0, balls.find(b => b.kind === 'white')); put(3, balls.find(b => b.kind === 'yellow')); put(1, reds[0]); put(2, reds[1]);
     for (let round = 0; round < 60; round++) {
       let moved = false;
       for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+        if (off[i] || off[j]) continue;
         const dx = out[j].x - out[i].x, dy = out[j].y - out[i].y, dist = Math.hypot(dx, dy); if (dist >= D + 0.01) continue;
         const a = dist > 1e-6 ? Math.atan2(dy, dx) : (i + j), push = (D + 0.02 - dist) / 2, mi = set.includes(i) && !set.includes(j) ? 0 : set.includes(j) && !set.includes(i) ? 2 : 1, mj = 2 - mi;   // a ball that was not found gives way to one that was
         out[i].x -= Math.cos(a) * push * mi; out[i].y -= Math.sin(a) * push * mi; out[j].x += Math.cos(a) * push * mj; out[j].y += Math.sin(a) * push * mj; moved = true;
       }
-      for (const p of out) { p.x = Math.min(W - R, Math.max(R, p.x)); p.y = Math.min(H - R, Math.max(R, p.y)); }
+      for (const p of out) { if (p.off) continue; p.x = Math.min(W - R, Math.max(R, p.x)); p.y = Math.min(H - R, Math.max(R, p.y)); }
       if (!moved) break;
     }
     return { positions: out, placed: set };
   }
-  return { analyze, corners, locate, layout, tableCorners, homography, map, orderQuad, W, H, D, CUSHION, LIFT };
+  return { analyze, corners, locate, layout, tableCorners, homography, map, orderQuad, setTable, get W() { return W; }, get H() { return H; }, get D() { return D; }, CUSHION, LIFT };
 })();
 if (typeof module !== 'undefined') module.exports = PhotoTable;

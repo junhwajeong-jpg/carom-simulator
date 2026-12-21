@@ -1,5 +1,5 @@
 // Reference shots used to tune the spin engine.
-const fs=require('fs'),vm=require('vm');const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..','src','spin-engine.js'),'utf8'),ctx);
+const fs=require('fs'),vm=require('vm');const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('/home/claude/src/spin-engine.js','utf8'),ctx);
 const P=ctx.CaromSpinPhysics,DT=1/240,R=32.75,D=65.5,W=2448,H=1224;
 // A. laps: full power, object ball hit at a given thickness (fraction of the ball covered); cushions the cue ball makes afterwards
 function laps(cfg,V,thick,tipB=0){

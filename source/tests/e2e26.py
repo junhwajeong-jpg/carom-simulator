@@ -28,7 +28,7 @@ try:
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True)
         c.add_init_script("window.__caromRelays=['ws://127.0.0.1:8922/mqtt']")
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto('http://localhost:8921/index.html'); pg.wait_for_function("()=>window.__carom"); pg.wait_for_timeout(400); pg.click('#guideClose'); return pg
+        pg.goto('http://localhost:8921/index.html'); pg.wait_for_function("()=>window.__carom"); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); return pg
     A = page()
     # ---- the frame: neon rim drawn, no filter on it; heater lamp lit
     res['table'] = S(A, "()=>({rim:document.querySelectorAll('#neonRim rect').length,filter:!!document.querySelector('#neonRim [filter]'),lamp:document.querySelector('#heatLamp').classList.contains('on'),W:__carom.engine.width||2448,R:__carom.engine.balls[0].r||32.75})")
@@ -53,6 +53,7 @@ try:
     A.click('[data-act="h1+"]'); A.click('[data-act="close"]'); assert res['form_level'] and res['form_unequal'] == [False, True], res
     # ---- heater: the cloth coefficient, nothing else
     roll = "()=>{const b0=__carom.engine.balls[0],x=b0.x,y=b0.y;__carom.setAim(0,1);__carom.shoot();__carom.finishNow();const b=__carom.engine.balls[0];return [Math.hypot(b.x-x,b.y-y),__carom.engine.cushionHits+__carom.engine.ballHits]}"
+    S(A, "()=>__carom.setKind('classic')"); A.wait_for_timeout(80)   # the classic engine first (spin is the default since 4.11)
     S(A, "()=>__carom.setBalls([{x:400,y:300},{x:2000,y:1000},{x:2100,y:1100},{x:2200,y:200}])")
     def dist(): r = S(A, roll); assert r[1] == 0, ('the test roll must not touch anything', r); return r[0]
     A.click('#face'); A.wait_for_timeout(100); res['menu'] = S(A, "()=>[...document.querySelectorAll('.errgrid button')].filter(b=>!b.hidden).map(b=>b.textContent)"); A.click('#erClose')

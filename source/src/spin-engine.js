@@ -21,7 +21,7 @@ class CaromSpinPhysics {
     this.setPositions(positions);
   }
   setPositions(positions) {
-    this.balls = positions.map(b => ({ x: b.x, y: b.y, vx: 0, vy: 0, sx: 0, sy: 0, wz: 0, run: 0, off: !!b.off }));   // off: not on the table
+    this.balls = positions.map(b => ({ x: b.x, y: b.y, vx: 0, vy: 0, sx: 0, sy: 0, wz: 0, run: 0, kx: 0, ky: 0, off: !!b.off }));   // off: not on the table
     this.time = 0; this.ballHits = 0; this.cushionHits = 0;
     this.distance = this.balls.map(() => 0); this.events = []; this.lastRebound = null;
     this.trails = this.balls.map(b => [{ x: b.x, y: b.y }]);
@@ -31,7 +31,7 @@ class CaromSpinPhysics {
     const a = degrees * Math.PI / 180, dx = Math.cos(a), dy = -Math.sin(a), b = this.balls[index];
     b.vx = dx * speed; b.vy = dy * speed;
     b.sx = -2.5 * tip.b * speed * dx; b.sy = -2.5 * tip.b * speed * dy;
-    b.wz = -2.5 * tip.a * speed / this.radius; b.run = 0;
+    b.wz = -2.5 * tip.a * speed / this.radius; b.run = 0; b.kx = 0; b.ky = 0;
   }
   moving() { return this.balls.some(b => b.vx !== 0 || b.vy !== 0 || b.sx !== 0 || b.sy !== 0); }
   energy() {
@@ -76,7 +76,12 @@ class CaromSpinPhysics {
         b.sx -= 2.5 * slide * use * ex; b.sy -= 2.5 * slide * use * ey;
         t -= use;
         if (t <= 0) continue;
+      } else if (u > .5) {
+        // Past the slide limit the ball is drawn as rolling, but the slip it really still has is remembered (kx, ky) and wears
+        // off at the true rate: a ball hit later gets the follow it would really have had at that moment, not full natural roll.
+        b.kx = ux; b.ky = uy;
       }
+      if (b.kx !== 0 || b.ky !== 0) { const k = Math.hypot(b.kx, b.ky), left = k - 3.5 * slide * t; if (left <= 0) { b.kx = 0; b.ky = 0; } else { b.kx *= left / k; b.ky *= left / k; } }
       b.sx = -b.vx; b.sy = -b.vy;
       const speed = Math.hypot(b.vx, b.vy);
       if (speed === 0) continue;
@@ -123,15 +128,30 @@ class CaromSpinPhysics {
     const nx = dist > 1e-10 ? dx / dist : 1, ny = dist > 1e-10 ? dy / dist : 0;
     const normalSpeed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
     if (normalSpeed >= -1e-7) return false;
+    for (const q of [a, b]) if (q.kx !== 0 || q.ky !== 0) { q.sx += q.kx; q.sy += q.ky; q.kx = 0; q.ky = 0; }   // the slip still left on a ball drawn as rolling
     const impulse = -(1 + this.config.ballRestitution) * normalSpeed / 2;
     a.vx -= impulse * nx; a.vy -= impulse * ny;
     b.vx += impulse * nx; b.vy += impulse * ny;
+    a.run = 0; b.run = 0;   // a hit starts a new run for both balls: the spin a ball carries into the hit (a rolling ball always has follow) acts on its new path, however far it had travelled before
     this.ballHits++;
     this.events.push({ type: 'ball', i, j, time: this.time });
     return true;
   }
   /* Cushion: impulse at the contact point (above the centre) with restitution along the contact normal
      and Coulomb friction in the tangent plane (sticking when friction is large enough). */
+  /* A ball that another ball presses against the cushion (it lay on, or almost on, the cushion when it was struck) cannot
+     bounce off freely: the rubber is squeezed between the two balls and most of that bounce is lost. Returns the share of
+     the cushion's restitution that is left: 1 for a free ball, PINCH for a ball with another one straight behind it. */
+  pinch(i, nx, ny) {
+    const b = this.balls[i], D = 2 * this.radius, GAP = CaromSpinPhysics.PINCH_GAP; let w = 0;
+    for (let k = 0; k < this.balls.length; k++) {
+      const o = this.balls[k]; if (k === i || o.off) continue;
+      const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy), gap = d - D; if (gap >= GAP || d < 1e-9) continue;
+      const behind = -(dx * nx + dy * ny) / d;                 // 1: the other ball is straight behind (on the table side), 0: beside it
+      if (behind > 0) w = Math.max(w, (1 - Math.max(0, gap) / GAP) * behind);
+    }
+    return 1 - (1 - CaromSpinPhysics.PINCH) * w;
+  }
   resolveWall(e) {
     const b = this.balls[e.i], c = this.config, R = this.radius;
     const nx = e.axis === 'x' ? e.side : 0, ny = e.axis === 'y' ? e.side : 0;
@@ -145,7 +165,7 @@ class CaromSpinPhysics {
     const cx = b.vx + (wy * rz - wz * ry), cy = b.vy + (wz * rx - wx * rz), cz = wx * ry - wy * rx;
     const Nx = -cos * nx, Ny = -cos * ny, Nz = sin;
     const cN = cx * Nx + cy * Ny + cz * Nz;
-    const pn = -(1 + c.cushionRestitution) * cN;
+    const pn = -(1 + c.cushionRestitution * this.pinch(e.i, nx, ny)) * cN;
     const tx = cx - cN * Nx, ty = cy - cN * Ny, tz = cz - cN * Nz, slip = Math.hypot(tx, ty, tz);
     let k = c.cushionGrip;                       // 2/7 would be a perfectly gripping, rigid cushion
     if (slip > 1e-9 && k * slip > c.cushionFriction * pn) k = c.cushionFriction * pn / slip;
@@ -161,7 +181,7 @@ class CaromSpinPhysics {
     // it would have settled to once the leftover spin had been used up (no skid, no curve).
     if (b.run >= c.slideLimit) {
       const sp = Math.hypot(b.vx, b.vy), k = sp > 0 ? Math.min(1, Math.hypot(5 * b.vx - 2 * b.sx, 5 * b.vy - 2 * b.sy) / (7 * sp)) : 0;
-      b.vx *= k; b.vy *= k; b.sx = -b.vx; b.sy = -b.vy;
+      b.vx *= k; b.vy *= k; b.sx = -b.vx; b.sy = -b.vy; b.kx = 0; b.ky = 0;
     }
     const vnOut = Math.abs(b.vx * nx + b.vy * ny), vtOut = Math.abs(-b.vx * ny + b.vy * nx);
     this.lastRebound = { incoming: Math.atan2(vt0, vn) * 180 / Math.PI, outgoing: Math.atan2(vtOut, vnOut) * 180 / Math.PI, i: e.i };
@@ -191,6 +211,7 @@ class CaromSpinPhysics {
       if (error < 1e-7) break;
     }
     for (const b of this.balls) {
+      if (b.off) continue;   // a ball off the table stays off it
       b.x = Math.max(r, Math.min(this.width - r, b.x));
       b.y = Math.max(r, Math.min(this.height - r, b.y));
     }
@@ -212,12 +233,19 @@ class CaromSpinPhysics {
     }
     this.friction(dt / 2);
     // A ball rests once it neither travels nor slips; leftover vertical-axis spin is dropped with it.
-    for (const b of this.balls) if (Math.hypot(b.vx, b.vy) < 1 && (b.run >= this.config.slideLimit || Math.hypot(b.vx + b.sx, b.vy + b.sy) < 2)) { b.vx = 0; b.vy = 0; b.sx = 0; b.sy = 0; b.run = 0; }
+    for (const b of this.balls) if (Math.hypot(b.vx, b.vy) < 1 && (b.run >= this.config.slideLimit || Math.hypot(b.vx + b.sx, b.vy + b.sy) < 2)) { b.vx = 0; b.vy = 0; b.sx = 0; b.sy = 0; b.run = 0; b.kx = 0; b.ky = 0; }
     if (!this.moving()) { for (const b of this.balls) b.wz = 0; this.record(true); }
   }
 }
 CaromSpinPhysics.DEFAULTS = { ballRestitution: .95, cushionRestitution: .95, cushionFriction: .2, cushionGrip: .16, slideFriction: .2, rollFriction: .006, spinDecay: 4, cushionHeight: .1, slideLimit: 1070 };
+CaromSpinPhysics.PINCH = .34;          // share of the cushion's restitution left for a ball squeezed between another ball and the cushion. Tuned to the reference shot: a ball frozen on a long cushion, hit dead on at about 3.8 m/s (two-thirds on the power bar) — the cue ball goes back to the opposite long cushion and stops about halfway across
+CaromSpinPhysics.PINCH_GAP = 6;        // mm: how close the other ball must be to count as pressing
 CaromSpinPhysics.TIP = 6 / 32.75;      // one "tip" = about 6 mm of cue-tip offset (half a 12 mm tip)
 CaromSpinPhysics.POINT = 306;          // one diamond ("point") along the long rail, mm
-CaromSpinPhysics.MAX_SPEED = 7400;     // launch speed at 100 % power, mm/s
+CaromSpinPhysics.MAX_SPEED = 4700;     // launch speed at 100 % power, mm/s
+CaromSpinPhysics.SOFT_SLOPE = 7250;    // mm/s per unit of power at the soft end (the scale all earlier versions had over the whole bar)
+/* Power (0..100 %) to launch speed. Soft shots keep the scale they always had; towards full power the curve flattens so that
+   100 % is MAX_SPEED. Tuned on round-the-table shots at full power: a ball clipped one-third full goes about one and a half
+   times round (6 cushions), a thin one up to about twice. (Up to 4.9 the bar was a straight line to 7400 mm/s: 8-9 cushions.) */
+CaromSpinPhysics.speedOf = pct => { const p = Math.max(0, Math.min(1, pct / 100)), S = CaromSpinPhysics.SOFT_SLOPE; return 150 + S * p - (150 + S - CaromSpinPhysics.MAX_SPEED) * p * p; };
 globalThis.CaromSpinPhysics = CaromSpinPhysics;

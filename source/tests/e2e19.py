@@ -16,7 +16,7 @@ with sync_playwright() as p:
         c = b.new_context(**kw)
         if standalone: c.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto('http://localhost:8895/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose'); return pg
+        pg.goto('http://localhost:8895/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose')); return pg
     pg = page({'width': 844, 'height': 390}); S = pg.evaluate
     res['where'] = {'aim_in_left_rail': [S(IN, ['.rail.left', '#aimL']), S(IN, ['.rail.left', '#angleBtn']), S(IN, ['.rail.left', '#aimR'])], 'picks_in_top': S(IN, ['.strip', '#picks .pick']), 'answers_in_top': [S(IN, ['.strip', '#answerBtn']), S(IN, ['.strip', '#answerBtn3'])], 'old_buttons_gone': S("()=>document.querySelectorAll('[data-da=\"1\"],[data-da=\"-1\"]').length") == 0}
     res['sizes'] = S("()=>{const r=id=>{const q=document.getElementById(id).getBoundingClientRect();return [Math.round(q.width),Math.round(q.height)]};const m=document.getElementById('menu').getBoundingClientRect(),st=document.querySelector('.strip');return {aimL:r('aimL'),aimR:r('aimR'),angle:r('angleBtn'),rail_fits:m.bottom<=innerHeight,strip_fits:st.scrollWidth<=st.clientWidth}}")

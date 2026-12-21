@@ -8,14 +8,15 @@ errors = []; res = {}
 S = lambda pg, expr: pg.evaluate(expr)
 REF = r'''
 const fs=require('fs'),vm=require('vm');const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('/home/claude/src/spin-engine.js','utf8'),ctx);
-const P=ctx.CaromSpinPhysics,s=JSON.parse(process.argv[1]);const e=new P(s.positions,s.config);e.launch(s.cue,s.angle,150+(P.MAX_SPEED-150)*s.power/100,{a:s.tipA*P.TIP,b:s.tipB*P.TIP});
+const P=ctx.CaromSpinPhysics,s=JSON.parse(process.argv[1]);const e=new P(s.positions,s.config);e.launch(s.cue,s.angle,P.speedOf(s.power),{a:s.tipA*P.TIP,b:s.tipB*P.TIP});
 while(e.moving())e.step(1/240);console.log(JSON.stringify({final:e.balls.map(b=>[b.x,b.y]),time:e.time,hits:[e.ballHits,e.cushionHits]}));
 '''
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = c.new_page()
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto('http://localhost:8770/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose')
+    pg.goto('http://localhost:8770/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose'))
     res['start'] = S(pg, "()=>[__carom.kind, document.getElementById('tipBtn').hidden, document.getElementById('appVersion').textContent]")
+    assert res['start'][:2] == ['spin', False], res['start']; S(pg, "()=>__carom.setKind('classic')"); pg.wait_for_timeout(80)   # spin is the default since 4.11; the classic checks below choose classic first
     # widened classic range: ball restitution can go down to 0.5
     pg.click('#menu'); pg.click("#tabs button[data-tab=phys]"); pg.wait_for_timeout(80); pg.screenshot(path='/home/claude/tests/50_phys_classic.png')
     box = pg.locator('#physRows-classic .stepper').first.locator('button').first
@@ -62,7 +63,7 @@ with sync_playwright() as p:
     b.close()
     # portrait: tip pad mapping in the rotated layout
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto('http://localhost:8770/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose'); S(pg, "()=>__carom.setKind('spin')"); pg.wait_for_timeout(80)
+    pg.goto('http://localhost:8770/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose')); S(pg, "()=>__carom.setKind('spin')"); pg.wait_for_timeout(80)
     pg.click('#tipBtn'); pg.wait_for_timeout(100)
     r = S(pg, "()=>{const r=document.getElementById('tipBall').getBoundingClientRect();return [r.left,r.top,r.width,r.height]}"); unit = (6/32.75*100) * r[3] / 224
     # rotated 90deg clockwise: app-right is physical-down, app-up is physical-right

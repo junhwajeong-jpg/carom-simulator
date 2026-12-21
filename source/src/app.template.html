@@ -307,7 +307,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .steps strong{font-size:13px}
 .steps p{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 .steps em{font-style:normal;color:var(--lime)}
-.guidebox .ok{align-self:flex-end;height:40px;padding:0 22px;background:var(--lime);border-color:var(--lime);color:#1a3019;font-weight:700}
+.newsbox{width:min(600px,100%)}.newslist{margin:0;padding:0 0 0 20px;display:grid;gap:7px;font-size:13px;line-height:1.5;overflow:auto}.newslist em{font-style:normal;color:var(--lime)}#newsGuide{height:40px;padding:0 16px}
+.guidefoot{display:flex;align-items:center;justify-content:flex-end;gap:14px}.never{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;font-size:13px;color:var(--text,#eef3e2);cursor:pointer}.never input{width:22px;height:22px;margin:0;accent-color:var(--lime)}
+.guidebox .ok{height:40px;padding:0 22px;background:var(--lime);border-color:var(--lime);color:#1a3019;font-weight:700}
 #levelBadge{flex:none}
 .bar .tipbtn{display:flex;align-items:center;gap:6px;padding:0 9px 0 6px;font-size:11px;white-space:nowrap;border-color:#57704b}
 .tipbtn svg{width:24px;height:24px;flex:none}
@@ -351,6 +353,39 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .dcard{overflow:hidden}
 /* narrow phones: the photo stands for the name, and only the shooter's average is shown, in the inning chip */
 @media (max-width:760px){.rb{width:21px;height:21px;font-size:12.5px}.dcards.n3{gap:3px}.dcards.n3 .dcard{padding:0 4px;gap:3px}.dcards.n3 .dcard strong{font-size:13px}.dcards.n3 .ck{display:none}.dcards{gap:4px}.dcard{padding:0 6px;gap:5px}.dcards .nm small{display:none}.dcards .inn small{display:block}.dcard.pic .nm{display:none}.dcards>small:not(.warn){display:none}#app.duel #tipLabel{display:none}#app.duel .bar .tipbtn{padding:0 6px}}
+/* ---------- pocket billiards (its own screen over the carom table) ---------- */
+#pool{position:absolute;inset:0;z-index:9;background:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);padding:var(--st) var(--sr) var(--sb) var(--sl);touch-action:none;user-select:none;-webkit-user-select:none}
+#pool[hidden]{display:none}
+.pl-top{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+.pl-top button{height:36px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none}
+#plStatus{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap}
+.pl-chip{display:flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;min-width:0;color:var(--muted)}
+.pl-chip.on{border-color:var(--lime);color:var(--text);background:#d0ec9818}
+.pl-chip b{font-size:13px}
+.pl-mb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;font:700 8px/1 system-ui,sans-serif;font-style:normal;color:#111;flex:none}
+.pl-mb span{display:grid;place-items:center;width:9px;height:9px;border-radius:50%;background:#fff}
+.pl-note{color:var(--lime);font-weight:700}
+.pl-side{width:74px;display:flex;flex-direction:column;gap:6px;padding:8px 6px;background:var(--panel);min-height:0}
+.pl-side.l{border-right:1px solid var(--line)}.pl-side.r{border-left:1px solid var(--line)}
+.pl-side button{flex:1;min-height:44px;font-size:22px;padding:0}
+#plShot{flex:none;height:58px;font-size:17px;font-weight:800;background:var(--lime);color:#14200f;border-color:var(--lime)}
+#plShot.armed{background:#ffb84d;border-color:#ffb84d}
+#plCancel{flex:none;height:40px;font-size:14px}
+#plPowTxt{flex:none;text-align:center;font-size:14px;line-height:1.1}
+#plPow{flex:1;min-height:60px;width:100%;touch-action:none}
+.pl-mid{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden}
+#plSvg{display:block;touch-action:none}
+#plMsg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:92%;padding:7px 14px;border-radius:999px;background:#0b1410e6;border:1px solid #57704b;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .3s}
+#plMsg.off{opacity:0}
+.pl-box{position:absolute;inset:0;z-index:3;background:#060b09c9;display:grid;place-items:center;padding:calc(var(--st) + 8px) calc(var(--sr) + 8px) calc(var(--sb) + 8px) calc(var(--sl) + 8px)}
+.pl-box[hidden]{display:none}
+.pl-card{width:min(420px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid #57704b;border-radius:14px;padding:14px;display:grid;gap:9px}
+.pl-card h3{margin:0;font-size:16px}.pl-card p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.pl-card button{height:46px;font-size:14px}
+.pl-card button.ok{background:var(--lime);color:#14200f;border-color:var(--lime);font-weight:800}
+.pl-tiprow{display:flex;gap:10px;align-items:center}
+#plTipSvg{width:min(190px,46vh);height:min(190px,46vh);flex:none;touch-action:none}
+.pl-tipcol{display:grid;gap:8px;flex:1}
 </style>
 <style id="picCss"></style>
 </head>
@@ -424,9 +459,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         <path d="M-74 -74L0 0M2522 -74L2448 0M-74 1298L0 1224M2522 1298L2448 1224" stroke="#173f2a" stroke-width="4"/>
         <rect x="0" y="0" width="2448" height="1224" fill="url(#felt)"/>
         <rect x="0" y="0" width="2448" height="1224" fill="none" stroke="#102e21" stroke-width="4"/>
-        <path id="gridLayer" class="ns" visibility="hidden"/>
         <g id="diamonds"></g>
-        <g fill="#e2f0d0" opacity=".62"><circle cx="612" cy="612" r="9"/><circle cx="1224" cy="612" r="6"/><circle cx="1836" cy="612" r="9"/><circle cx="2142" cy="612" r="9"/><circle cx="612" cy="725" r="7"/><circle cx="612" cy="499" r="7"/></g>   <!-- where the balls stand for the opening shot (and the centre spot) -->
         <text x="1224" y="1327" text-anchor="middle" fill="none" stroke="#ff3fd0" stroke-width="8" opacity=".22" font-size="26" letter-spacing="10">J U N ' S   C A R O M</text>
         <text x="1224" y="1327" text-anchor="middle" fill="#ffc9f3" font-size="26" letter-spacing="10">J U N ' S   C A R O M</text>
         <g id="heatLamp" class="on" transform="translate(2296 1326)">   <!-- table heater: the lamp is lit while the heater is on -->
@@ -435,6 +468,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
           <circle class="led" r="10"/>
           <text x="24" y="9" font-size="26">온돌</text>
         </g>
+        <g id="mm">   <!-- everything below is in real millimetres of the table in use (scaled to the frame on the large table) -->
+        <path id="gridLayer" class="ns" visibility="hidden"/>
+        <g id="spots" fill="#e2f0d0" opacity=".62"></g>
         <g id="trails"></g>
         <g id="aim">
           <path id="pv1" class="pv ns"/><path id="pv2" class="pv ns"/>
@@ -442,6 +478,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
           <g id="cueStick"><path id="cueShaft" fill="url(#cueWood)" stroke="#2a1a10" stroke-width="1.5"/><path id="cueFerrule" fill="#f4f1e4"/><path id="cueTip" fill="#3f7fb5"/></g>
         </g>
         <g id="balls"></g>
+        </g>
       </g>
     </svg>
     <div id="neonSpin" class="neonspin" aria-hidden="true"><i></i></div>
@@ -472,7 +509,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     <div class="sheetbody" id="sheetBody">
       <section data-pane="result">
         <div class="telemetry"><div><span>시뮬레이션 시간</span><strong id="elapsed">0.00 s</strong></div><div><span>공 충돌 / 쿠션</span><strong id="hitCount">0 / 0</strong></div><div><span>수구 이동 거리</span><strong id="travelDistance">0.00 m</strong></div><div class="wide"><span>최근 쿠션 각도 · 법선 기준</span><strong id="reboundAngles">—</strong></div></div>
-        <div class="shot-report"><strong id="shotReportTitle">무회전 샷 연습</strong><span id="shotReport">점선은 수구의 예상 경로(두 번째 충돌까지), 색 실선은 실제 계산된 이동 궤적입니다.</span></div>
+        <div class="shot-report"><strong id="shotReportTitle">샷 연습</strong><span id="shotReport">점선은 수구의 예상 경로(두 번째 충돌까지), 색 실선은 실제 계산된 이동 궤적입니다.</span></div>
       </section>
       <section data-pane="view" hidden>
         <div class="group">화면 표시</div>
@@ -535,8 +572,10 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       <button id="erAlbum">🖼 사진첩 사진으로</button>
       <button id="erBreak">🎯 초구 배치</button>
       <button id="erFix">🛠 방금 사진 고치기</button>
+      <button id="erTable">🎱 대대 3구로</button>
       <button id="erHeat">🔥 온돌</button>
       <button id="erHelper">🔁 도우미 바꾸기</button>
+      <button id="erPool">🎱 포켓볼</button>
       <button id="erClose">닫기</button>
     </div>
     <p id="errandNote"></p>
@@ -555,16 +594,58 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   </div>
 </div>
 
+<div id="pool" hidden>
+  <div class="pl-top">
+    <button id="plExit">← 나가기</button>
+    <div id="plStatus"></div>
+    <button id="plTip">당점</button>
+    <button id="plMenu">☰ 메뉴</button>
+  </div>
+  <div class="pl-side l"><button id="plL" aria-label="큐대 왼쪽으로">↺</button><button id="plR" aria-label="큐대 오른쪽으로">↻</button></div>
+  <div class="pl-mid" id="plMid"><svg id="plSvg" viewBox="-150 -150 2840 1570" aria-label="포켓볼 당구대"></svg><div id="plMsg" class="off"></div></div>
+  <div class="pl-side r"><b id="plPowTxt">45</b><svg id="plPow" viewBox="0 0 44 220" preserveAspectRatio="none" aria-label="세기"><rect x="12" y="6" width="20" height="208" rx="10" fill="#0c1512" stroke="#304039"/><rect id="plPowFill" x="12" y="110" width="20" height="104" rx="10" fill="#d0ec98"/></svg><button id="plCancel" hidden>✕ 취소</button><button id="plShot">샷</button></div>
+  <div class="pl-box" id="plMenuBox" hidden><div class="pl-card">
+    <h3>🎱 포켓볼</h3>
+    <p id="plMenuNote">국제 규격 당구대(254 × 127cm)와 공(57.15mm)입니다.</p>
+    <button id="plNewDuel" class="ok">8볼 대결 (2인, 한 기기)</button>
+    <button id="plNewFree">자유 연습 (공 다시 세우기)</button>
+    <button id="plRules">8볼 규칙 보기</button>
+    <button id="plMenuClose">닫기</button>
+  </div></div>
+  <div class="pl-box" id="plRuleBox" hidden><div class="pl-card">
+    <h3>8볼 규칙 (약식)</h3>
+    <p>① 브레이크는 헤드 라인 뒤에서. 공이 들어가면 계속 칩니다. 브레이크에서 8번이 들어가면 다시 올려놓습니다.<br>② 브레이크 뒤 처음 넣은 공으로 솔리드(1~7)·스트라이프(9~15)가 정해집니다.<br>③ 내 공을 넣으면 계속, 못 넣으면 상대 차례.<br>④ 파울: 헛침 · 수구가 들어감 · 내 공이 아닌 공을 먼저 맞힘 → 상대가 수구를 원하는 곳에 놓고 칩니다(프리볼).<br>⑤ 내 공을 다 넣고 8번을 넣으면 승리. 8번을 일찍 넣거나 8번을 넣으며 파울하면 패배.<br>포켓 지정(콜)은 없습니다.</p>
+    <button id="plRuleClose" class="ok">확인</button>
+  </div></div>
+  <div class="pl-box" id="plTipBox" hidden><div class="pl-card">
+    <h3>당점</h3>
+    <div class="pl-tiprow"><svg id="plTipSvg" viewBox="-110 -110 220 220"><circle r="100" fill="#f4f1e6" stroke="#8a8a80" stroke-width="2"/><circle r="50" fill="none" stroke="#9aa39a" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M-100 0H100M0 -100V100" stroke="#b9b9ae" stroke-width="1"/><circle id="plTipDot" r="11" fill="#2a6fdb" stroke="#fff" stroke-width="2"/></svg>
+      <div class="pl-tipcol"><p id="plTipTxt">중심</p><p>공을 눌러 당점을 정합니다. 위는 밀어치기, 아래는 끌어치기, 좌우는 회전입니다. 점선 밖은 미스큐라 쓸 수 없습니다.</p><button id="plTipMid">중심으로</button><button id="plTipOk" class="ok">확인</button></div></div>
+  </div></div>
+  <div class="pl-box" id="plOverBox" hidden><div class="pl-card">
+    <h3 id="plOverTitle">🏆</h3><p id="plOverNote"></p>
+    <button id="plAgain" class="ok">한 판 더 (선공 교대)</button><button id="plOverFree">자유 연습으로</button><button id="plOverExit">나가기</button>
+  </div></div>
+</div>
+
 <div id="guide" class="overlay" hidden>
   <div class="guidebox" role="dialog" aria-label="사용법">
-    <h2>샷 하는 법 <small>메뉴 → 사용법에서 다시 볼 수 있습니다</small></h2>
+    <h2>간단 사용법 <small>메뉴 → 사용법에서 다시 볼 수 있습니다</small></h2>
     <div class="steps">
-      <div><b>1</b><strong>큐대 방향 잡기</strong><p>테이블 아무 곳이나 <em>드래그</em>하면 큐대가 돌아갑니다. 점선은 수구의 예상 경로입니다. 위쪽 ±버튼으로 0.1°씩 맞출 수 있습니다.</p></div>
-      <div><b>2</b><strong>[샷] 버튼 누르기</strong><p>오른쪽 아래 <em>샷</em> 버튼을 누르면 발사 준비 상태가 됩니다. 세기는 오른쪽 막대에서 정합니다.</p></div>
-      <div><b>3</b><strong>드래그하고 손 떼기</strong><p>테이블을 드래그해 큐대를 미세하게 조정한 뒤 <em>손을 떼면 샷</em>이 됩니다. 조정 없이 치려면 [발사], 그만두려면 [✕ 취소]를 누르세요.</p></div>
+      <div><b>1</b><strong>큐대 방향 잡기</strong><p>당구대 아무 곳이나 <em>드래그</em>하면 큐대가 돌아갑니다. 점선은 수구의 예상 경로입니다. 왼쪽 <em>↺ ↻</em> 버튼으로 0.1°씩 맞춥니다.</p></div>
+      <div><b>2</b><strong>세기와 당점 정하기</strong><p>오른쪽 막대로 <em>세기</em>를, 위쪽 <em>당점</em> 버튼으로 밀어치기·끌어치기·좌우 회전을 정합니다. 안 누르면 중심입니다.</p></div>
+      <div><b>3</b><strong>[샷] → 드래그 → 손 떼기</strong><p>오른쪽 아래 <em>샷</em>을 누르고, 당구대를 드래그해 미세하게 맞춘 뒤 <em>손을 떼면 발사</em>됩니다. 바로 치려면 [발사], 그만두려면 [✕ 취소].</p></div>
     </div>
-    <p class="guidetip">오른쪽 위 <em>도우미 그림</em>을 누르면 심부름 메뉴가 열립니다 — 당구대 사진 찍고 정답 보기 · 초구 배치 · 도우미 바꾸기</p>
-    <button id="guideClose" class="ok">시작하기</button>
+    <p class="guidetip">오른쪽 위 <em>도우미 그림</em>을 누르면 심부름 메뉴 — 당구대 사진 찍고 정답 보기 · 초구 배치 · 대대 3구 · 도우미 바꾸기<br>물리는 <em>회전 물리</em>가 기본입니다. 메뉴 → 물리 설정에서 클래식(무회전)으로 바꿀 수 있습니다.</p>
+    <div class="guidefoot"><label class="never"><input type="checkbox" id="guideNever"><span>다시 보지 않기</span></label><button id="guideClose" class="ok">시작하기</button></div>
+  </div>
+</div>
+
+<div id="news" class="overlay" hidden>
+  <div class="guidebox newsbox" role="dialog" aria-label="업데이트 안내">
+    <h2>업데이트 안내 <small id="newsVer"></small></h2>
+    <ul class="newslist" id="newsList"></ul>
+    <div class="guidefoot"><button id="newsGuide">사용법 보기</button><button id="newsClose" class="ok">확인</button></div>
   </div>
 </div>
 
@@ -595,12 +676,19 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 <script id="physics-engine">/*__ENGINE__*/</script>
 <script id="spin-engine">/*__SPIN_ENGINE__*/</script>
 <script id="photo-core">/*__PHOTO_CORE__*/</script>
+<script id="pool-core">/*__POOL_CORE__*/</script>
 <script id="mission-core">/*__MISSION_CORE__*/</script>
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.7', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
-  const W = 2448, H = 1224, D = 65.5, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
+  const VERSION = 'mobile 4.13', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = /*__UPDATES__*/false;
+  /* Two tables, both 2:1 and in real millimetres: the middle table this app was built on (four-ball balls, 65.5 mm) and the
+     international match table (2.84 x 1.42 m inside the cushion noses, three-cushion balls 61.5 mm). The frame is drawn once at
+     the middle table's size; on the large table everything measured in millimetres (balls, cue, paths, spots) is drawn at
+     K = 2448 / 2840 of its size, so the large table fills the same frame and its balls come out smaller, in true proportion. */
+  const TABLES = { mid: { W: 2448, H: 1224, D: 65.5, name: '중대' }, big: { W: 2840, H: 1420, D: 61.5, name: '대대' } };
+  let W = 2448, H = 1224, D = 65.5, R = D / 2, K = 1, tbl = 'mid';
+  const NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const KEY = 'jun-carom-mobile-v1', SLOP = 7, FINE = 0.2, CUE_LEN = 1400;
   const $ = id => document.getElementById(id);
   const app = $('app'), svg = $('board'), stage = $('stage');
@@ -610,10 +698,10 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     { name: '적구 ②', mark: '2', fill: 'red', color: '#ef4940', x: 1224, y: 360 },
     { name: '노란공', mark: '', fill: 'yellow', color: '#f4c628', x: 1224, y: 864 }
   ];
-  const TIP = CaromSpinPhysics.TIP, MAX_TIPS = 3;
+  let TIP = CaromSpinPhysics.TIP; const MAX_TIPS = 3;   // one tip: 6 mm of the ball's radius
   const DEFAULTS = {
-    classic: { ballRestitution: .65, cushionRestitution: .84, friction: .012 },
-    spin: (({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }) => ({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }))({ ...CaromSpinPhysics.DEFAULTS, ballRestitution: .65 })
+    classic: { ballRestitution: .93, cushionRestitution: .84, friction: .012 },
+    spin: (({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }) => ({ ballRestitution, cushionRestitution, cushionGrip, slideFriction, rollFriction, slideLimit }))({ ...CaromSpinPhysics.DEFAULTS, ballRestitution: .93 })
   };
   const PHYS = {
     classic: {
@@ -632,26 +720,50 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   };
   const VIEWBOX = { tight: [-150, -150, 2748, 1524], dim: [-220, -225, 2888, 1654] };
 
-  // Two engines: 'classic' (the web version's no-spin engine, untouched) and 'spin' (beta).
-  let kind = 'classic', tipA = 0, tipB = 0;
+  // Two engines: 'classic' (the web version's no-spin engine, untouched) and 'spin' (tips and spin; the default since 4.11).
+  let kind = 'spin', tipA = 0, tipB = 0;
   const MISSION_CFG = { ...DEFAULTS.classic, ballRestitution: .96 };   // the missions and their answers were made and checked with this ball elasticity
   const store = { classic: { ...DEFAULTS.classic }, spin: { ...DEFAULTS.spin } };
-  let cfg = store.classic;
+  let cfg = store[kind];
   /* Table heater. The values in the settings are the heated cloth; with the heater off the cloth coefficient is 1.25 times as
      large, so a ball rolls 80 % as far (deceleration is constant, distance = v²/2μg). No extra physics variable: only the cloth
      coefficient the engine already has is changed. Missions always play heated; a duel uses what its host had set. */
   const HEATKEY = 'jun-carom-heat-v1', COLD = 1.25; let heat = true; try { heat = localStorage.getItem(HEATKEY) !== '0'; } catch (error) { heat = true; }
   const heatOn = () => (mission ? true : duel ? duel.heat !== false : heat);
   const clothed = (config, which = kind, cold = !heatOn()) => !cold ? config : which === 'spin' ? { ...config, rollFriction: config.rollFriction * COLD } : { ...config, friction: config.friction * COLD };
-  const make = (positions, config, which = kind, cold = !heatOn()) => { const c = clothed(config, which, cold); return which === 'spin' ? new CaromSpinPhysics(positions, c) : new CaromPhysics(positions, c); };
+  /* Classic engine outside missions: the squeezed-ball rule the spin engine has built in (a ball pressed against the cushion by
+     another ball loses most of its bounce). Its own factor, tuned to the same reference shot, because this engine has no spin
+     to hold the returning cue ball back. Missions keep the engine exactly as it was when their answers were made. */
+  const PINCH_CLASSIC = .45;
+  function squeeze(en) {
+    if (mission) return en; const wall = en.resolveWall;
+    en.resolveWall = function (e) {
+      const b = this.balls[e.i], key = e.axis === 'x' ? 'vx' : 'vy'; if (b[key] * e.side <= 1e-7) return wall.call(this, e);
+      const w = (1 - CaromSpinPhysics.prototype.pinch.call(this, e.i, e.axis === 'x' ? e.side : 0, e.axis === 'y' ? e.side : 0)) / (1 - CaromSpinPhysics.PINCH), ok = wall.call(this, e);
+      if (ok && w > 0) b[key] *= 1 - (1 - PINCH_CLASSIC) * w; return ok;
+    };
+    return en;
+  }
+  /* An engine for the table in use: its size and ball size, and balls kept off the table (three balls) stay off. */
+  function sized(en, positions) {
+    en.width = W; en.height = H; en.radius = R;
+    if (positions && positions.some(q => q && q.off)) {
+      positions.forEach((q, i) => { if (q && q.off && en.balls[i]) { en.balls[i].off = true; en.balls[i].x = -999; en.balls[i].y = -999; } });
+      if (!(en instanceof CaromSpinPhysics)) {   // the classic engine knows nothing of balls off the table: it would push them back onto it
+        const cp = en.correctPositions; en.correctPositions = function () { const all = this.balls; this.balls = all.filter(b => !b.off); try { cp.call(this); } finally { this.balls = all; } };
+      }
+    }
+    return en;
+  }
+  const make = (positions, config, which = kind, cold = !heatOn()) => { const c = clothed(config, which, cold); return sized(which === 'spin' ? new CaromSpinPhysics(positions, c) : squeeze(new CaromPhysics(positions, c)), positions); };
   const tipOf = () => kind === 'spin' ? { a: tipA * TIP, b: tipB * TIP } : { a: 0, b: 0 };
   let view = { trail: true, grid: false, dim: false, label: true, loupe: true };
-  let engine = new CaromPhysics(meta, cfg);
+  let engine = new CaromPhysics(meta, store.classic);   // placeholder for the opening layout; restore() puts the engine of the chosen kind in its place
   let mode = 'shot', state = 'ready', selected = 0, cue = 0, angleDeg = 20, powerPct = 45, stepMm = 5;
   let armed = false, gesture = null, lastShot = null, history = [], raf = 0, previousTime = null, accumulator = 0;
   let rotated = false, scale = 1, vb = VIEWBOX.tight, prediction = null, predictionKey = '';
   let loupeUntil = 0, loupeSide = 'L', newBuild = '', checking = false, lastCheck = 0, loupeTimer = 0, shootLabel = '', renderQueued = false, saveTimer = 0, toastTimer = 0, wakeLock = null, tab = 'result';
-  let report = { title: '무회전 샷 연습', text: '점선은 수구의 예상 경로(두 번째 충돌까지), 색 실선은 실제 계산된 이동 궤적입니다.' };
+  let report = { title: '샷 연습', text: '점선은 수구의 예상 경로(두 번째 충돌까지), 색 실선은 실제 계산된 이동 궤적입니다.' };
 
   const MISSIONS = /*__MISSIONS__*/[];
   const COURSES = [{ id: 150, title: '중수 과정', grade: '중수', aid: 2 }, { id: 200, title: '고수 과정', grade: '고수', aid: 1 }, { id: 300, title: '프로 과정', grade: '프로', aid: 0 }];
@@ -661,20 +773,20 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   let prog = { done: {}, guide: 0 };
   const DKEY = 'jun-carom-duel-v1', HANDI = [30, 50, 80, 100, 120, 150, 200, 250, 300, 400, 500];
   let lastTurn = null, dry = [0, 0, 0, 0];
-  let duel = null, duelForm = false, duelMode = 'local', joinCode = '', duelSet = { mode: 'two', h: [150, 150, 150, 150], t3: [10, 10, 10, 10], first: 0, miss: true, fin: 2, three: false, limit: 60 };
+  let duel = null, duelForm = false, duelMode = 'local', joinCode = '', duelSet = { mode: 'two', h: [150, 150, 150, 150], t3: [10, 10, 10, 10], first: 0, miss: true, fin: 2, three: false, big: false, limit: 60 };
   let hideTrail = false, trailTimer = 0, quitArm = 0, answers = null, answerAt = -1, answerKey = '', answerGather = true, gatherOn = true, solving = false, solvePct = 0, answerMs = 0, answerType = 'four';
-  const ANS_NAME = { four: '4구', cush: '쿠션' };
+  const ANS_NAME = { four: '4구', cush: '쿠션' };   // cush reads '3구' on the large table
   let FACES = /*__FACES__*/{}; const LIMITS = [10, 15, 20, 30, 40, 60, 0], FEE10 = 1500;   // 0: no limit (the last choice, after 60 s)
   let faceKey = 'idle', faceTimer = 0, sayTimer = 0, gameMs = 0, lastTick = Date.now(), smokeAt = 0, turnEnd = 0, hurried = false;
   let wide = false; try { wide = localStorage.getItem('jun-carom-wide-v1') === '1'; } catch (error) { wide = false; }
   function setGather(on) { gatherOn = !!on; render(); }   // set by the helper in use (see setHelper); also a hook for tests
   let net = null, netRemote = false, netTimer = 0;
-  const NKEY = 'jun-carom-name-v1', RKEY = 'jun-carom-record-v1', PV = 7;
+  const NKEY = 'jun-carom-name-v1', RKEY = 'jun-carom-record-v1', PV = 10;
   let myName = '', records = [], recAsk = false;
   const nodes = [], picks = [], paths = [], labels = []; let labelMm = 30;
   const busy = () => state === 'running' || state === 'paused';
   const snapshot = () => engine.balls.map(b => (b.off ? { x: b.x, y: b.y, off: true } : { x: b.x, y: b.y }));
-  const speedOf = (p, which = kind) => which === 'spin' ? 150 + (CaromSpinPhysics.MAX_SPEED - 150) * p / 100 : 150 + 35 * p;
+  const speedOf = (p, which = kind) => which === 'spin' ? CaromSpinPhysics.speedOf(p) : 150 + 35 * p;
   const tipWords = (a, b) => !a && !b ? '중심' : [b ? (b > 0 ? '상 ' : '하 ') + Math.abs(b) + '팁' : '', a ? (a > 0 ? '우 ' : '좌 ') + Math.abs(a) + '팁' : ''].filter(Boolean).join(' · ');
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const wrap = a => { a = ((a % 360) + 360) % 360; a = Math.round(a * 100) / 100; return a >= 360 ? 0 : a; };
@@ -687,14 +799,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (parent) parent.appendChild(n);
     return n;
   }
-  for (let i = 1; i < 8; i++) for (const y of [-100, H + 100]) el('path', { d: `M${i * 306} ${y - 7}l7 7-7 7-7-7z`, class: 'diamond' }, $('diamonds'));
-  for (let i = 1; i < 4; i++) for (const x of [-100, W + 100]) el('path', { d: `M${x} ${i * 306 - 7}l7 7-7 7-7-7z`, class: 'diamond' }, $('diamonds'));
-  {
-    let d = '';
-    for (let x = 153; x < W; x += 153) d += `M${x} 0V${H}`;
-    for (let y = 153; y < H; y += 153) d += `M0 ${y}H${W}`;
-    $('gridLayer').setAttribute('d', d);
-  }
+  for (let i = 1; i < 8; i++) for (const y of [-100, 1324]) el('path', { d: `M${i * 306} ${y - 7}l7 7-7 7-7-7z`, class: 'diamond' }, $('diamonds'));   // the frame is drawn at the middle table's size whichever table is in use
+  for (let i = 1; i < 4; i++) for (const x of [-100, 2548]) el('path', { d: `M${x} ${i * 306 - 7}l7 7-7 7-7-7z`, class: 'diamond' }, $('diamonds'));
   meta.forEach((m, i) => {
     paths.push(el('path', { stroke: m.color, class: 'ns' }, $('trails')));
     const g = el('g', { class: 'ball' }, $('balls'));
@@ -708,6 +814,25 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     btn.innerHTML = `<span class="swatch" style="background:${m.color}">${m.mark}</span>`;
     btn.onclick = () => choose(i); $('picks').appendChild(btn); picks.push(btn);
   });
+  /* Change the table in use: sizes, the millimetre group's scale, ball and ghost sizes, grid, spots and labels. The balls
+     themselves are laid out by the caller (a table's millimetres mean nothing on the other one). */
+  function setTable(t, force = false) {
+    const next = TABLES[t] ? t : 'mid'; if (next === tbl && !force) return false;
+    const s = TABLES[next]; tbl = next; W = s.W; H = s.H; D = s.D; R = D / 2; K = 2448 / W; TIP = 6 / R;
+    $('mm').setAttribute('transform', K === 1 ? 'scale(1)' : `scale(${K.toFixed(6)})`);
+    const f = R / 32.75;
+    for (const g of nodes) { const c = g.querySelectorAll('circle'); c[0].setAttribute('r', R + 12); c[1].setAttribute('r', R); c[2].setAttribute('cx', (-10 * f).toFixed(2)); c[2].setAttribute('cy', (-14 * f).toFixed(2)); c[2].setAttribute('r', (6 * f).toFixed(2)); }
+    for (const id of ['ghost1', 'ghost2']) $(id).setAttribute('r', R);
+    let d = ''; const st = W / 16; for (let x = st; x < W - 1; x += st) d += `M${x.toFixed(1)} 0V${H}`; for (let y = st; y < H - 1; y += st) d += `M0 ${y.toFixed(1)}H${W}`; $('gridLayer').setAttribute('d', d);
+    // spots: where the balls stand for the opening shot (and the centre spot)
+    const sp = next === 'big' ? [[W / 4, H / 2, 9], [W / 2, H / 2, 6], [3 * W / 4, H / 2, 9], [W / 4, H / 2 + 182.5, 7], [W / 4, H / 2 - 182.5, 7]] : [[612, 612, 9], [1224, 612, 6], [1836, 612, 9], [2142, 612, 9], [612, 725, 7], [612, 499, 7]];
+    $('spots').innerHTML = sp.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+    const dl = document.querySelectorAll('#dimensions .dim-label'); dl[0].textContent = `${W.toLocaleString('en-US')} mm`; dl[1].textContent = `${H.toLocaleString('en-US')} mm`;
+    $('board').setAttribute('aria-label', `${s.name} 경기면 ${W} × ${H}mm, 공 지름 ${D}mm`);
+    $('photoMini').setAttribute('viewBox', `-60 -60 ${W + 120} ${H + 120}`);
+    ANS_NAME.cush = next === 'big' ? '3구' : '쿠션'; $('verTag').textContent = 'v' + VERSION.replace('mobile ', '') + (next === 'big' ? ' · 대대' : '');
+    predictionKey = ''; ansCache = null; answers = null; answerAt = -1; measure(); return true;
+  }
 
   /* ---------- layout: landscape surface, rotated when the viewport is portrait ---------- */
   function layout() {
@@ -734,13 +859,13 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     svg.setAttribute('viewBox', vb.join(' '));
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    scale = Math.min(w / vb[2], h / vb[3]);
-    { const ns = $('neonSpin'), pad = Math.max(2.5, 10 * scale), x0 = (w - vb[2] * scale) / 2 - vb[0] * scale, y0 = (h - vb[3] * scale) / 2 - vb[1] * scale;   // keep the moving light on the rim tube (frame rect -123..2571 × -123..1347)
-      ns.style.left = (x0 - 123 * scale - pad / 2) + 'px'; ns.style.top = (y0 - 123 * scale - pad / 2) + 'px'; ns.style.width = (2694 * scale + pad) + 'px'; ns.style.height = (1470 * scale + pad) + 'px'; ns.style.padding = pad + 'px'; ns.style.borderRadius = (36 * scale + pad / 2) + 'px'; ns.style.boxSizing = 'border-box'; }
+    const sv = Math.min(w / vb[2], h / vb[3]); scale = sv * K;   // sv: screen px per drawing unit (the frame); scale: per millimetre of the table in use
+    { const ns = $('neonSpin'), pad = Math.max(2.5, 10 * sv), x0 = (w - vb[2] * sv) / 2 - vb[0] * sv, y0 = (h - vb[3] * sv) / 2 - vb[1] * sv;   // keep the moving light on the rim tube (frame rect -123..2571 × -123..1347)
+      ns.style.left = (x0 - 123 * sv - pad / 2) + 'px'; ns.style.top = (y0 - 123 * sv - pad / 2) + 'px'; ns.style.width = (2694 * sv + pad) + 'px'; ns.style.height = (1470 * sv + pad) + 'px'; ns.style.padding = pad + 'px'; ns.style.borderRadius = (36 * sv + pad / 2) + 'px'; ns.style.boxSizing = 'border-box'; }
     // Text is sized in screen pixels; geometry (table, balls, cue) stays in millimetres.
     const labelSize = 9.5 / scale; labelMm = labelSize;
     labels.forEach(t => t.setAttribute('font-size', labelSize.toFixed(1)));
-    document.querySelectorAll('.dim-label').forEach(t => t.setAttribute('font-size', (10 / scale).toFixed(1)));
+    document.querySelectorAll('.dim-label').forEach(t => t.setAttribute('font-size', (10 / sv).toFixed(1)));
     $('scaleInfo').textContent = `현재 화면: 경기면·공·큐 동일 축척 1mm = ${scale.toFixed(3)}px · 공 지름 ${(D * scale).toFixed(1)}px · 경기면 ${(W * scale).toFixed(0)} × ${(H * scale).toFixed(0)}px`;
     requestRender();
   }
@@ -752,7 +877,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   }
   function point(e) {
     const l = local(e, stage), s = Math.min(l.w / vb[2], l.h / vb[3]);
-    return { x: vb[0] + (l.x - (l.w - vb[2] * s) / 2) / s, y: vb[1] + (l.y - (l.h - vb[3] * s) / 2) / s };
+    return { x: (vb[0] + (l.x - (l.w - vb[2] * s) / 2) / s) / K, y: (vb[1] + (l.y - (l.h - vb[3] * s) / 2) / s) / K };   // in millimetres of the table in use
   }
   function ballAt(p, onlyCue) {
     const reach = Math.max(R + 5, 22 / scale); let best = -1, bestDist = reach;
@@ -856,7 +981,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const h = stage.clientHeight, px = placing ? Math.round(clamp(h * .78, 150, 300)) : 124, zoom = placing ? 3.4 : 2.8;
     const size = px / (scale * zoom);
     lp.style.width = lp.style.height = px + 'px'; lp.style.top = (placing ? Math.max(6, (h - px) / 2) : 8) + 'px';
-    $('loupeSvg').setAttribute('viewBox', `${(focus.x - size / 2).toFixed(1)} ${(focus.y - size / 2).toFixed(1)} ${size.toFixed(1)} ${size.toFixed(1)}`);
+    $('loupeSvg').setAttribute('viewBox', `${((focus.x - size / 2) * K).toFixed(1)} ${((focus.y - size / 2) * K).toFixed(1)} ${(size * K).toFixed(1)} ${(size * K).toFixed(1)}`);
     $('loupeLabel').textContent = text;
     // Keep the magnifier on the far side of the ball; switch sides only when the ball gets close to it.
     if (!placing) loupeSide = focus.x > W / 2 ? 'L' : 'R';
@@ -940,7 +1065,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const ab2 = $('answerBtn'), fresh = !!answers && answerKey === ansKey() && (answerType !== 'four' || answerGather === gatherOn);
     for (const [node, type] of [[ab2, 'four'], [$('answerBtn3'), 'cush']]) {
       const mine = answerType === type;
-      node.hidden = inMission || inDuel || !shot; node.disabled = locked || solving;
+      node.hidden = inMission || inDuel || !shot || (type === 'four' && tbl === 'big'); node.disabled = locked || solving;
       node.textContent = solving && mine ? `계산 중 ${solvePct}%` : fresh && mine && answerAt >= 0 ? `💡 ${ANS_NAME[type]} ${answerAt + 1}/${answers.length}` : `💡 ${ANS_NAME[type]}`; node.classList.toggle('on', fresh && mine && answerOn());
     }
     const q = $('duelQuit'), qt = $('duelQuitTop'), stuck = busy() && !net;   // a local shot must finish first; an online player may leave at any moment
@@ -963,7 +1088,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     $('hitCount').textContent = engine.ballHits + ' / ' + engine.cushionHits;
     $('travelDistance').textContent = (engine.distance[tracked] / 1000).toFixed(2) + ' m';
     $('reboundAngles').textContent = engine.lastRebound ? `입사 ${engine.lastRebound.incoming.toFixed(1)}° → 반사 ${engine.lastRebound.outgoing.toFixed(1)}°` : '—';
-    $('mini').textContent = inDuel ? duelLine() : `${engine.time.toFixed(2)} s · 공 ${engine.ballHits} · 쿠션 ${engine.cushionHits}`;
+    $('mini').textContent = inDuel ? duelLine() : `${engine.time.toFixed(2)} s · 공 ${engine.ballHits} · ` + (tbl === 'big' ? `수구 쿠션 ${engine.events.reduce((n, e) => n + (e.type === 'wall' && e.i === cue ? 1 : 0), 0)}` : `쿠션 ${engine.cushionHits}`);
     $('shotReportTitle').textContent = report.title; $('shotReport').textContent = report.text;
     renderLoupe(renderAim());
     clearTimeout(loupeTimer); if (performance.now() < loupeUntil) loupeTimer = setTimeout(requestRender, loupeUntil - performance.now() + 20);
@@ -1040,12 +1165,21 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (busy()) return; const ok = photoOK(), next = HELPERS[(HELPERS.indexOf(helper) + 1) % HELPERS.length];
     $('errandTitle').textContent = `${helper.name}에게 시키기`;
     for (const id of ['erShoot', 'erAlbum', 'erBreak']) $(id).disabled = !ok;
+    $('erTable').textContent = tbl === 'big' ? '🎱 중대 4구로' : '🎱 대대 3구로'; $('erTable').disabled = !ok; $('erPool').disabled = !!(mission || duel);
     $('erHeat').textContent = duel ? `🔥 온돌 ${heatOn() ? '켜짐' : '꺼짐'}` : mission ? '🔥 온돌 켜짐' : heat ? '🔥 온돌 끄기' : '🔥 온돌 켜기'; $('erHeat').disabled = !!(mission || duel);
     $('erFix').hidden = !lastPhoto; $('erFix').disabled = !ok; $('erHelper').hidden = HELPERS.length < 2; $('erHelper').textContent = `🔁 도우미 바꾸기 → ${next.name}`;
-    $('errandNote').textContent = ok ? `사진을 찍으면 공을 그대로 놓고 4구 정답(${gatherOn ? '모아치기' : '쉬운 길'})까지 바로 보여 줍니다. 온돌을 끄면 공이 80%만 구릅니다.` : duel ? `사진·초구 배치·온돌은 연습 모드에서만 바꿉니다. 이 대결의 온돌은 ${net ? '방장이 정한 대로 ' : ''}${heatOn() ? '켜져' : '꺼져'} 있습니다.` : '사진·초구 배치·온돌은 연습 모드에서만 바꿉니다. 미션은 항상 온돌을 켠 상태입니다.';
+    $('errandNote').textContent = ok ? (tbl === 'big' ? '지금 대대(3구)입니다. 사진을 찍으면 공을 그대로 놓고 3구 정답까지 보여 줍니다. 온돌을 끄면 공이 80%만 구릅니다.' : `사진을 찍으면 공을 그대로 놓고 4구 정답(${gatherOn ? '모아치기' : '쉬운 길'})까지 바로 보여 줍니다. 온돌을 끄면 공이 80%만 구릅니다.`) : duel ? `사진·초구 배치·온돌은 연습 모드에서만 바꿉니다. 이 대결의 온돌은 ${net ? '방장이 정한 대로 ' : ''}${heatOn() ? '켜져' : '꺼져'} 있습니다.` : '사진·초구 배치·온돌은 연습 모드에서만 바꿉니다. 미션은 항상 온돌을 켠 상태입니다.';
     $('errand').hidden = false;
   }
   function errandClose() { $('errand').hidden = true; }
+  /* Practice: the middle table (four balls) or the match table (three balls), each starting from its opening layout. */
+  function switchTable() {
+    errandClose(); if (busy() || mission || duel) return false;
+    const next = tbl === 'big' ? 'mid' : 'big'; setTable(next);
+    history = []; lastShot = null; verdict = null; armed = false; if (cue !== 0 && cue !== 3) cue = selected = 0;
+    engine = make(duelBreak(cue === 3, next === 'big'), { ...cfg }); state = 'ready'; mode = 'shot'; render(); save();
+    toast(next === 'big' ? '대대 · 경기면 2840 × 1420mm · 공 61.5mm · 3구 초구 배치' : '중대 · 경기면 2448 × 1224mm · 공 65.5mm · 4구 초구 배치', 3800); return true;
+  }
   function setHeat(on) {
     if (busy() || mission || duel) return false;
     heat = !!on; try { localStorage.setItem(HEATKEY, heat ? '1' : '0'); } catch (error) { /* this session only */ }
@@ -1054,8 +1188,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   }
   function breakLayout() {
     errandClose(); if (!photoOK()) return; const before = snapshot(); if (cue !== 0 && cue !== 3) cue = selected = 0;
-    engine = make(duelBreak(cue === 3, false).map(p => ({ x: p.x, y: p.y })), { ...cfg }); state = 'ready'; verdict = null; lastShot = null; mode = 'shot'; remember(before); render(); save();
-    toast(`초구 배치 · ${meta[cue].name}이 칩니다`, 2600);
+    engine = make(duelBreak(cue === 3, tbl === 'big'), { ...cfg }); state = 'ready'; verdict = null; lastShot = null; mode = 'shot'; remember(before); render(); save();
+    toast(`${tbl === 'big' ? '대대 3구' : '4구'} 초구 배치 · ${meta[cue].name}이 칩니다`, 2600);
   }
   function photoReopen() {
     errandClose(); if (!lastPhoto || !photoOK()) return; photo = lastPhoto; const cv = $('photoCanvas'); cv.width = photo.img.width; cv.height = photo.img.height; cv.getContext('2d', { willReadFrequently: true }).putImageData(photo.img, 0, 0);
@@ -1068,10 +1202,10 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       try {
         const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
         const cv = $('photoCanvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
-        const img = g.getImageData(0, 0, w, h), r = PhotoTable.analyze(img);
+        PhotoTable.setTable(W, H, D); const img = g.getImageData(0, 0, w, h), r = PhotoTable.analyze(img);
         photo = { img, pre: r.pre, auto: !!r.quad, quad: r.quad || [[w * 0.3, h * 0.25], [w * 0.7, h * 0.25], [w * 0.9, h * 0.8], [w * 0.1, h * 0.8]], view: r.found.ok ? r.found.view : 'short', flip: false, found: r.found, scale: 1, answer: photoAuto };
         if (!r.quad) photoFind();
-        const got = k => (photo.found.balls || []).filter(q => q.kind === k).length, all = photo.auto && photo.found.ok && got('white') === 1 && got('yellow') === 1 && got('red') === 2;
+        const got = k => (photo.found.balls || []).filter(q => q.kind === k).length, all = photo.auto && photo.found.ok && got('white') === 1 && got('yellow') === 1 && got('red') === (tbl === 'big' ? 1 : 2);
         if (photo.answer && all) { photoApply(); return; }   // everything found: no confirmation screen, straight to the layout and the answer
         $('photoBox').hidden = false; photoFit(); photoDraw();
         if (!photo.auto) toast('당구대를 자동으로 찾지 못했습니다 · 네 모서리를 직접 맞춰 주세요', 4200);
@@ -1080,7 +1214,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     };
     im.src = url;
   }
-  function photoFind() { if (!photo) return; photo.found = photo.pre && photo.pre.cloth ? PhotoTable.locate(photo.img, photo.quad, photo.view, photo.flip, photo.pre) : { ok: false, balls: [] }; if (photo.found.ok) photo.quad = photo.found.quad; }
+  function photoFind() { if (!photo) return; PhotoTable.setTable(W, H, D); photo.found = photo.pre && photo.pre.cloth ? PhotoTable.locate(photo.img, photo.quad, photo.view, photo.flip, photo.pre) : { ok: false, balls: [] }; if (photo.found.ok) photo.quad = photo.found.quad; }
   function photoFit() {
     if (!photo) return; const cv = $('photoCanvas'); cv.style.width = cv.style.height = '1px';   // measure the room without the picture in it
     const st = $('photoStage'), w = photo.img.width, h = photo.img.height, k = Math.min((st.clientWidth - 4) / w, (st.clientHeight - 4) / h); photo.scale = k > 0 ? k : 1;
@@ -1093,7 +1227,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     q.forEach((p, i) => { s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${11 * k}" fill="#c8f06a" fill-opacity="${photoDrag && photoDrag.i === i ? 0.15 : 0.35}" stroke="#c8f06a" stroke-width="${2 * k}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${1.6 * k}" fill="#fff"/>`; });
     $('photoSvg').innerHTML = s;
     const got = { white: 0, yellow: 0, red: 0 }; for (const b of f.balls || []) got[b.kind]++;
-    const miss = []; if (!got.white) miss.push('흰공'); if (!got.yellow) miss.push('노란공'); if (got.red < 2) miss.push('빨간공' + (got.red ? ' 1개' : ' 2개'));
+    const miss = []; if (!got.white) miss.push('흰공'); if (!got.yellow) miss.push('노란공'); const reds = tbl === 'big' ? 1 : 2; if (got.red < reds) miss.push('빨간공' + (reds === 2 && got.red ? ' 1개' : reds === 2 ? ' 2개' : ''));
     $('photoFound').textContent = `공 ${(f.balls || []).length}개 찾음` + (miss.length ? ` · 못 찾음: ${miss.join(', ')}` : '');
     /* the small table: how it will be placed, and which side the camera stood on */
     let m = `<rect x="0" y="0" width="${W}" height="${H}" fill="#2f6fb0"/>`;
@@ -1123,9 +1257,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (!photo || !photoOK()) return; const f = photo.found; if (!f.ok || !f.balls.length) { toast('공을 찾지 못했습니다 · 네 모서리를 맞춰 주세요'); return; }
     const before = snapshot(), r = PhotoTable.layout(f.balls, before);
     const keep = photo; engine = make(r.positions, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; remember(before); photoClose(); lastPhoto = keep; render(); save();
-    const miss = [0, 1, 2, 3].filter(i => !r.placed.includes(i)).map(i => meta[i].name);
+    const miss = [0, 1, 2, 3].filter(i => !r.placed.includes(i) && !before[i].off).map(i => meta[i].name);
     toast(miss.length ? `사진대로 배치 · ${miss.join(', ')}은 못 찾아 그대로 둠` : '사진대로 공 4개를 배치했습니다', 4200);
-    if (keep.answer) { if (cue !== 0 && cue !== 3) cue = selected = 0; mode = 'shot'; render(); setTimeout(() => answerTap('four'), 60); }   // asked through the helper: go on to the answer
+    if (keep.answer) { if (cue !== 0 && cue !== 3) cue = selected = 0; mode = 'shot'; render(); setTimeout(() => answerTap(tbl === 'big' ? 'cush' : 'four'), 60); }   // asked through the helper: go on to the answer
   }
 
   /* ---------- shot ---------- */
@@ -1134,7 +1268,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const shotCue = lastShot.cue;
     const touches = engine.events.filter(e => e.type === 'ball' && (e.i === shotCue || e.j === shotCue)).map(e => meta[e.i === shotCue ? e.j : e.i].name);
     setReport(`${meta[shotCue].name} 샷 완료 · ${engine.time.toFixed(2)}초`, (touches.length ? '수구 접촉 순서: ' + touches.join(' → ') : '수구와 다른 공의 접촉 없음') + ` / 전체 공 충돌 ${engine.ballHits}회 · 전체 쿠션 ${engine.cushionHits}회`);
-    toast('샷 완료 · ' + (touches.length ? touches.join(' → ') : '접촉 없음') + ` · 쿠션 ${engine.cushionHits}회`, 4200);
+    const free3 = !mission && !duel && tbl === 'big' ? freeResult() : null;   // the match table: say whether it was a three-cushion point
+    if (free3) { setReport(`${meta[shotCue].name} · ${free3.text}`, (touches.length ? '수구 접촉 순서: ' + touches.join(' → ') : '수구와 다른 공의 접촉 없음') + ` · ${engine.time.toFixed(2)}초`); toast(free3.text, 4200); }
+    else toast('샷 완료 · ' + (touches.length ? touches.join(' → ') : '접촉 없음') + ` · 쿠션 ${engine.cushionHits}회`, 4200);
     if (!replayingNow) { tipA = 0; tipB = 0; }   // the next shot starts from a centre hit
     if (mission) missionFinish(); else if (duel) duelFinish(); else if (!replayingNow) freeFace();
     render();
@@ -1336,6 +1472,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   $('picClose').onclick = () => { $('picAsk').hidden = true; }; $('picAsk').addEventListener('pointerdown', e => { if (e.target === $('picAsk')) $('picAsk').hidden = true; });
   $('erShoot').onclick = () => photoFrom('photoCam', true); $('erAlbum').onclick = () => photoFrom('photoFile', true); $('erBreak').onclick = breakLayout; $('erFix').onclick = photoReopen;
   $('erHeat').onclick = () => { errandClose(); setHeat(!heat); };
+  $('erTable').onclick = switchTable;
+  window.__poolBridge = { sfx };   // the pool screen borrows the hall's sounds
+  $('erPool').onclick = () => { errandClose(); if (window.PoolUI) window.PoolUI.open(); };
   $('erHelper').onclick = () => { errandClose(); nextHelper(); }; $('erClose').onclick = errandClose; $('errand').addEventListener('pointerdown', e => { if (e.target === $('errand')) errandClose(); });
   $('photoCancel').onclick = photoClose; $('photoApply').onclick = photoApply;
   $('photoFlip').onclick = () => { if (photo) { photo.flip = !photo.flip; photoFind(); photoDraw(); } };
@@ -1355,7 +1494,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   $('menu').onclick = () => { $('sheet').hidden = false; render(); };
   $('sheetClose').onclick = () => { $('sheet').hidden = true; };
   $('sheet').addEventListener('pointerdown', e => { if (e.target === $('sheet')) $('sheet').hidden = true; });
-  document.querySelectorAll('#tabs button').forEach(n => n.onclick = () => { if (n.dataset.tab === 'help') { $('sheet').hidden = true; $('guide').hidden = false; return; } tab = n.dataset.tab; $('sheetBody').scrollTop = 0; render(); });
+  document.querySelectorAll('#tabs button').forEach(n => n.onclick = () => { if (n.dataset.tab === 'help') { $('sheet').hidden = true; guideOpen(); return; } tab = n.dataset.tab; $('sheetBody').scrollTop = 0; render(); });
   document.querySelectorAll('#viewOpts button').forEach(n => n.onclick = () => { const k = n.dataset.view; view[k] = !view[k]; if (k === 'dim') measure(); render(); });
   for (const which of ['classic', 'spin']) for (const [k, spec] of Object.entries(PHYS[which])) {
     const label = document.createElement('label'); label.textContent = spec.label;
@@ -1413,7 +1552,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     return { rank, name: rank ? COURSES[rank - 1].grade : '하수' };
   }
   function loadProg() {
-    try { const saved = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (saved && typeof saved.done === 'object' && saved.done) prog = { done: saved.done, guide: saved.guide ? 1 : 0 }; } catch (error) { /* start fresh */ }
+    try { const saved = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (saved && typeof saved.done === 'object' && saved.done) prog = { done: saved.done, guide: saved.guide === 2 ? 2 : saved.guide ? 1 : 0 };   /* guide 2: 'do not show again' ticked (1: closed without it, as every close was before 4.11) */ } catch (error) { /* start fresh */ }
   }
   function saveProg() { try { localStorage.setItem(PKEY, JSON.stringify(prog)); } catch (error) { /* progress stays for this session only */ } }
   function renderMissions() {
@@ -1436,7 +1575,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   function openMissions() { if (busy()) return; armed = false; if (mission) course = mission.course; else course = COURSES[Math.min(levelOf().rank, COURSES.length - 1)].id; renderMissions(); $('missionBody').scrollTop = 0; $('missions').hidden = false; render(); }
   function startMission(m) {
     if (busy()) return;
-    if (!mission) keep = { positions: snapshot(), cfg: { ...store.classic }, spin: { ...store.spin }, kind, tipA, tipB, cue, angle: angleDeg, power: powerPct };
+    if (!mission) keep = { positions: snapshot(), cfg: { ...store.classic }, spin: { ...store.spin }, kind, tipA, tipB, cue, angle: angleDeg, power: powerPct, table: tbl };
+    setTable('mid');   // the missions were made on the middle table
     mission = m; tries = 0; usedAnswer = false; verdict = null; armed = false; history = []; lastShot = null;
     kind = 'classic'; store.classic = { ...MISSION_CFG }; cfg = store.classic; tipA = 0; tipB = 0;
     engine = make(m.balls, { ...cfg }); state = 'ready'; mode = 'shot'; selected = cue = 0;
@@ -1448,7 +1588,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   function exitMission() {
     if (!mission || busy()) return;
     mission = null; verdict = null; armed = false; history = []; lastShot = null;
-    store.classic = { ...keep.cfg }; store.spin = { ...keep.spin }; kind = keep.kind; cfg = store[kind]; tipA = keep.tipA; tipB = keep.tipB;
+    store.classic = { ...keep.cfg }; store.spin = { ...keep.spin }; kind = keep.kind; cfg = store[kind]; tipA = keep.tipA; tipB = keep.tipB; setTable(keep.table || 'mid');
     engine = make(keep.positions, { ...cfg }); state = 'ready'; selected = cue = keep.cue; angleDeg = keep.angle; powerPct = keep.power; keep = null;
     $('missions').hidden = true; setReport('자유 연습', '미션을 마치고 이전 배치로 돌아왔습니다.'); toast('자유 연습으로 돌아왔습니다.'); render();
   }
@@ -1495,7 +1635,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     usedAnswer = true; missionRetry(); angleDeg = mission.sol.a; powerPct = mission.sol.p;
     toast('정답 예시를 조준에 맞췄습니다. 샷을 눌러 확인하세요. (별 1개로 기록)', 5000); render();
   };
-  $('guideClose').onclick = () => { $('guide').hidden = true; if (!prog.guide) { prog.guide = 1; saveProg(); } };
+  // The guide opens at every start until 'do not show again' is ticked; from the menu it opens any time, and the tick can be taken back there.
+  const guideOpen = () => { $('guideNever').checked = prog.guide === 2; $('guide').hidden = false; };
+  $('guideClose').onclick = () => { $('guide').hidden = true; const g = $('guideNever').checked ? 2 : 1; if (prog.guide !== g) { prog.guide = g; saveProg(); } };
 
   /* ---------- duel: two players, four-ball rules, spin physics; on one phone or online ---------- */
   /* Duel modes: two players; three players, who take the cue ball the previous shooter did not use;
@@ -1521,10 +1663,10 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
                        'cush' — a closing three-cushion point (three or more cushions before the second red).
      Every candidate is played through. A run of neighbouring angles that all score the same way is one
      answer, and the wider the run the more forgiving the shot. */
-  const ansKey = () => JSON.stringify([engine.balls.map(b => [Math.round(b.x * 100), Math.round(b.y * 100)]), cue, store.spin, heatOn()]);
+  const ansKey = () => JSON.stringify([tbl, engine.balls.map(b => [Math.round(b.x * 100), Math.round(b.y * 100)]), cue, store.spin, heatOn()]);
   const answerOn = () => { if (mission || duel || !answers || answerAt < 0 || kind !== 'spin') return false; const a = answers[answerAt]; return !!a && Math.abs(wrap(angleDeg - a.ang + 180) - 180) < 1e-6 && powerPct === a.pw && tipA === a.ta && tipB === a.tb; };
   function ansTrial(pos, c, ang, pw, ta, tb) {
-    const sim = new CaromSpinPhysics(pos, clothed({ ...store.spin }, 'spin')), opp = 3 - c, hit = []; sim.record = () => {};
+    const sim = sized(new CaromSpinPhysics(pos, clothed({ ...store.spin }, 'spin')), pos), opp = 3 - c, three = !!(pos[2] && pos[2].off), hit = []; sim.record = () => {};   // three balls: the red and the other cue ball are the two to hit
     sim.launch(c, ang, speedOf(pw, 'spin'), { a: ta * TIP, b: tb * TIP });
     let n = 0, k = 0, w1 = 0, w2 = 0;
     while (sim.moving() && n++ < 9600) {
@@ -1534,15 +1676,15 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         if (ev.type === 'wall') { if (ev.i === c) { if (!hit.length) w1++; else if (hit.length === 1) w2++; } continue; }
         if (ev.i !== c && ev.j !== c) continue;
         const o = ev.i === c ? ev.j : ev.i;
-        if (o === opp) return null;
+        if (o === opp && !three) return null;   // four balls: the other cue ball is a foul; three balls: it is one of the two to hit
         if (!hit.includes(o)) hit.push(o);
       }
       if (hit.length < 2 && w1 + w2 > 7) return null;   // too many cushions to be a useful answer
     }
     if (hit.length !== 2) return null;
     // what is left for the next shot: the widest gap among the cue ball and the two reds once everything stops
-    const b = sim.balls, gap = (i, j) => Math.hypot(b[i].x - b[j].x, b[i].y - b[j].y);
-    return { first: hit[0], w1, w2, spread: Math.max(gap(c, 1), gap(c, 2), gap(1, 2)) };
+    const b = sim.balls, gap = (i, j) => Math.hypot(b[i].x - b[j].x, b[i].y - b[j].y), o2 = three ? opp : 2;
+    return { first: hit[0], w1, w2, spread: Math.max(gap(c, 1), gap(c, o2), gap(1, o2)) };
   }
   let ansCache = null;   // per table layout: every sweep already played, and the finished lists
   async function solveAnswers(type) {
@@ -1642,6 +1784,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   }
   async function answerTap(type) {
     if (busy() || mission || duel || solving) return;
+    if (tbl === 'big') type = 'cush';   // the large table is played with three balls: three-cushion answers only
     if (cue !== 0 && cue !== 3) { toast('흰공이나 노란공을 수구로 골라 주세요.'); return; }
     if (answers && answerType === type && answerKey === ansKey() && (type !== 'four' || answerGather === gatherOn) && answers.length) { showAnswer((answerAt + 1) % answers.length); return; }
     solving = true; solvePct = 0; answers = null; answerAt = -1; answerType = type; toast(`${ANS_NAME[type]} 정답 계산 중… (회전 엔진 기준)`, 15000); render();
@@ -1822,8 +1965,14 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     sirenN = n; $('siren').hidden = !n; if (n) sfx('tick');
     if (n) { const b = $('sirenNum'); b.textContent = n; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   }
-  /* Free practice: the four-ball point (both reds, not the other cue ball) decides her face. */
-  function freeFace() { const c = lastShot.cue; if (c !== 0 && c !== 3) return; const r = duelJudge(engine.events, c, 3 - c, false); setFace(!r.foul && r.reds === 2 ? 'score' : 'fail'); }
+  /* Free practice is judged by the game of the table. Four balls (medium table): both reds and not the other cue ball.
+     Three balls (the match table is three-cushion only): the red and the other cue ball, three cushions before the second of them. */
+  function freeResult() {
+    const c = lastShot.cue; if (c !== 0 && c !== 3) return null;
+    const three = tbl === 'big', r = duelJudge(engine.events, c, 3 - c, three), ok = !r.foul && r.reds === 2 && (!three || r.cushions >= 3);
+    return { three, ok, cushions: r.cushions, hit: r.reds, text: !three ? '' : ok ? `3쿠션 득점 · 수구 쿠션 ${r.cushions}회` : r.reds === 2 ? `무득점 · 쿠션 ${r.cushions}회 (두 번째 공 전에 3회 필요)` : r.reds === 1 ? `무득점 · 공 하나만 맞음 · 수구 쿠션 ${r.cushions}회` : '무득점 · 헛침' };
+  }
+  function freeFace() { const f = freeResult(); if (f) setFace(f.ok ? 'score' : 'fail'); }
   const gameMin = () => Math.floor(gameMs / 60000);
   const feeText = () => (gameMin() * FEE10 / 10).toLocaleString('ko-KR') + '원';
   const clockText = () => { const m = gameMin(); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
@@ -1917,6 +2066,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   /* Four-ball opening: reds on the centre line 2 and 6 points from the left, the breaker's ball just below
      the near red, the other cue ball 7 points along (positions given by the table's owner). */
   function duelBreak(first, three) {   // first: true when the yellow ball breaks
+    if (three && tbl === 'big') {   // three-cushion on the match table: the other cue ball on the head spot, the red on the foot spot, the breaker on the head string 182.5 mm to the side
+      const pos = [], y = H / 2; pos[first ? 0 : 3] = { x: W / 4, y }; pos[first ? 3 : 0] = { x: W / 4, y: y + 182.5 }; pos[1] = { x: 3 * W / 4, y }; pos[2] = { x: -999, y: -999, off: true }; return pos;
+    }
     const P = W / 8, pos = []; pos[first ? 3 : 0] = { x: 2 * P, y: 2.37 * P };
     if (three) { pos[first ? 0 : 3] = { x: 2 * P, y: 2 * P }; pos[1] = { x: 6 * P, y: 2 * P }; pos[2] = { x: -999, y: -999, off: true }; }   // three balls: breaker beside the other cue ball, the red 6 points along
     else { pos[first ? 0 : 3] = { x: 7 * P, y: 2 * P }; pos[1] = { x: 2 * P, y: 2 * P }; pos[2] = { x: 6 * P, y: 2 * P }; }
@@ -2091,12 +2243,12 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (net) netResult(code, r.cushions);
     duelTail(text, code);
   }
-  const freeState = () => ({ positions: snapshot(), cfg: { ...store.classic }, spin: { ...store.spin }, kind, tipA, tipB, cue, angle: angleDeg, power: powerPct });
+  const freeState = () => ({ positions: snapshot(), cfg: { ...store.classic }, spin: { ...store.spin }, kind, tipA, tipB, cue, angle: angleDeg, power: powerPct, table: tbl });
   /* handi: the four-ball handicap (target = a tenth of it), or with three balls the target itself. */
   const duelPlayer = (i, handi, three) => ({ ball: i % 2 ? 3 : 0, handi, target: three ? handi : handi / 10, score: 0, cush: 0, innings: 0, run: 0, best: 0, fouls: 0, rank: 0, out: false });
   function duelTable(positions) {
     verdict = null; history = []; lastShot = null; armed = false; cancelAnimationFrame(raf); releaseWake(); hideTrail = false; clearTimeout(trailTimer); $('cheer').hidden = true;
-    kind = 'spin'; store.spin = { ...DEFAULTS.spin }; cfg = store.spin;
+    kind = 'spin'; store.spin = { ...DEFAULTS.spin }; cfg = store.spin; setTable(duel && duel.big ? 'big' : 'mid');
     engine = make(positions, { ...cfg }); state = 'ready';
   }
   function startDuel() {
@@ -2112,14 +2264,14 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const first = pick >= 0 ? pick : mode === 'two' ? (duelSet.first === 2 ? (Math.random() < .5 ? 0 : 1) : duelSet.first ? 1 : 0) : net ? Math.floor(Math.random() * count) : 0;
     const ps = Array.from({ length: count }, (_, i) => duelPlayer(i, hs[i], three));
     if (mode === 'team') { const own = ps.map(q => q.target); ps.forEach((q, i) => { q.target = own[i] + own[(i + 2) % 4]; }); }
-    duel = { mode, p: ps, turn: first, cue: mode === 'three' ? 0 : ps[first].ball, miss: !!duelSet.miss, fin: duelSet.fin, three, limit: duelSet.limit, heat, over: false, winner: -1, inning: false, last: '' };   // heat: the table heater as the one who starts the match (online: the host) has it
+    duel = { mode, p: ps, turn: first, cue: mode === 'three' ? 0 : ps[first].ball, miss: !!duelSet.miss, fin: duelSet.fin, three, big: three && !!duelSet.big, limit: duelSet.limit, heat, over: false, winner: -1, inning: false, last: '' };   // big: three-cushion on the match table   // heat: the table heater as the one who starts the match (online: the host) has it
     if (net && net.left) { duel.p.forEach((q, k) => { if (net.left[net.ids[k]]) q.out = true; }); if (!active(duel.p[duel.turn])) duelNext(); }
-    duelTable(duelBreak(duel.cue === 3, duel.three)); powerPct = 45;
+    setTable(duel.big ? 'big' : 'mid'); duelTable(duelBreak(duel.cue === 3, duel.three)); powerPct = 45;
     if (net) { clearTimeout(net.starting); net.starting = 0; net.g = 1 + Math.floor(Math.random() * 1e9); net.seq = 0; net.stage = 'play'; net.result = null; net.wait = false; net.rps = null; }
     duelAim(); $('duelBox').hidden = true; duelForm = false; resetClock(); armTurn(); faceKey = 'idle'; dry = [0, 0, 0, 0]; lastTurn = null; sfx('start'); say(line('start'), 2600); saveDuel();
     if (net) netSendState();
     turnFlash();
-    const title = `${duel.three ? '3구' : '4구'} ${MODE_NAME[mode]} 대결 시작`;
+    const title = `${duel.three ? (duel.big ? '대대 3구' : '3구') : '4구'} ${MODE_NAME[mode]} 대결 시작`;
     setReport(title, `${who(duel.turn)} 초구 · ` + (mode === 'team' ? [0, 1].map(t => `${teamName(t)}(${who(t)}·${who(t + 2)}) ${duel.p[t].target}점`) : duel.p.map((q, i) => `${who(i)} ${q.target}점`)).join(' · ') + ` · ${duel.three ? '3쿠션만 득점' : `마무리 쿠션 ${duel.fin}개`}${mode === 'three' ? ' · 수구는 차례마다 번갈아' : ''}${duel.limit ? ` · 턴 ${duel.limit}초` : ''} · 회전 물리(베타)${net ? ' · 온라인' : ''}`);
     toast(`${title} · ${who(duel.turn)} 초구`, 3600); render();
   }
@@ -2129,13 +2281,13 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     if (!duel) { $('duelBox').hidden = true; render(); return; }
     cancelAnimationFrame(raf); releaseWake(); netRemote = false; hideTrail = false; clearTimeout(trailTimer); turnEnd = 0; siren(0); $('cheer').hidden = true; $('turnPic').hidden = true; $('say').classList.add('off'); faceKey = 'idle'; resetClock();
     duel = null; armed = false; history = []; lastShot = null; clearTimeout(quitArm); quitArm = 0; saveDuel();
-    store.classic = { ...keep.cfg }; store.spin = { ...keep.spin }; kind = keep.kind; cfg = store[kind]; tipA = keep.tipA; tipB = keep.tipB;
+    store.classic = { ...keep.cfg }; store.spin = { ...keep.spin }; kind = keep.kind; cfg = store[kind]; tipA = keep.tipA; tipB = keep.tipB; setTable(keep.table || 'mid');
     engine = make(keep.positions, { ...cfg }); state = 'ready'; selected = cue = keep.cue; angleDeg = keep.angle; powerPct = keep.power; keep = null;
     $('duelBox').hidden = true; setReport('자유 연습', '대결을 마치고 이전 배치로 돌아왔습니다.'); toast('자유 연습으로 돌아왔습니다.'); render();
   }
   /* The setup form's values for a match that came from storage or from the other phone. */
-  const setFrom = d => { const own = d.p.map(q => q.handi), fill = old => old.map((v, i) => (i < own.length ? own[i] : v)); return { ...duelSet, mode: d.mode, h: d.three ? duelSet.h : fill(duelSet.h), t3: d.three ? fill(duelSet.t3) : duelSet.t3, first: 0, miss: d.miss, fin: d.fin, three: d.three, limit: d.limit }; };
-  const okPos = (p, three) => Array.isArray(p) && p.length === 4 && p.every((b, i) => b && (three && i === 2 ? b.off === true : !b.off && Number.isFinite(b.x) && Number.isFinite(b.y) && b.x >= R - .001 && b.x <= W - R + .001 && b.y >= R - .001 && b.y <= H - R + .001 && p.every((o, j) => j <= i || o.off || Math.hypot(o.x - b.x, o.y - b.y) >= D - .001)));
+  const setFrom = d => { const own = d.p.map(q => q.handi), fill = old => old.map((v, i) => (i < own.length ? own[i] : v)); return { ...duelSet, mode: d.mode, h: d.three ? duelSet.h : fill(duelSet.h), t3: d.three ? fill(duelSet.t3) : duelSet.t3, first: 0, miss: d.miss, fin: d.fin, three: d.three, big: !!d.big, limit: d.limit }; };
+  const okPos = (p, three, big) => { const t = TABLES[big ? 'big' : 'mid'], W = t.W, H = t.H, D = t.D, R = D / 2; return Array.isArray(p) && p.length === 4 && p.every((b, i) => b && (three && i === 2 ? b.off === true : !b.off && Number.isFinite(b.x) && Number.isFinite(b.y) && b.x >= R - .001 && b.x <= W - R + .001 && b.y >= R - .001 && b.y <= H - R + .001 && p.every((o, j) => j <= i || o.off || Math.hypot(o.x - b.x, o.y - b.y) >= D - .001))); };   // checked against the table the match is played on
   /* A checked copy of a stored or received scoreboard, or null. Text never comes from outside. */
   function readDuel(d) {
     const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
@@ -2148,14 +2300,14 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       return { ball: i % 2 ? 3 : 0, handi: q.handi, target: tg, score: Math.min(src.score, tg), cush: !three && int(src.cush, 0, fin) && src.score >= tg ? src.cush : 0, innings: q.innings, run: q.run, best: q.best, fouls: q.fouls, rank: mode === 'three' && int(q.rank, 1, count) ? q.rank : 0, out: !!q.out }; });
     const over = !!d.over && int(d.winner, 0, count - 1);
     if (!over && !active(ps[d.turn])) return null;
-    return { mode, p: ps, turn: d.turn, cue: mode === 'three' ? (d.cue === 3 ? 3 : 0) : ps[d.turn].ball, miss: !!d.miss, fin, three, limit: LIMITS.includes(d.limit) ? d.limit : 0, heat: d.heat !== false, over, winner: over ? d.winner : -1, inning: !!d.inning, last: '' };
+    return { mode, p: ps, turn: d.turn, cue: mode === 'three' ? (d.cue === 3 ? 3 : 0) : ps[d.turn].ball, miss: !!d.miss, fin, three, big: three && !!d.big, limit: LIMITS.includes(d.limit) ? d.limit : 0, heat: d.heat !== false, over, winner: over ? d.winner : -1, inning: !!d.inning, last: '' };
   }
   /* Bring back a match that was in progress when the app was closed. */
   function loadDuel() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch (error) { s = null; }
     const d = s && s.v === 1 ? readDuel(s.duel) : null;
-    if (!d || !okPos(s.positions, d.three)) return;
+    if (!d || !okPos(s.positions, d.three, d.big)) return;
     keep = freeState(); duel = d;
     duelSet = setFrom(d);
     duelTable(s.positions.map(b => (b.off ? { x: -999, y: -999, off: true } : { x: b.x, y: b.y }))); if (Number.isFinite(s.power)) powerPct = clamp(Math.round(s.power), 1, 100);
@@ -2259,11 +2411,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   function netWake() { const n = net; if (!n) return; if (state === 'paused') pause(); if (!n.ws || n.ws.readyState > 1) { n.fails = 0; netOpen(); } else if (n.stage === 'play') netSend({ t: 'sync', g: n.g, seq: n.seq }); }
   const chkOf = d => d.p.map(p => p.score + ':' + p.cush + (p.rank ? 'r' + p.rank : '') + (p.out ? 'x' : '')).join(',') + '/' + d.turn + (d.mode === 'three' ? 'c' + d.cue : '') + '/' + (d.over ? 1 : 0), netChk = () => chkOf(duel);
   const netPos = () => engine.balls.map(b => (b.off ? null : [b.x, b.y]));
-  const readPos = (v, three) => { const p = Array.isArray(v) && v.length === 4 && v.every((q, i) => (three && i === 2 ? q === null : Array.isArray(q) && q.length === 2)) ? v.map(q => (q ? { x: q[0], y: q[1] } : { x: -999, y: -999, off: true })) : null; return p && okPos(p, three) ? p : null; };
+  const readPos = (v, three, big) => { const p = Array.isArray(v) && v.length === 4 && v.every((q, i) => (three && i === 2 ? q === null : Array.isArray(q) && q.length === 2)) ? v.map(q => (q ? { x: q[0], y: q[1] } : { x: -999, y: -999, off: true })) : null; return p && okPos(p, three, big) ? p : null; };
   function netSendState() {
     const n = net; if (!n || !duel || n.stage !== 'play') return;
     if (busy()) { n.owe = true; return; }
-    netSend({ t: 'state', g: n.g, seq: n.seq, ids: n.ids, nm: n.names, d: { mode: duel.mode, cue: duel.cue, p: duel.p.map(p => ({ handi: p.handi, score: p.score, cush: p.cush, innings: p.innings, run: p.run, best: p.best, fouls: p.fouls, rank: p.rank, out: p.out })), turn: duel.turn, miss: duel.miss, fin: duel.fin, three: duel.three, limit: duel.limit, heat: duel.heat !== false, over: duel.over, winner: duel.winner, inning: duel.inning }, pos: netPos() });
+    netSend({ t: 'state', g: n.g, seq: n.seq, ids: n.ids, nm: n.names, d: { mode: duel.mode, cue: duel.cue, p: duel.p.map(p => ({ handi: p.handi, score: p.score, cush: p.cush, innings: p.innings, run: p.run, best: p.best, fouls: p.fouls, rank: p.rank, out: p.out })), turn: duel.turn, miss: duel.miss, fin: duel.fin, three: duel.three, big: !!duel.big, limit: duel.limit, heat: duel.heat !== false, over: duel.over, winner: duel.winner, inning: duel.inning }, pos: netPos() });
   }
   function netShot() { const n = net; n.result = null; netSend({ t: 'shot', g: n.g, seq: n.seq, pos: lastShot.positions.map(b => (b.off ? null : [b.x, b.y])), a: lastShot.angle, p: lastShot.power, ta: lastShot.tipA, tb: lastShot.tipB }); }
   function netResult(code, cushions) { const n = net; netSend({ t: 'result', g: n.g, seq: n.seq, code, c: cushions, pos: netPos(), chk: netChk() }); n.seq++; }
@@ -2285,7 +2437,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   }
   const readNames = (nm, count) => Array.from({ length: count }, (_, k) => (k === net.me ? myName : cleanName(Array.isArray(nm) ? nm[k] : '') || `${k + 1}P`));
   function netApplyState(m) {
-    const n = net, d = readDuel(m.d), pos = d ? readPos(m.pos, d.three) : null;
+    const n = net, d = readDuel(m.d), pos = d ? readPos(m.pos, d.three, d.big) : null;
     if (!d || !pos || !Number.isInteger(m.g) || m.g < 1 || !Number.isInteger(m.seq) || m.seq < 0) return;
     if (n.role === 'guest') { const r = readRoster(m.ids, n.ids[0] || m.i); if (!r || r.ids.length !== d.p.length) return; n.ids = r.ids; n.me = r.me; n.peer = r.ids[0]; }
     else if (n.ids.length !== d.p.length) return;
@@ -2313,7 +2465,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   /* Host: tell everyone who is in the room and what will be played. */
   function netRoom() {
     const n = net; if (!n || n.role !== 'host') return;
-    netSend({ t: 'room', ids: n.ids, nm: n.names, h: n.hs.map(x => x.h), t3: n.hs.map(x => x.t3), mode: duelSet.mode, three: !!duelSet.three, fin: duelSet.fin, miss: !!duelSet.miss, lim: duelSet.limit, ht: heat ? 1 : 0 });
+    netSend({ t: 'room', ids: n.ids, nm: n.names, h: n.hs.map(x => x.h), t3: n.hs.map(x => x.t3), mode: duelSet.mode, three: !!duelSet.three, fin: duelSet.fin, miss: !!duelSet.miss, lim: duelSet.limit, ht: heat ? 1 : 0, bg: duelSet.three && duelSet.big ? 1 : 0 });
   }
   /* The room's handicaps by seat for the game chosen, and whether a two-player room is level (only then rock-paper-scissors). */
   const netHs = () => net.hs.map((x, k) => { const own = net.role === 'host' && k === 0 ? { h: duelSet.h[0], t3: duelSet.t3[0] } : x; return duelSet.three ? own.t3 : own.h; });
@@ -2372,7 +2524,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       const r = readRoster(m.ids, m.i);
       if (!r || !MODES[m.mode] || r.ids.length > MODES[m.mode] || !Array.isArray(m.h) || !Array.isArray(m.t3) || m.h.length !== r.ids.length || m.t3.length !== r.ids.length || !m.h.every(v => HANDI.includes(v)) || !m.t3.every(v => Number.isInteger(v) && v >= 1 && v <= 50)) return;
       n.peer = m.i; n.ids = r.ids; n.me = r.me; n.need = MODES[m.mode]; n.names = readNames(m.nm, r.ids.length); n.hs = r.ids.map((_, k) => ({ h: m.h[k], t3: m.t3[k] })); r.ids.forEach(id => { if (!n.seen[id]) n.seen[id] = Date.now(); }); n.seen[m.i] = Date.now(); n.gone = false;
-      duelSet.mode = m.mode; duelSet.three = !!m.three; duelSet.fin = [1, 2, 3].includes(m.fin) ? m.fin : 2; duelSet.miss = !!m.miss; duelSet.limit = LIMITS.includes(m.lim) ? m.lim : 0; n.heat = m.ht !== 0;
+      duelSet.mode = m.mode; duelSet.three = !!m.three; duelSet.fin = [1, 2, 3].includes(m.fin) ? m.fin : 2; duelSet.miss = !!m.miss; duelSet.limit = LIMITS.includes(m.lim) ? m.lim : 0; n.heat = m.ht !== 0; duelSet.big = m.bg === 1;
       if (n.stage === 'joining') { n.stage = 'lobby'; duelForm = false; $('duelBox').hidden = false; }
       netPicSeen(m);
       if (!$('duelBox').hidden) renderDuelBox(); requestRender();
@@ -2383,7 +2535,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       n.peer = m.i; if (n.ids.length !== 2) n.ids = [m.i, n.id]; n.need = 2; n.seen[m.i] = Date.now(); n.gone = false; netPicSeen(m);
       const base = Math.floor(m.r / 100) * 100;
       if (busy() || (n.base || 0) >= base) return;
-      n.base = base; n.ties = 0; n.rps = rpsFresh(base); n.stage = 'rps'; n.names = [cleanName(m.nm[0]) || '방장', myName]; n.hs = [{ h: m.h[0], t3: m.t3[0] }, { h: m.h[1], t3: m.t3[1] }]; duelSet.mode = 'two'; duelSet.h[0] = m.h[0]; duelSet.h[1] = m.h[1]; duelSet.t3[0] = m.t3[0]; duelSet.t3[1] = m.t3[1]; duelSet.limit = LIMITS.includes(m.lim) ? m.lim : 0; duelSet.miss = !!m.miss; duelSet.fin = [1, 2, 3].includes(m.fin) ? m.fin : 2; duelSet.three = !!m.three; n.heat = m.ht !== 0;
+      n.base = base; n.ties = 0; n.rps = rpsFresh(base); n.stage = 'rps'; n.names = [cleanName(m.nm[0]) || '방장', myName]; n.hs = [{ h: m.h[0], t3: m.t3[0] }, { h: m.h[1], t3: m.t3[1] }]; duelSet.mode = 'two'; duelSet.h[0] = m.h[0]; duelSet.h[1] = m.h[1]; duelSet.t3[0] = m.t3[0]; duelSet.t3[1] = m.t3[1]; duelSet.limit = LIMITS.includes(m.lim) ? m.lim : 0; duelSet.miss = !!m.miss; duelSet.fin = [1, 2, 3].includes(m.fin) ? m.fin : 2; duelSet.three = !!m.three; n.heat = m.ht !== 0; duelSet.big = m.bg === 1;
       duelForm = false; renderDuelBox(); $('duelBox').hidden = false; render();
       return;
     }
@@ -2410,7 +2562,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     else if (m.t === 'shot') {
       if (!same || !theirs || busy() || netRemote) return;
       if (m.seq > n.seq) { netSend({ t: 'sync', g: n.g, seq: n.seq }); return; }
-      const pos = readPos(m.pos, duel.three);
+      const pos = readPos(m.pos, duel.three, duel.big);
       if (m.seq !== n.seq || !pos || ![m.a, m.p, m.ta, m.tb].every(Number.isFinite) || Math.hypot(m.ta, m.tb) > 3.0001) return;
       engine = make(pos, { ...cfg }); state = 'ready'; selected = cue = duelCue(); mode = 'shot';
       angleDeg = wrap(m.a); powerPct = clamp(Math.round(m.p), 1, 100); tipA = Math.round(m.ta * 2) / 2; tipB = Math.round(m.tb * 2) / 2;
@@ -2419,7 +2571,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       // normally from the shooter; the host may also pass the turn of a shooter who has gone silent past the time limit
       const proxy = live && from === 0 && m.by === 1 && m.code === 'time' && !busy() && !netRemote;
       if (!same || m.seq !== n.seq || !(theirs || proxy)) return;
-      const pos = readPos(m.pos, duel.three);
+      const pos = readPos(m.pos, duel.three, duel.big);
       if (!pos || !OUTCOMES.includes(m.code) || !Number.isInteger(m.c) || m.c < 0 || m.c > 999 || typeof m.chk !== 'string' || m.chk.length > 90) return;
       n.result = { code: m.code, c: m.c, pos, chk: m.chk };
       if (!busy() && !netRemote) netSettle();
@@ -2440,7 +2592,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   }
   function netRpsResend() {
     const n = net, r = n && n.rps; if (!r) return;
-    if (n.role === 'host') netSend({ t: 'rs', r: n.base, nm: n.names, h: [duelSet.h[0], n.hs[1].h], t3: [duelSet.t3[0], n.hs[1].t3], lim: duelSet.limit, miss: !!duelSet.miss, fin: duelSet.fin, three: !!duelSet.three, ht: heat ? 1 : 0 });
+    if (n.role === 'host') netSend({ t: 'rs', r: n.base, nm: n.names, h: [duelSet.h[0], n.hs[1].h], t3: [duelSet.t3[0], n.hs[1].t3], lim: duelSet.limit, miss: !!duelSet.miss, fin: duelSet.fin, three: !!duelSet.three, ht: heat ? 1 : 0, bg: duelSet.three && duelSet.big ? 1 : 0 });
     if (r.commit) netSend({ t: 'rc', r: r.r, c: r.commit });
     if (r.sent) netSend({ t: 'rv', r: r.r, k: r.my, n: r.nonce });
   }
@@ -2496,14 +2648,14 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const quit = `<button data-act="quit">${net ? '방 나가기' : '대결 끝내기'}</button>`;
     if (net && net.stage === 'rps') {
       const r = net.rps || rpsFresh(0), d = r.done;
-      const game = (duelSet.three ? `3구(3쿠션) ${net.hs[0].t3}점 : ${net.hs[1].t3}점` : `4구 · 마무리 쿠션 ${duelSet.fin}개`) + (duelSet.limit ? ` · 턴 ${duelSet.limit}초` : ' · 턴 무제한');
+      const game = (duelSet.three ? `3구(3쿠션${duelSet.big ? ' · 대대' : ''}) ${net.hs[0].t3}점 : ${net.hs[1].t3}점` : `4구 · 마무리 쿠션 ${duelSet.fin}개`) + (duelSet.limit ? ` · 턴 ${duelSet.limit}초` : ' · 턴 무제한');
       const vs = `<div class="vs">${[0, 1].map(k => `<span><i class="pp big s${k}${k ? ' b1' : ''}"></i>${esc(who(k))}${k === net.me ? '(나)' : ''}</span>`).join('<em>VS</em>')}</div>`;
       const status = d ? `나 ${RPS[d.a]} · 상대 ${RPS[d.b]} → ${d.winner === net.me ? '내가' : '상대가'} 먼저 칩니다. 곧 시작합니다.` : r.my == null ? '하나를 고르세요. 둘 다 고르면 동시에 공개됩니다.' : r.their ? '공개하는 중…' : `내 선택 ${RPS[r.my]} · 상대가 고르는 중…`;
       box.innerHTML = `<h2>가위바위보 <small>동급이라 이기면 초구 · ${game}</small></h2>${vs}<div class="rps">${RPS.map((t, k) => `<button data-act="rps${k}"${r.my == null && !d ? '' : ' disabled'} aria-pressed="${r.my === k}">${t}</button>`).join('')}</div><p class="rules">${status}${net.ties ? ` (비김 ${net.ties}회)` : ''} · ${netStatus()}</p><div class="duelbtns">${quit}</div>`;
       return;
     }
     if (net && net.stage !== 'play') {
-      const full = net.ids.length >= net.need, desc = `${MODE_NAME[duelSet.mode]} · ${duelSet.three ? '3구(3쿠션)' : `4구 · 마무리 쿠션 ${duelSet.fin}개 · 헛침 감점 ${duelSet.miss ? '−1' : '없음'}`}${duelSet.limit ? ` · 턴 ${duelSet.limit}초` : ' · 턴 무제한'} · 온돌 ${(net.role === 'host' ? heat : net.heat !== false) ? '켬' : '끔'}`;
+      const full = net.ids.length >= net.need, desc = `${MODE_NAME[duelSet.mode]} · ${duelSet.three ? `3구(3쿠션) · ${duelSet.big ? '대대' : '중대'}` : `4구 · 마무리 쿠션 ${duelSet.fin}개 · 헛침 감점 ${duelSet.miss ? '−1' : '없음'}`}${duelSet.limit ? ` · 턴 ${duelSet.limit}초` : ' · 턴 무제한'} · 온돌 ${(net.role === 'host' ? heat : net.heat !== false) ? '켬' : '끔'}`;
       const low = full ? lowSeats(duelSet.mode, netHs()) : [];
       const seats = Array.from({ length: net.need }, (_, k) => `<b class="${k < net.ids.length ? 'on' : ''}">${k < net.ids.length && picOf(k) ? `<i class="pp big s${k}${k % 2 ? ' b1' : ''}"></i>` : ''}${duelSet.mode === 'team' ? ['A1', 'B1', 'A2', 'B2'][k] + ' ' : ''}${k < net.ids.length ? esc(who(k)) + (k === net.me ? '(나)' : '') + ' · ' + (duelSet.three ? net.hs[k].t3 + '점' : net.hs[k].h) : '기다리는 중…'}</b>`).join('');
       const head = net.role === 'host' ? '방을 만들었습니다' : net.stage === 'joining' ? `방 ${net.code}에 들어가는 중` : `방 ${net.code}`;
@@ -2513,7 +2665,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     }
     if (live) {
       const d = duel, line = i => { const q = d.p[i]; return `<b class="${d.turn === i ? 'on' : ''}">${picOf(i) ? `<i class="pp sm nb s${i}"></i>` : ''}${d.turn === i ? '▶ ' : ''}${esc(who(i))}${net && net.me === i ? '(나)' : ''} ${d.mode === 'three' ? '' : ' · ' + meta[q.ball].name}${d.three ? '' : ` (${q.handi})`}${q.out ? ' · 나감' : q.rank ? ` · ${q.rank}등` : ''}</b><strong>${duelCount(q)}</strong><strong>${q.innings}</strong><strong>${duelAvg(i)}</strong><strong>${q.best}</strong><strong>${q.fouls}</strong>`; };
-      box.innerHTML = `<h2>대결 진행 중 <small>${net ? `온라인 · 방 ${net.code} · ${netStatus()}` : '회전 물리(베타)'}</small></h2><div class="score live"><span>${d.three ? '3구' : '4구'} ${MODE_NAME[d.mode]}${d.limit ? ` · ${d.limit}초` : ''} · 온돌 ${d.heat !== false ? '켬' : '끔'}</span><span>${d.three ? '점수' : '점수 / 쿠션'}</span><span>이닝</span><span>Avg</span><span>최다 연속</span><span>감점</span>${d.p.map((q, i) => line(i)).join('')}</div><p class="rules">${esc(d.last || '아직 친 샷이 없습니다.')}</p><div class="duelbtns">${quit}${net && net.role === 'guest' ? '' : '<button data-act="new">새 대결</button>'}<button data-act="close" class="ok">계속하기</button></div>`;
+      box.innerHTML = `<h2>대결 진행 중 <small>${net ? `온라인 · 방 ${net.code} · ${netStatus()}` : '회전 물리(베타)'}</small></h2><div class="score live"><span>${d.three ? (d.big ? '3구 대대' : '3구') : '4구'} ${MODE_NAME[d.mode]}${d.limit ? ` · ${d.limit}초` : ''} · 온돌 ${d.heat !== false ? '켬' : '끔'}</span><span>${d.three ? '점수' : '점수 / 쿠션'}</span><span>이닝</span><span>Avg</span><span>최다 연속</span><span>감점</span>${d.p.map((q, i) => line(i)).join('')}</div><p class="rules">${esc(d.last || '아직 친 샷이 없습니다.')}</p><div class="duelbtns">${quit}${net && net.role === 'guest' ? '' : '<button data-act="new">새 대결</button>'}<button data-act="close" class="ok">계속하기</button></div>`;
       return;
     }
     const mode = net ? 'host' : duelMode;
@@ -2525,7 +2677,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     const three = !!duelSet.three, rule = `<p class="rules">${three ? '수구가 쿠션 3번 이상 맞은 뒤 두 번째 공을 맞히면 1점 · 감점 없음' : `수지÷10점 → 쓰리쿠션 ${duelSet.fin}개로 마무리`}${duelSet.limit ? ' · 시간 초과는 턴 넘김' : ''}</p>`;
     const name = `<div class="duelrow"><b>내 이름</b><input id="nameIn" class="namein" maxlength="10" value="${esc(myName)}" placeholder="10자 이내" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button data-act="pic" class="picbtn pp nb${myPic ? ' mine' : ''}" aria-label="내 프로필 사진 넣기">${myPic ? '' : '📷'}</button></div>`;
     const miss = `<div class="seg2"><button data-act="miss1" aria-pressed="${!!duelSet.miss}">헛침 감점 −1</button><button data-act="miss0" aria-pressed="${!duelSet.miss}">헛침 감점 없음</button></div>`;
-    const game = `<div class="seg2"><button data-act="game4" aria-pressed="${!duelSet.three}">4구</button><button data-act="game3" aria-pressed="${!!duelSet.three}">3구</button></div>`;
+    const game = `<div class="seg2 three"><button data-act="game4" aria-pressed="${!duelSet.three}">4구</button><button data-act="game3" aria-pressed="${!!duelSet.three && !duelSet.big}">3구 중대</button><button data-act="game3b" aria-pressed="${!!duelSet.three && !!duelSet.big}">3구 대대</button></div>`;
     const fin = `<div class="seg2 three">${[1, 2, 3].map(k => `<button data-act="fin${k}" aria-pressed="${duelSet.fin === k}">쿠션 ${k}개</button>`).join('')}</div>`;
     const lowNow = lowSeats(duelSet.mode, three ? duelSet.t3 : duelSet.h);   // the lower handicap breaks; the choice below is only for level players
     const first = lowNow.length === 1 ? `<p class="rules">초구: 수지가 낮은 ${seat(lowNow[0]).split(' · ')[0]}가 먼저 칩니다.</p>` : `<div class="seg2 three"><button data-act="first0" aria-pressed="${duelSet.first === 0}">1P 초구</button><button data-act="first1" aria-pressed="${duelSet.first === 1}">2P 초구</button><button data-act="first2" aria-pressed="${duelSet.first === 2}">무작위</button></div>`;
@@ -2575,7 +2727,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     else if (act === 'lim-' || act === 'lim+') { duelSet.limit = LIMITS[clamp(LIMITS.indexOf(duelSet.limit) + (act === 'lim+' ? 1 : -1), 0, LIMITS.length - 1)]; renderDuelBox(); }
     else if (/^first[012]$/.test(act)) { duelSet.first = +act.slice(-1); renderDuelBox(); }
     else if (/^rps[012]$/.test(act)) netRpsPick(+act.slice(-1));
-    else if (act === 'game4' || act === 'game3') { duelSet.three = act === 'game3'; renderDuelBox(); }
+    else if (act === 'game4' || act === 'game3' || act === 'game3b') { duelSet.three = act !== 'game4'; duelSet.big = act === 'game3b'; renderDuelBox(); }
     else if (/^fin[123]$/.test(act)) { duelSet.fin = +act.slice(-1); renderDuelBox(); }
     else if (act === 'recclear') { if (recAsk) { records = []; saveRecords(); recAsk = false; } else recAsk = true; renderDuelBox(); }
     else if (act === 'miss0' || act === 'miss1') { duelSet.miss = act === 'miss1'; renderDuelBox(); }
@@ -2670,24 +2822,26 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
   function save() {
     if (busy() || (mission && state !== 'ready')) return;
-    try { const free = (mission || duel) ? keep : { positions: snapshot(), cue, angle: angleDeg, power: powerPct, cfg: store.classic, spin: store.spin, kind, tipA, tipB };
-      localStorage.setItem(KEY, JSON.stringify({ v: 1, sv: 2, dv: 2, positions: free.positions, cue: free.cue, angle: free.angle, power: free.power, cfg: free.cfg, spin: free.spin, kind: free.kind, tip: [free.tipA, free.tipB], view, stepMm })); } catch (error) { /* storage may be unavailable */ }
+    try { const free = (mission || duel) ? keep : { positions: snapshot(), cue, angle: angleDeg, power: powerPct, cfg: store.classic, spin: store.spin, kind, tipA, tipB, table: tbl };
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, sv: 2, dv: 3, kv: 1, positions: free.positions, cue: free.cue, angle: free.angle, power: free.power, cfg: free.cfg, spin: free.spin, kind: free.kind, tip: [free.tipA, free.tipB], tb: free.table === 'big' ? 'big' : 'mid', view, stepMm })); } catch (error) { /* storage may be unavailable */ }
   }
   function restore() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (error) { saved = null; }
-    if (!saved || saved.v !== 1) return;
+    if (!saved || saved.v !== 1) { engine = make(snapshot(), { ...cfg }); return; }   // first start: the default (spin) engine on the opening layout
+    const big = saved.tb === 'big'; setTable(big ? 'big' : 'mid');
     const p = saved.positions;
-    const okPositions = Array.isArray(p) && p.length === 4 && p.every((b, i) => b && Number.isFinite(b.x) && Number.isFinite(b.y) && b.x >= R - .001 && b.x <= W - R + .001 && b.y >= R - .001 && b.y <= H - R + .001 && p.every((o, j) => j <= i || Math.hypot(o.x - b.x, o.y - b.y) >= D - .001));
-    if (okPositions) engine.setPositions(p);
+    const okPositions = okPos(p, big, big);   // the large table is played with three balls (red 2 off the table)
+    let start = okPositions ? p.map(b => (b.off ? { x: -999, y: -999, off: true } : { x: b.x, y: b.y })) : big ? duelBreak(false, true) : snapshot();
     if (cueable(saved.cue)) selected = cue = saved.cue;
     if (Number.isFinite(saved.angle)) angleDeg = wrap(saved.angle);
     if (Number.isFinite(saved.power)) powerPct = clamp(Math.round(saved.power), 1, 100);
     for (const [which, from] of [['classic', saved.cfg], ['spin', saved.sv === 2 ? saved.spin : null]]) for (const [k, spec] of Object.entries(PHYS[which])) if (from && Number.isFinite(from[k])) store[which][k] = +clamp(from[k], spec.min, spec.max).toFixed(spec.dp);
-    if (saved.dv !== 2) { if (store.classic.ballRestitution === .96) store.classic.ballRestitution = DEFAULTS.classic.ballRestitution; if (store.spin.ballRestitution === .95) store.spin.ballRestitution = DEFAULTS.spin.ballRestitution; }   // settings saved before 4.7 that still held the old default move to the new one; a value the player chose stays
-    if (saved.kind === 'spin') kind = 'spin';
+    { const was = saved.dv === 3 ? [] : saved.dv === 2 ? [.65, .65] : [.96, .95];   // ball elasticity still at an earlier version's default (4.7: 0.65, before: 0.96 / 0.95) moves to today's; a value the player chose stays
+      if (store.classic.ballRestitution === was[0]) store.classic.ballRestitution = DEFAULTS.classic.ballRestitution; if (store.spin.ballRestitution === was[1]) store.spin.ballRestitution = DEFAULTS.spin.ballRestitution; }
+    kind = saved.kind === 'classic' && saved.kv === 1 ? 'classic' : 'spin';   // classic only where the player chose it since 4.11; a 'classic' saved before that was just the old default
     if (Array.isArray(saved.tip) && saved.tip.every(v => Number.isFinite(v) && Math.abs(v * 2 - Math.round(v * 2)) < 1e-9) && Math.hypot(saved.tip[0], saved.tip[1]) <= MAX_TIPS + 1e-9) [tipA, tipB] = saved.tip;
-    cfg = store[kind]; engine = make(snapshot(), { ...cfg });
+    cfg = store[kind]; engine = make(start, { ...cfg });
     for (const k of Object.keys(view)) if (saved.view && typeof saved.view[k] === 'boolean') view[k] = saved.view[k];
     if ([1, 5, 10].includes(saved.stepMm)) stepMm = saved.stepMm;
   }
@@ -2718,9 +2872,25 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   $('applyUpdate').onclick = applyUpdate;
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastCheck > 60000) checkUpdate(false); });
   if (UPDATES) setTimeout(() => checkUpdate(false), 4000); else $('checkUpdate').hidden = true;
-  $('appVersion').textContent = `버전 ${VERSION} · ${BUILD}`; $('verTag').textContent = 'v' + VERSION.replace('mobile ', '');
-  restore(); loadProg(); loadIdentity(); loadDuel(); layout(); render();
-  if (!prog.guide) $('guide').hidden = false;
+  $('appVersion').textContent = `버전 ${VERSION} · ${BUILD}`; $('verTag').textContent = 'v' + VERSION.replace('mobile ', '') + (tbl === 'big' ? ' · 대대' : '');
+  setTable('mid', true); restore(); loadProg(); loadIdentity(); loadDuel(); layout(); render();
+  /* What is new, shown once to someone who used an earlier version (a first-time user gets the guide instead).
+     At each release: rewrite NEWS.items and raise NEWS.n, so everyone who has the app sees the notice once more. */
+  const NEWS = { n: 2, items: [
+    '<em>포켓볼</em>이 생겼습니다. 오른쪽 위 도우미 그림 → 🎱 포켓볼. 자유 연습과 8볼 대결(2인, 한 기기)을 할 수 있습니다.',
+    '<em>대대</em> 연습의 득점 판정이 3쿠션 기준으로 바뀌었습니다.',
+    '기본 물리가 <em>회전 물리</em>입니다. 위쪽 <em>당점</em> 버튼으로 밀어치기·끌어치기·좌우 회전을 정합니다. 클래식(무회전)은 메뉴 → 물리 설정.',
+    '세기 눈금을 고쳤습니다. 세기 100으로 돌려 치면 <em>약 1바퀴 반</em>입니다.'] }, NWKEY = 'jun-carom-news-v1';
+  let newsDue = false;
+  try {
+    const seen = +localStorage.getItem(NWKEY) || 0, returning = localStorage.getItem(KEY) !== null || prog.guide > 0;
+    if (!returning) localStorage.setItem(NWKEY, String(NEWS.n));                    // first start: nothing is news
+    else if (seen < NEWS.n) { newsDue = true; if (!seen && prog.guide === 1) { prog.guide = 2; saveProg(); } }   // from before 4.11: the guide was closed for good there
+  } catch (error) { /* no storage: no notice */ }
+  $('newsVer').textContent = 'v' + VERSION.replace('mobile ', ''); $('newsList').innerHTML = NEWS.items.map(t => `<li>${t}</li>`).join('');
+  const newsClose = () => { $('news').hidden = true; try { localStorage.setItem(NWKEY, String(NEWS.n)); } catch (error) { /* shown again next time */ } };
+  $('newsClose').onclick = newsClose; $('newsGuide').onclick = () => { newsClose(); guideOpen(); };
+  if (newsDue) $('news').hidden = false; else if (prog.guide !== 2) guideOpen();
   setTimeout(() => $('toast').classList.add('off'), 4000);
   showFace(); showClock(); setInterval(tick, 250);
   /*__SW__*/
@@ -2728,11 +2898,14 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     get engine() { return engine; }, get state() { return state; }, get angle() { return angleDeg; }, get power() { return powerPct; }, get armed() { return armed; },
     get prediction() { return predict(); }, get lastShot() { return lastShot; }, get scale() { return scale; }, get mission() { return mission; }, get verdict() { return verdict; },
     get progress() { return prog; }, get level() { return levelOf(); }, missions: MISSIONS,
-    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0) => { duelSet = { ...duelSet, mode: 'two', first, miss, fin, three, limit }; if (three) { duelSet.t3[0] = h1; duelSet.t3[1] = h2; } else { duelSet.h[0] = h1; duelSet.h[1] = h2; } startDuel(); }, startDuelN: (mode, hs, o = {}) => { duelSet = { ...duelSet, mode, first: 0, miss: o.miss !== false, fin: o.fin || 2, three: !!o.three, limit: o.limit || 0 }; hs.forEach((v, i) => { if (o.three) duelSet.t3[i] = v; else duelSet.h[i] = v; }); startDuel(); }, get cueNow() { return duel ? duelCue() : cue; }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2, thick: f.thick, spread: f.spread, gather: !!f.gather })) }; }, get solving() { return solving; }, sayNow: (w, ms) => say(w, ms), get helper() { return { id: helper.id, name: helper.name, n: HELPERS.length, faces: Object.keys(FACES), situations: Object.keys(VOICE) }; }, setHelper, nextHelper, get gather() { return gatherOn; }, setGather, get photo() { return photo && { open: !$('photoBox').hidden, auto: photo.auto, quad: photo.quad, view: photo.view, flip: photo.flip, scale: photo.scale, size: [photo.img.width, photo.img.height], cam: photo.found.cam, balls: (photo.found.balls || []).map(b => ({ kind: b.kind, ix: b.ix, iy: b.iy, x: b.x, y: b.y, d: b.d })) }; }, voiceTest: { suspend: () => actx && actx.suspend(), breakClip: id => { const c = Object.values(CLIP).find(q => q.id === id); if (c) { c.buf = null; c.bad = true; c.el = null; } return !!c; }, lines: () => LINES }, duelOutcome: (code, c = 0) => { if (!duel || net || busy() || duel.over) return null; const text = duelApply(code, c); duelTail(text, code); return lastTurn; }, get lastTurn() { return lastTurn; }, lineKeys: () => Object.keys(LINES), get voiceClips() { const all = Object.values(CLIP); return { n: all.length, keys: Object.keys(VOICE), decoded: all.filter(c => c.buf).map(c => [c.id, +c.buf.duration.toFixed(2)]), bad: all.filter(c => c.bad).map(c => c.id) }; }, line, get sound() { return { on: soundOn, ctx: actx ? actx.state : 'none', voice: voice ? voice.name : '', ...sfxLog }; }, setSound, sfxProbe: async (name, v = 1) => { audio(); const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new AC(1, 66150, 44100), keepOut = aout, keepNoise = anoise; aout = o.createGain(); aout.gain.value = 0.85; aout.connect(o.destination); anoise = o.createBuffer(1, 22050, 44100); const nz = anoise.getChannelData(0); for (let k = 0; k < nz.length; k++) nz[k] = Math.random() * 2 - 1; SFX[name](o, 0.01, v); aout = keepOut; anoise = keepNoise; const buf = (await o.startRendering()).getChannelData(0); let peak = 0, sum = 0, last = 0, zc = 0; for (let k = 0; k < buf.length; k++) { const x = Math.abs(buf[k]); if (x > peak) peak = x; sum += x * x; if (x > 0.003) last = k; if (k && (buf[k] >= 0) !== (buf[k - 1] >= 0) && x > 0.003) zc++; } return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / (last + 1)).toFixed(3), ms: Math.round(last / 44.1) - 10, hz: Math.round(zc / 2 / Math.max(last / 44100, 0.001)) }; }, get ansRuns() { return ansCache ? [].concat(...[...ansCache.runs.entries()].map(([id, rs]) => rs.map(r => ({ tag: id.split('/')[0], ...r })))) : []; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0, mode = 'two') => { duelSet.mode = mode; if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
+    startMission: id => startMission(MISSIONS.find(m => m.id === id)), exitMission, get faceKey() { return faceKey; }, get freeResult() { return freeResult(); }, get duel() { return duel; }, startDuel: (h1, h2, first = 0, miss = true, fin = 2, three = false, limit = 0, big = false) => { duelSet = { ...duelSet, mode: 'two', first, miss, fin, three, big: !!big, limit }; if (three) { duelSet.t3[0] = h1; duelSet.t3[1] = h2; } else { duelSet.h[0] = h1; duelSet.h[1] = h2; } startDuel(); }, startDuelN: (mode, hs, o = {}) => { duelSet = { ...duelSet, mode, first: 0, miss: o.miss !== false, fin: o.fin || 2, three: !!o.three, big: !!o.big, limit: o.limit || 0 }; hs.forEach((v, i) => { if (o.three) duelSet.t3[i] = v; else duelSet.h[i] = v; }); startDuel(); }, get cueNow() { return duel ? duelCue() : cue; }, get face() { return $('face').dataset.k; }, faces: FACES, get say() { return $('say').classList.contains('off') ? '' : $('say').textContent; }, get clock() { return [Math.floor(gameMs / 1000), $('gameTime').textContent, $('gameFee').textContent]; }, setClock: sec => { gameMs = sec * 1000; }, get turnLeft() { return turnLeft(); }, get siren() { return [sirenN, !$('siren').hidden, $('sirenNum').textContent]; }, get answers() { return answers && { type: answerType, at: answerAt, ms: answerMs, on: answerOn(), list: answers.map(f => ({ ang: f.ang, pw: f.pw, ta: f.ta, tb: f.tb, width: f.width, first: f.first, w1: f.w1, w2: f.w2, thick: f.thick, spread: f.spread, gather: !!f.gather })) }; }, get solving() { return solving; }, sayNow: (w, ms) => say(w, ms), get helper() { return { id: helper.id, name: helper.name, n: HELPERS.length, faces: Object.keys(FACES), situations: Object.keys(VOICE) }; }, setHelper, nextHelper, get gather() { return gatherOn; }, setGather, get photo() { return photo && { open: !$('photoBox').hidden, auto: photo.auto, quad: photo.quad, view: photo.view, flip: photo.flip, scale: photo.scale, size: [photo.img.width, photo.img.height], cam: photo.found.cam, balls: (photo.found.balls || []).map(b => ({ kind: b.kind, ix: b.ix, iy: b.iy, x: b.x, y: b.y, d: b.d })) }; }, voiceTest: { suspend: () => actx && actx.suspend(), breakClip: id => { const c = Object.values(CLIP).find(q => q.id === id); if (c) { c.buf = null; c.bad = true; c.el = null; } return !!c; }, lines: () => LINES }, duelOutcome: (code, c = 0) => { if (!duel || net || busy() || duel.over) return null; const text = duelApply(code, c); duelTail(text, code); return lastTurn; }, get lastTurn() { return lastTurn; }, lineKeys: () => Object.keys(LINES), get voiceClips() { const all = Object.values(CLIP); return { n: all.length, keys: Object.keys(VOICE), decoded: all.filter(c => c.buf).map(c => [c.id, +c.buf.duration.toFixed(2)]), bad: all.filter(c => c.bad).map(c => c.id) }; }, line, get sound() { return { on: soundOn, ctx: actx ? actx.state : 'none', voice: voice ? voice.name : '', ...sfxLog }; }, setSound, sfxProbe: async (name, v = 1) => { audio(); const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new AC(1, 66150, 44100), keepOut = aout, keepNoise = anoise; aout = o.createGain(); aout.gain.value = 0.85; aout.connect(o.destination); anoise = o.createBuffer(1, 22050, 44100); const nz = anoise.getChannelData(0); for (let k = 0; k < nz.length; k++) nz[k] = Math.random() * 2 - 1; SFX[name](o, 0.01, v); aout = keepOut; anoise = keepNoise; const buf = (await o.startRendering()).getChannelData(0); let peak = 0, sum = 0, last = 0, zc = 0; for (let k = 0; k < buf.length; k++) { const x = Math.abs(buf[k]); if (x > peak) peak = x; sum += x * x; if (x > 0.003) last = k; if (k && (buf[k] >= 0) !== (buf[k - 1] >= 0) && x > 0.003) zc++; } return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / (last + 1)).toFixed(3), ms: Math.round(last / 44.1) - 10, hz: Math.round(zc / 2 / Math.max(last / 44100, 0.001)) }; }, get ansRuns() { return ansCache ? [].concat(...[...ansCache.runs.entries()].map(([id, rs]) => rs.map(r => ({ tag: id.split('/')[0], ...r })))) : []; }, setBalls: ps => { if (mission || duel || busy()) return; engine = make(ps, { ...cfg }); state = 'ready'; verdict = null; lastShot = null; render(); }, rush: ms => { turnEnd = Date.now() + ms; }, setFormLimit: v => { duelSet.limit = v; }, exitDuel, get net() { return net && { names: net.names, role: net.role, me: net.me, code: net.code, up: net.up, stage: net.stage, seq: net.seq, g: net.g, peer: net.peer, alive: netAlive(), mine: netMine(), wait: net.wait, relay: net.relay }; }, netHost: (h = 150, miss = true, name = '방장', fin = 2, three = false, limit = 0, mode = 'two', big = false) => { duelSet.mode = mode; duelSet.big = !!big; if (three) duelSet.t3[0] = h; else duelSet.h[0] = h; duelSet.limit = limit; duelSet.miss = miss; duelSet.fin = fin; duelSet.three = three; myName = cleanName(name); netHost(); }, netJoin: (code, h = 150, name = '손님', t3 = 10) => { joinCode = String(code); duelSet.h[1] = h; duelSet.t3[1] = t3; myName = cleanName(name); netJoin(); }, rps: k => netRpsPick(k), get rpsState() { return net && net.rps && { r: net.rps.r, my: net.rps.my, done: net.rps.done, ties: net.ties }; }, get names() { return net && net.names; }, get records() { return records; }, get myName() { return myName; }, netDropSocket: () => { if (net && net.ws) net.ws.close(); }, setKind, get kind() { return kind; }, get tip() { return [tipA, tipB]; }, setTip: (a, b) => { tipA = a; tipB = b; render(); }, get cfg() { return cfg; }, setAim: (a, p) => { angleDeg = wrap(a); powerPct = p; render(); }, shoot: () => startShot(),
     netFake: text => netMessage(text), get netId() { return net && net.id; }, get netIds() { return net && net.ids; },
+    get table() { return { tbl, W, H, D, K, TIP }; }, setTable: t => { if (busy() || mission || duel) return false; if (t !== tbl) switchTable(); return true; },
     get duelSet() { return duelSet; }, get heat() { return heat; }, get heatOn() { return heatOn(); }, setHeat, lowSeats, get myPic() { return myPic; }, setMyPic, picLoad, get pics() { return net ? net.ids.map((id, k) => picOf(k).length) : []; }, get inning() { return duel ? duelInning() : 0; }, avg: i => duelAvg(i),
     finishNow() { if (state !== 'running') return; cancelAnimationFrame(raf); try { let n = 0; while (engine.moving() && n++ < 40000) engine.step(DT); } catch (error) { /* reported by finish */ } finish(); }
   };
 })();
 </script>
+<script id="pool-ui">
+/*__POOL_UI__*/</script>
 </body></html>

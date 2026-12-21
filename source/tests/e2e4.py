@@ -7,7 +7,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8771), functools.partial(Qui
 errors = []; res = {}; log = []
 S = lambda pg, expr: pg.evaluate(expr)
 FIND = r'''()=>{window.__find=(wants)=>{const c=__carom,d=c.duel,me=d.p[d.turn].ball,opp=d.p[1-d.turn].ball,pos=c.engine.balls.map(b=>({x:b.x,y:b.y}));
- for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
+ for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,CaromSpinPhysics.speedOf(p),{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);
   let foul=false,cush=0;const reds=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===me&&reds.length<2)cush++;continue}if(ev.i!==me&&ev.j!==me)continue;const o=ev.i===me?ev.j:ev.i;if(o===opp)foul=true;else if(!reds.includes(o))reds.push(o)}
   const k=foul?'foul':reds.length===0?'miss':reds.length===1?'one':cush>=3?'three':'score';if(wants.includes(k))return [a,p,k]}return null}}'''
 ST = "()=>{const d=__carom.duel;return d?{turn:d.turn,over:d.over,winner:d.winner,s:d.p.map(p=>p.score),inn:d.p.map(p=>p.innings),best:d.p.map(p=>p.best),fouls:d.p.map(p=>p.fouls),last:d.last,cue:__carom.lastShot?__carom.lastShot.cue:null}:null}"
@@ -19,7 +19,7 @@ def play(pg, wants):
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = c.new_page()
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto('http://localhost:8771/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose'); pg.screenshot(path='/home/claude/tests/60_home.png')
+    pg.goto('http://localhost:8771/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose')); pg.screenshot(path='/home/claude/tests/60_home.png')
     res['version'] = pg.inner_text('#appVersion') if pg.locator('#appVersion').count() else ''
     free = S(pg, "()=>({kind:__carom.kind,pos:__carom.engine.balls.map(b=>[b.x,b.y])})")
     pg.click('#duelBtn'); pg.wait_for_timeout(100); pg.screenshot(path='/home/claude/tests/61_duel_setup.png')

@@ -12,7 +12,7 @@ with sync_playwright() as p:
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, has_touch=True, is_mobile=True)
     pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errors.append(str(e)))
     S = pg.evaluate
-    pg.goto('http://localhost:8923/index.html'); pg.wait_for_timeout(500); pg.click('#guideClose')
+    pg.goto('http://localhost:8923/index.html'); pg.wait_for_timeout(500); (pg.check('#guideNever'), pg.click('#guideClose'))
     s0 = S(SND); res['start_state'] = [s0['on'], pg.inner_text('#soundBtn'), pg.is_visible('#soundBtn'), S("()=>{const st=document.querySelector('.strip');return st.scrollWidth<=st.clientWidth}")]
     # a shot shown in real time: one cue sound, then clacks and thumps as they happen
     S("()=>{__carom.setAim(20,70);__carom.shoot()}"); pg.wait_for_timeout(300); mid = S(SND)
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     a0 = S(SND); S("()=>__carom.startDuel(1,1,0,true,2,true,10)"); pg.wait_for_timeout(300); a1 = S(SND); res['duel_start'] = [a1['start'] - a0['start'], a1['spoken'][-1:]]
     S("()=>__carom.rush(3300)"); pg.wait_for_timeout(3900); a2 = S(SND); res['countdown'] = {'ticks': a2['tick'] - a1['tick'], 'spoken': a2['spoken'][len(a1['spoken']):]}
     assert a2['tick'] - a1['tick'] >= 3
-    S(r'''()=>{const c=__carom,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off})),me=c.cueNow;for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,150+(CaromSpinPhysics.MAX_SPEED-150)*p/100,{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);let cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===me&&hit.length<2)cush++;continue}if(ev.i!==me&&ev.j!==me)continue;const o=ev.i===me?ev.j:ev.i;if(!hit.includes(o))hit.push(o)}if(hit.length===2&&cush>=3){c.setAim(a,p);c.shoot();c.finishNow();return}}}''')
+    S(r'''()=>{const c=__carom,pos=c.engine.balls.map(b=>({x:b.x,y:b.y,off:b.off})),me=c.cueNow;for(const p of [45,70,30,90,100,60,20])for(let a=0;a<360;a+=1.5){const e=new CaromSpinPhysics(pos,{...c.cfg});e.record=()=>{};e.launch(me,a,CaromSpinPhysics.speedOf(p),{a:0,b:0});let n=0;while(e.moving()&&n++<40000)e.step(1/240);let cush=0;const hit=[];for(const ev of e.events){if(ev.type==='wall'){if(ev.i===me&&hit.length<2)cush++;continue}if(ev.i!==me&&ev.j!==me)continue;const o=ev.i===me?ev.j:ev.i;if(!hit.includes(o))hit.push(o)}if(hit.length===2&&cush>=3){c.setAim(a,p);c.shoot();c.finishNow();return}}}''')
     pg.wait_for_timeout(500); a3 = S(SND); res['win'] = [S("()=>__carom.duel.over"), a3['win'] - a2['win'], a3['spoken'][-1:]]
     assert S("()=>__carom.duel.over") and a3['win'] - a2['win'] == 1 and ('승리' in a3['spoken'][-1] or a3['spoken'][-1].startswith('win_'))
     # every sound renders without clipping

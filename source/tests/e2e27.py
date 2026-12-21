@@ -16,7 +16,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     def page(w, h):
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True); c.add_init_script("window.__caromRelays=['ws://127.0.0.1:8932/mqtt']")
-        pg = c.new_page(); pg.goto('http://localhost:8931/index.html'); pg.wait_for_function("()=>window.__carom"); pg.wait_for_timeout(300); pg.click('#guideClose'); return pg
+        pg = c.new_page(); pg.goto('http://localhost:8931/index.html'); pg.wait_for_function("()=>window.__carom"); pg.wait_for_timeout(300); (pg.check('#guideNever'), pg.click('#guideClose')); return pg
     pic = None
     for (w, h) in [(667, 375), (740, 360), (844, 390), (932, 430)]:
         A = page(w, h); B = page(w, h)

@@ -18,6 +18,10 @@ spin = (ROOT / 'src' / 'spin-engine.js').read_text(encoding='utf-8')            
 # 당구대 사진에서 공 위치를 읽는 모듈
 assert base.count('/*__PHOTO_CORE__*/') == 1
 base = base.replace('/*__PHOTO_CORE__*/', (ROOT / 'src' / 'photo-core.js').read_text(encoding='utf-8'))
+assert base.count('/*__POOL_CORE__*/') == 1
+base = base.replace('/*__POOL_CORE__*/', (ROOT / 'src' / 'pool-core.js').read_text(encoding='utf-8'))   # 포켓볼: 포켓 물리와 8볼 규칙
+assert base.count('/*__POOL_UI__*/') == 1
+base = base.replace('/*__POOL_UI__*/', (ROOT / 'src' / 'pool-ui.js').read_text(encoding='utf-8'))   # 포켓볼 화면
 assert base.count('/*__SPIN_ENGINE__*/') == 1
 base = base.replace('/*__SPIN_ENGINE__*/', spin)
 missions = json.loads((ROOT / 'missions' / 'missions.json').read_text(encoding='utf-8'))

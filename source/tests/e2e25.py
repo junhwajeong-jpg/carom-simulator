@@ -29,7 +29,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, **({'user_agent': ua} if ua else {}))
         if init: c.add_init_script(init)
         pg = c.new_page(); pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and '404' not in m.text else None); pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.goto(f'http://localhost:{port}/index.html'); pg.wait_for_timeout(400); pg.click('#guideClose'); pg.wait_for_timeout(150); return c, pg
+        pg.goto(f'http://localhost:{port}/index.html'); pg.wait_for_timeout(400); (pg.check('#guideNever'), pg.click('#guideClose')); pg.wait_for_timeout(150); return c, pg
     # --- tablet, opened as an installed app, upright: the page keeps the height the browser reports ---
     mm = "const mm=window.matchMedia.bind(window);window.matchMedia=q=>q.includes('display-mode: standalone')?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:mm(q);"
     scr = lambda w, h: f"Object.defineProperty(screen,'width',{{get:()=>{w}}});Object.defineProperty(screen,'height',{{get:()=>{h}}});"
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     assert not pg.locator('#photoBtn').count()   # the placement bar no longer carries a photo button
     pg.click('#face'); pg.wait_for_timeout(150)
     res['errand'] = {'shown': pg.is_visible('#errand'), 'title': pg.inner_text('#errandTitle'), 'items': S("()=>[...document.querySelectorAll('.errgrid button')].filter(b=>!b.hidden).map(b=>b.textContent)"), 'camera_input': S("()=>[document.querySelector('#photoCam').getAttribute('capture'),document.querySelector('#photoCam').accept]"), 'fits': S("()=>{const r=document.querySelector('.askbox.errand').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}")}
-    assert res['errand']['shown'] and '아가씨' in res['errand']['title'] and len(res['errand']['items']) == 6 and any('온돌' in x for x in res['errand']['items']) and res['errand']['camera_input'] == ['environment', 'image/*'] and res['errand']['fits'], res['errand']
+    assert res['errand']['shown'] and '아가씨' in res['errand']['title'] and len(res['errand']['items']) == 8 and any('대대' in x for x in res['errand']['items']) and any('온돌' in x for x in res['errand']['items']) and res['errand']['camera_input'] == ['environment', 'image/*'] and res['errand']['fits'], res['errand']
     pg.screenshot(path='/home/claude/tests/251_errand.png')
     with pg.expect_file_chooser() as fc: pg.click('#erShoot')
     res['errand']['camera_opens'] = fc.value.element.get_attribute('id'); assert res['errand']['camera_opens'] == 'photoCam' and not pg.is_visible('#errand')
