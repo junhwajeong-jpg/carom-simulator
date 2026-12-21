@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="3182682e">
+<meta name="app-build" content="74dced9a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -355,6 +355,39 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .dcard{overflow:hidden}
 /* narrow phones: the photo stands for the name, and only the shooter's average is shown, in the inning chip */
 @media (max-width:760px){.rb{width:21px;height:21px;font-size:12.5px}.dcards.n3{gap:3px}.dcards.n3 .dcard{padding:0 4px;gap:3px}.dcards.n3 .dcard strong{font-size:13px}.dcards.n3 .ck{display:none}.dcards{gap:4px}.dcard{padding:0 6px;gap:5px}.dcards .nm small{display:none}.dcards .inn small{display:block}.dcard.pic .nm{display:none}.dcards>small:not(.warn){display:none}#app.duel #tipLabel{display:none}#app.duel .bar .tipbtn{padding:0 6px}}
+/* ---------- pocket billiards (its own screen over the carom table) ---------- */
+#pool{position:absolute;inset:0;z-index:9;background:var(--bg);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);padding:var(--st) var(--sr) var(--sb) var(--sl);touch-action:none;user-select:none;-webkit-user-select:none}
+#pool[hidden]{display:none}
+.pl-top{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+.pl-top button{height:36px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none}
+#plStatus{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap}
+.pl-chip{display:flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;min-width:0;color:var(--muted)}
+.pl-chip.on{border-color:var(--lime);color:var(--text);background:#d0ec9818}
+.pl-chip b{font-size:13px}
+.pl-mb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;font:700 8px/1 system-ui,sans-serif;font-style:normal;color:#111;flex:none}
+.pl-mb span{display:grid;place-items:center;width:9px;height:9px;border-radius:50%;background:#fff}
+.pl-note{color:var(--lime);font-weight:700}
+.pl-side{width:74px;display:flex;flex-direction:column;gap:6px;padding:8px 6px;background:var(--panel);min-height:0}
+.pl-side.l{border-right:1px solid var(--line)}.pl-side.r{border-left:1px solid var(--line)}
+.pl-side button{flex:1;min-height:44px;font-size:22px;padding:0}
+#plShot{flex:none;height:58px;font-size:17px;font-weight:800;background:var(--lime);color:#14200f;border-color:var(--lime)}
+#plShot.armed{background:#ffb84d;border-color:#ffb84d}
+#plCancel{flex:none;height:40px;font-size:14px}
+#plPowTxt{flex:none;text-align:center;font-size:14px;line-height:1.1}
+#plPow{flex:1;min-height:60px;width:100%;touch-action:none}
+.pl-mid{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden}
+#plSvg{display:block;touch-action:none}
+#plMsg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:92%;padding:7px 14px;border-radius:999px;background:#0b1410e6;border:1px solid #57704b;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .3s}
+#plMsg.off{opacity:0}
+.pl-box{position:absolute;inset:0;z-index:3;background:#060b09c9;display:grid;place-items:center;padding:calc(var(--st) + 8px) calc(var(--sr) + 8px) calc(var(--sb) + 8px) calc(var(--sl) + 8px)}
+.pl-box[hidden]{display:none}
+.pl-card{width:min(420px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid #57704b;border-radius:14px;padding:14px;display:grid;gap:9px}
+.pl-card h3{margin:0;font-size:16px}.pl-card p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.pl-card button{height:46px;font-size:14px}
+.pl-card button.ok{background:var(--lime);color:#14200f;border-color:var(--lime);font-weight:800}
+.pl-tiprow{display:flex;gap:10px;align-items:center}
+#plTipSvg{width:min(190px,46vh);height:min(190px,46vh);flex:none;touch-action:none}
+.pl-tipcol{display:grid;gap:8px;flex:1}
 </style>
 <style id="picCss"></style>
 </head>
@@ -544,6 +577,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
       <button id="erTable">🎱 대대 3구로</button>
       <button id="erHeat">🔥 온돌</button>
       <button id="erHelper">🔁 도우미 바꾸기</button>
+      <button id="erPool">🎱 포켓볼</button>
       <button id="erClose">닫기</button>
     </div>
     <p id="errandNote"></p>
@@ -560,6 +594,40 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     <div class="picprev"><i class="pp huge nb mine" id="picPrev"></i><p id="picNote"></p></div>
     <div class="picgrid"><button id="picShoot">📷 지금 찍기</button><button id="picAlbum">🖼 사진첩에서 고르기</button><button id="picDel">사진 지우기</button><button id="picClose">닫기</button></div>
   </div>
+</div>
+
+<div id="pool" hidden>
+  <div class="pl-top">
+    <button id="plExit">← 나가기</button>
+    <div id="plStatus"></div>
+    <button id="plTip">당점</button>
+    <button id="plMenu">☰ 메뉴</button>
+  </div>
+  <div class="pl-side l"><button id="plL" aria-label="큐대 왼쪽으로">↺</button><button id="plR" aria-label="큐대 오른쪽으로">↻</button></div>
+  <div class="pl-mid" id="plMid"><svg id="plSvg" viewBox="-150 -150 2840 1570" aria-label="포켓볼 당구대"></svg><div id="plMsg" class="off"></div></div>
+  <div class="pl-side r"><b id="plPowTxt">45</b><svg id="plPow" viewBox="0 0 44 220" preserveAspectRatio="none" aria-label="세기"><rect x="12" y="6" width="20" height="208" rx="10" fill="#0c1512" stroke="#304039"/><rect id="plPowFill" x="12" y="110" width="20" height="104" rx="10" fill="#d0ec98"/></svg><button id="plCancel" hidden>✕ 취소</button><button id="plShot">샷</button></div>
+  <div class="pl-box" id="plMenuBox" hidden><div class="pl-card">
+    <h3>🎱 포켓볼</h3>
+    <p id="plMenuNote">국제 규격 당구대(254 × 127cm)와 공(57.15mm)입니다.</p>
+    <button id="plNewDuel" class="ok">8볼 대결 (2인, 한 기기)</button>
+    <button id="plNewFree">자유 연습 (공 다시 세우기)</button>
+    <button id="plRules">8볼 규칙 보기</button>
+    <button id="plMenuClose">닫기</button>
+  </div></div>
+  <div class="pl-box" id="plRuleBox" hidden><div class="pl-card">
+    <h3>8볼 규칙 (약식)</h3>
+    <p>① 브레이크는 헤드 라인 뒤에서. 공이 들어가면 계속 칩니다. 브레이크에서 8번이 들어가면 다시 올려놓습니다.<br>② 브레이크 뒤 처음 넣은 공으로 솔리드(1~7)·스트라이프(9~15)가 정해집니다.<br>③ 내 공을 넣으면 계속, 못 넣으면 상대 차례.<br>④ 파울: 헛침 · 수구가 들어감 · 내 공이 아닌 공을 먼저 맞힘 → 상대가 수구를 원하는 곳에 놓고 칩니다(프리볼).<br>⑤ 내 공을 다 넣고 8번을 넣으면 승리. 8번을 일찍 넣거나 8번을 넣으며 파울하면 패배.<br>포켓 지정(콜)은 없습니다.</p>
+    <button id="plRuleClose" class="ok">확인</button>
+  </div></div>
+  <div class="pl-box" id="plTipBox" hidden><div class="pl-card">
+    <h3>당점</h3>
+    <div class="pl-tiprow"><svg id="plTipSvg" viewBox="-110 -110 220 220"><circle r="100" fill="#f4f1e6" stroke="#8a8a80" stroke-width="2"/><circle r="50" fill="none" stroke="#9aa39a" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M-100 0H100M0 -100V100" stroke="#b9b9ae" stroke-width="1"/><circle id="plTipDot" r="11" fill="#2a6fdb" stroke="#fff" stroke-width="2"/></svg>
+      <div class="pl-tipcol"><p id="plTipTxt">중심</p><p>공을 눌러 당점을 정합니다. 위는 밀어치기, 아래는 끌어치기, 좌우는 회전입니다. 점선 밖은 미스큐라 쓸 수 없습니다.</p><button id="plTipMid">중심으로</button><button id="plTipOk" class="ok">확인</button></div></div>
+  </div></div>
+  <div class="pl-box" id="plOverBox" hidden><div class="pl-card">
+    <h3 id="plOverTitle">🏆</h3><p id="plOverNote"></p>
+    <button id="plAgain" class="ok">한 판 더 (선공 교대)</button><button id="plOverFree">자유 연습으로</button><button id="plOverExit">나가기</button>
+  </div></div>
 </div>
 
 <div id="guide" class="overlay" hidden>
@@ -1332,6 +1400,212 @@ const PhotoTable = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = PhotoTable;
 </script>
+<script id="pool-core">/* Pocket billiards (pool) on the spin engine: a table with six pockets, and the rules of eight-ball.
+   Units as in the spin engine: mm, seconds. Ball 0 is the cue ball, balls 1-15 are the object balls by number.
+
+   Table (WPA 9 ft): playing surface 2540 x 1270 mm between the cushion noses, balls 57.15 mm.
+   Pockets are openings in the cushions: the corner mouths are CORNER mm wide (measured across the corner, between the
+   ends of the two cushions), the side mouths SIDE mm. Each cushion end is a point the ball can strike ("jaw").
+   A ball whose centre passes the line between the two ends of a mouth has dropped. Real pockets have angled, padded
+   facings and a shelf behind the mouth; this model has neither, so how balls rattle in the jaws is only approximate. */
+class PoolPhysics extends CaromSpinPhysics {
+  constructor(positions, config = {}) {
+    super(positions, { ...PoolPhysics.DEFAULTS, ...config });
+    this.width = PoolPhysics.W; this.height = PoolPhysics.H; this.radius = PoolPhysics.D / 2;
+    const W = this.width, H = this.height, a = PoolPhysics.CORNER / Math.SQRT2, s = PoolPhysics.SIDE / 2;
+    this.cornerA = a; this.sideS = s;
+    this.jaws = [[a, 0], [W / 2 - s, 0], [W / 2 + s, 0], [W - a, 0], [a, H], [W / 2 - s, H], [W / 2 + s, H], [W - a, H], [0, a], [0, H - a], [W, a], [W, H - a]];
+  }
+  setPositions(positions) { super.setPositions(positions); this.potted = []; }
+  onLongRail(x) { const W = this.width, a = this.cornerA, s = this.sideS; return (x >= a && x <= W / 2 - s) || (x >= W / 2 + s && x <= W - a); }
+  onShortRail(y) { return y >= this.cornerA && y <= this.height - this.cornerA; }
+  /* Pocket a ball's centre has dropped into: 0 1 2 along the top (left corner, side, right corner), 3 4 5 along the bottom; -1: none. */
+  pocketOf(b) {
+    const W = this.width, H = this.height, a = this.cornerA, s = this.sideS, drop = PoolPhysics.DROP;
+    if (Math.abs(b.x - W / 2) < s) { if (b.y < drop) return 1; if (b.y > H - drop) return 4; }
+    if (b.x + b.y < a) return 0; if (W - b.x + b.y < a) return 2; if (b.x + H - b.y < a) return 3; if (W - b.x + H - b.y < a) return 5;
+    if (b.x < -this.radius || b.y < -this.radius || b.x > W + this.radius || b.y > H + this.radius) return (b.y < H / 2 ? 0 : 3) + (b.x < W / 3 ? 0 : b.x < 2 * W / 3 ? 1 : 2);   // never left outside
+    return -1;
+  }
+  advance(dt) {
+    super.advance(dt);
+    this.balls.forEach((b, i) => {
+      if (b.off) return; const p = this.pocketOf(b); if (p < 0) return;
+      this.events.push({ type: 'pot', i, pocket: p, time: this.time, speed: Math.hypot(b.vx, b.vy) }); this.potted.push(i);
+      b.off = true; b.vx = 0; b.vy = 0; b.sx = 0; b.sy = 0; b.wz = 0; b.run = 0; b.kx = 0; b.ky = 0;
+    });
+  }
+  jawTime(b, J, limit) {
+    const px = b.x - J[0], py = b.y - J[1], approach = px * b.vx + py * b.vy;
+    if (approach >= -1e-7 * Math.hypot(px, py)) return null;
+    const c = px * px + py * py - this.radius * this.radius;
+    if (c <= 1e-6) return 0;
+    const v2 = b.vx * b.vx + b.vy * b.vy, disc = approach * approach - v2 * c;
+    if (disc < 0 || v2 < 1e-14) return null;
+    const t = c / (-approach + Math.sqrt(disc));
+    return t >= -1e-9 && t <= limit + 1e-9 ? Math.max(0, t) : null;
+  }
+  nextEvents(limit) {
+    let first = limit + 1; let events = [];
+    const add = (t, e) => {
+      if (t === null || !(t >= -1e-9) || t > limit + 1e-9) return;
+      t = Math.max(0, Math.min(limit, t));
+      if (t < first - 1e-9) { first = t; events = [e]; }
+      else if (Math.abs(t - first) <= 1e-9) events.push(e);
+    };
+    const r = this.radius;
+    this.balls.forEach((b, i) => {
+      if (b.off) return;
+      // a cushion is only there between the pocket mouths: where the ball would meet the cushion line decides
+      const wall = (t, axis, side) => { if (!(t >= -1e-9) || t > limit + 1e-9) return; const q = axis === 'x' ? b.y + b.vy * t : b.x + b.vx * t; if (axis === 'x' ? this.onShortRail(q) : this.onLongRail(q)) add(t, { type: 'wall', i, axis, side }); };
+      if (b.vx < -1e-7) wall((r - b.x) / b.vx, 'x', -1);
+      if (b.vx > 1e-7) wall((this.width - r - b.x) / b.vx, 'x', 1);
+      if (b.vy < -1e-7) wall((r - b.y) / b.vy, 'y', -1);
+      if (b.vy > 1e-7) wall((this.height - r - b.y) / b.vy, 'y', 1);
+      if (b.vx !== 0 || b.vy !== 0) for (let k = 0; k < this.jaws.length; k++) add(this.jawTime(b, this.jaws[k], limit), { type: 'jaw', i, k });
+      for (let j = i + 1; j < this.balls.length; j++) if (!this.balls[j].off) add(this.pairTime(b, this.balls[j], limit), { type: 'ball', i, j });
+    });
+    return events.length ? { time: first, events } : null;
+  }
+  /* The end of a cushion: the ball bounces off the point, losing more than on the cushion's face. */
+  resolveJaw(e) {
+    const b = this.balls[e.i], J = this.jaws[e.k]; let nx = b.x - J[0], ny = b.y - J[1]; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
+    const vn = b.vx * nx + b.vy * ny; if (vn >= -1e-7) return false;
+    const before = Math.hypot(b.vx, b.vy), j = -(1 + PoolPhysics.JAW) * vn; b.vx += j * nx; b.vy += j * ny; b.run = 0;
+    if (vn > -5) return true;   // only brushed it (a ball running along the cushion): not a hit worth counting
+    this.cushionHits++; this.events.push({ type: 'jaw', i: e.i, k: e.k, time: this.time, speed: before });
+    return true;
+  }
+  resolveWall(e) {
+    if (e.type === 'jaw') return this.resolveJaw(e);
+    const b = this.balls[e.i], speed = Math.hypot(b.vx, b.vy), n = this.events.length, done = super.resolveWall(e);
+    if (done && this.events.length > n) this.events[this.events.length - 1].speed = speed;
+    return done;
+  }
+  resolvePair(i, j) {
+    const a = this.balls[i], b = this.balls[j], rel = Math.hypot(a.vx - b.vx, a.vy - b.vy), n = this.events.length, done = super.resolvePair(i, j);
+    if (done && this.events.length > n) this.events[this.events.length - 1].speed = rel;
+    return done;
+  }
+  correctPositions() {
+    const r = this.radius, D = 2 * r, W = this.width, H = this.height;
+    const keep = b => {
+      if (this.onShortRail(b.y)) b.x = Math.max(r, Math.min(W - r, b.x));
+      if (this.onLongRail(b.x)) b.y = Math.max(r, Math.min(H - r, b.y));
+      for (const J of this.jaws) { const dx = b.x - J[0], dy = b.y - J[1], d = Math.hypot(dx, dy); if (d < r && d > 1e-9) { b.x = J[0] + dx / d * r; b.y = J[1] + dy / d * r; } }
+    };
+    for (let k = 0; k < 24; k++) {
+      let error = 0;
+      for (let i = 0; i < this.balls.length; i++) {
+        const a = this.balls[i]; if (a.off) continue;
+        keep(a);
+        for (let j = i + 1; j < this.balls.length; j++) {
+          const b = this.balls[j]; if (b.off) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), overlap = D - dist;
+          if (overlap <= 1e-8) continue;
+          error = Math.max(error, overlap);
+          const nx = dist > 1e-10 ? dx / dist : 1, ny = dist > 1e-10 ? dy / dist : 0;
+          a.x -= nx * overlap / 2; a.y -= ny * overlap / 2; b.x += nx * overlap / 2; b.y += ny * overlap / 2;
+        }
+      }
+      if (error < 1e-7) break;
+    }
+    for (const b of this.balls) if (!b.off) keep(b);
+  }
+  step(dt = 1 / 240) {
+    this.friction(dt / 2);
+    let remaining = dt, iterations = 0;
+    while (remaining > 1e-10) {
+      if (++iterations > 4000) { this.advance(remaining); this.time += remaining; break; }   // a packed rack makes long chains of contacts; never stall on them
+      const next = this.nextEvents(remaining);
+      if (!next) { this.advance(remaining); this.time += remaining; remaining = 0; break; }
+      this.advance(next.time); this.time += next.time; remaining -= next.time;
+      this.record(true);
+      for (const e of next.events) {
+        if (this.balls[e.i].off || (e.type === 'ball' && this.balls[e.j].off)) continue;   // dropped in this very instant
+        if (e.type === 'ball') this.resolvePair(e.i, e.j); else this.resolveWall(e);
+      }
+      this.correctPositions();
+    }
+    this.friction(dt / 2);
+    for (const b of this.balls) if (Math.hypot(b.vx, b.vy) < 1 && Math.hypot(b.vx + b.sx, b.vy + b.sy) < 2) { b.vx = 0; b.vy = 0; b.sx = 0; b.sy = 0; b.run = 0; b.kx = 0; b.ky = 0; }
+    if (!this.moving()) { for (const b of this.balls) b.wz = 0; this.record(true); }
+  }
+}
+PoolPhysics.W = 2540; PoolPhysics.H = 1270; PoolPhysics.D = 57.15;
+PoolPhysics.CORNER = 115; PoolPhysics.SIDE = 130;   // pocket mouths, mm (WPA: 114-117 and 127-130)
+PoolPhysics.DROP = 4;                               // a side pocket takes the ball once its centre is this close to the cushion line
+PoolPhysics.JAW = .45;                              // restitution off the end of a cushion
+PoolPhysics.MAX_SPEED = 7000;                       // cue-ball speed at 100 % power: a firm break
+/* Pool cloth and cushions are slower than a heated carom table; no slide limit (follow and draw act as they really do). */
+PoolPhysics.DEFAULTS = { ballRestitution: .95, cushionRestitution: .9, cushionFriction: .3, cushionGrip: .25, slideFriction: .2, rollFriction: .01, spinDecay: 6, cushionHeight: .27, slideLimit: 1e9 };   // a rolling ball square into a cushion comes back with about 55 % of its speed
+PoolPhysics.speedOf = pct => 150 + (PoolPhysics.MAX_SPEED - 150) * Math.pow(Math.max(0, Math.min(1, pct / 100)), 1.35);   // finer steps at the soft end
+PoolPhysics.HEAD = { x: PoolPhysics.W / 4, y: PoolPhysics.H / 2 }; PoolPhysics.FOOT = { x: 3 * PoolPhysics.W / 4, y: PoolPhysics.H / 2 };
+/* Eight-ball rack: apex on the foot spot, the 8 in the middle of the third row, a solid and a stripe in the two back corners. */
+PoolPhysics.rack = (random = Math.random) => {
+  const D = PoolPhysics.D + .05, dx = D * Math.sqrt(3) / 2, spots = [];
+  for (let k = 0; k < 5; k++) for (let j = 0; j <= k; j++) spots.push({ x: PoolPhysics.FOOT.x + k * dx, y: PoolPhysics.FOOT.y + (j - k / 2) * D, k, j });
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const q = Math.floor(random() * (i + 1)); [a[i], a[q]] = [a[q], a[i]]; } return a; };
+  const solids = shuffle([1, 2, 3, 4, 5, 6, 7]), stripes = shuffle([9, 10, 11, 12, 13, 14, 15]), flip = random() < .5;
+  const cornerA = (flip ? solids : stripes).pop(), cornerB = (flip ? stripes : solids).pop(), rest = shuffle(solids.concat(stripes));
+  const balls = [{ x: PoolPhysics.HEAD.x, y: PoolPhysics.HEAD.y }];
+  // no rack is perfectly tight: hair-width gaps, a little different every time, are what make each break different
+  for (const s of spots) balls[s.k === 2 && s.j === 1 ? 8 : s.k === 4 && s.j === 0 ? cornerA : s.k === 4 && s.j === 4 ? cornerB : rest.pop()] = { x: s.x + (s.k ? (random() - .5) * .1 : 0), y: s.y + (s.k ? (random() - .5) * .1 : 0) };
+  return balls;
+};
+
+/* Eight-ball, the plain rules most halls play (no called pockets):
+   - break: the table stays open; a ball down keeps the breaker at the table; the 8 down on the break is put back on the foot spot
+   - open table: the first ball legally pocketed decides the groups (solids 1-7, stripes 9-15)
+   - a turn goes on while the shooter pockets a ball of the own group without a foul
+   - fouls: cue ball pocketed, no ball hit, first ball hit is not the shooter's (on an open table: the 8) -> the other player
+     gets the cue ball in hand
+   - the 8: pocketed after all of one's group, without a foul, wins; pocketed early or with a foul, loses */
+const Pool8 = {
+  group: n => n === 8 ? 'eight' : n >= 1 && n <= 7 ? 'solid' : n >= 9 && n <= 15 ? 'stripe' : null,
+  NAME: { solid: '솔리드(1~7)', stripe: '스트라이프(9~15)' },
+  start: (first = 0) => ({ turn: first, groups: [null, null], breakShot: true, inHand: true, kitchen: true, over: false, winner: -1, shots: 0 }),
+  left: (onTable, group) => onTable.filter(n => Pool8.group(n) === group).length,
+  /* shot: { first: number of the first ball the cue ball hit (0: none), potted: numbers in order (0: cue ball), onTable: object balls on the table before the shot } */
+  judge(state, shot) {
+    const me = state.turn, other = 1 - me, s = { ...state, groups: state.groups.slice(), shots: state.shots + 1, breakShot: false, kitchen: false, inHand: false };
+    const potted = shot.potted, scratch = potted.includes(0), eight = potted.includes(8), objs = potted.filter(n => n !== 0 && n !== 8);
+    const mine = state.groups[me], onEight = !!mine && Pool8.left(shot.onTable, mine) === 0;
+    const out = { foul: '', respot8: false, text: '', keep: false, end: false };
+    if (!shot.first) out.foul = '헛침'; else if (scratch) out.foul = '수구가 들어감';
+    else if (!state.breakShot) {
+      const g = Pool8.group(shot.first);
+      if (!mine) { if (g === 'eight') out.foul = '8번을 먼저 맞힘'; }
+      else if (onEight) { if (g !== 'eight') out.foul = '8번을 먼저 맞혀야 함'; }
+      else if (g !== mine) out.foul = g === 'eight' ? '8번을 먼저 맞힘' : '상대 공을 먼저 맞힘';
+    }
+    if (eight) {
+      if (state.breakShot) { out.respot8 = true; }
+      else {
+        s.over = true; out.end = true; s.winner = !out.foul && onEight ? me : other;
+        out.text = s.winner === me ? `8번 성공 · ${me + 1}P 승리` : `8번을 ${out.foul ? '넣으며 파울(' + out.foul + ')' : '너무 일찍 넣음'} · ${other + 1}P 승리`;
+        return { state: s, out };
+      }
+    }
+    if (out.foul) { s.turn = other; s.inHand = true; out.text = `파울(${out.foul}) · ${other + 1}P 프리볼`; return { state: s, out }; }
+    if (state.breakShot) {
+      out.keep = objs.length > 0; if (!out.keep) s.turn = other;
+      out.text = (out.respot8 ? '8번은 다시 올려놓음 · ' : '') + (out.keep ? `브레이크에서 ${objs.length}개 · ${me + 1}P 계속` : `브레이크에서 들어간 공 없음 · ${other + 1}P 차례`);
+      return { state: s, out };
+    }
+    if (!mine) {
+      if (objs.length) { const g = Pool8.group(objs[0]); s.groups[me] = g; s.groups[other] = g === 'solid' ? 'stripe' : 'solid'; out.keep = true; out.text = `${me + 1}P ${Pool8.NAME[g]} · 계속`; }
+      else { s.turn = other; out.text = `들어간 공 없음 · ${other + 1}P 차례`; }
+      return { state: s, out };
+    }
+    const own = objs.filter(n => Pool8.group(n) === mine).length;
+    if (own) { out.keep = true; const left = Pool8.left(shot.onTable.filter(n => !objs.includes(n)), mine); out.text = left ? `${own}개 성공 · ${me + 1}P 계속` : `${me + 1}P 이제 8번`; }
+    else { s.turn = other; out.text = (objs.length ? '상대 공만 들어감' : '들어간 공 없음') + ` · ${other + 1}P 차례`; }
+    return { state: s, out };
+  }
+};
+globalThis.PoolPhysics = PoolPhysics; globalThis.Pool8 = Pool8;
+</script>
 <script id="mission-core">/* Mission rules, shared by the generator (Node) and the app.
    Balls: 0 white (cue), 1 red ①, 2 red ②, 3 yellow (opponent's cue ball).
    Rails: top/bottom are the long rails (장), left/right the short rails (단). */
@@ -1467,7 +1741,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.12', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 4.13', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   /* Two tables, both 2:1 and in real millimetres: the middle table this app was built on (four-ball balls, 65.5 mm) and the
      international match table (2.84 x 1.42 m inside the cushion noses, three-cushion balls 61.5 mm). The frame is drawn once at
      the middle table's size; on the large table everything measured in millimetres (balls, cue, paths, spots) is drawn at
@@ -1951,7 +2225,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (busy()) return; const ok = photoOK(), next = HELPERS[(HELPERS.indexOf(helper) + 1) % HELPERS.length];
     $('errandTitle').textContent = `${helper.name}에게 시키기`;
     for (const id of ['erShoot', 'erAlbum', 'erBreak']) $(id).disabled = !ok;
-    $('erTable').textContent = tbl === 'big' ? '🎱 중대 4구로' : '🎱 대대 3구로'; $('erTable').disabled = !ok;
+    $('erTable').textContent = tbl === 'big' ? '🎱 중대 4구로' : '🎱 대대 3구로'; $('erTable').disabled = !ok; $('erPool').disabled = !!(mission || duel);
     $('erHeat').textContent = duel ? `🔥 온돌 ${heatOn() ? '켜짐' : '꺼짐'}` : mission ? '🔥 온돌 켜짐' : heat ? '🔥 온돌 끄기' : '🔥 온돌 켜기'; $('erHeat').disabled = !!(mission || duel);
     $('erFix').hidden = !lastPhoto; $('erFix').disabled = !ok; $('erHelper').hidden = HELPERS.length < 2; $('erHelper').textContent = `🔁 도우미 바꾸기 → ${next.name}`;
     $('errandNote').textContent = ok ? (tbl === 'big' ? '지금 대대(3구)입니다. 사진을 찍으면 공을 그대로 놓고 3구 정답까지 보여 줍니다. 온돌을 끄면 공이 80%만 구릅니다.' : `사진을 찍으면 공을 그대로 놓고 4구 정답(${gatherOn ? '모아치기' : '쉬운 길'})까지 바로 보여 줍니다. 온돌을 끄면 공이 80%만 구릅니다.`) : duel ? `사진·초구 배치·온돌은 연습 모드에서만 바꿉니다. 이 대결의 온돌은 ${net ? '방장이 정한 대로 ' : ''}${heatOn() ? '켜져' : '꺼져'} 있습니다.` : '사진·초구 배치·온돌은 연습 모드에서만 바꿉니다. 미션은 항상 온돌을 켠 상태입니다.';
@@ -2259,6 +2533,8 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   $('erShoot').onclick = () => photoFrom('photoCam', true); $('erAlbum').onclick = () => photoFrom('photoFile', true); $('erBreak').onclick = breakLayout; $('erFix').onclick = photoReopen;
   $('erHeat').onclick = () => { errandClose(); setHeat(!heat); };
   $('erTable').onclick = switchTable;
+  window.__poolBridge = { sfx };   // the pool screen borrows the hall's sounds
+  $('erPool').onclick = () => { errandClose(); if (window.PoolUI) window.PoolUI.open(); };
   $('erHelper').onclick = () => { errandClose(); nextHelper(); }; $('erClose').onclick = errandClose; $('errand').addEventListener('pointerdown', e => { if (e.target === $('errand')) errandClose(); });
   $('photoCancel').onclick = photoClose; $('photoApply').onclick = photoApply;
   $('photoFlip').onclick = () => { if (photo) { photo.flip = !photo.flip; photoFind(); photoDraw(); } };
@@ -3660,11 +3936,11 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   setTable('mid', true); restore(); loadProg(); loadIdentity(); loadDuel(); layout(); render();
   /* What is new, shown once to someone who used an earlier version (a first-time user gets the guide instead).
      At each release: rewrite NEWS.items and raise NEWS.n, so everyone who has the app sees the notice once more. */
-  const NEWS = { n: 1, items: [
-    '기본 물리가 <em>회전 물리</em>로 바뀌었습니다. 위쪽 <em>당점</em> 버튼으로 밀어치기·끌어치기·좌우 회전을 정합니다. 클래식(무회전)은 메뉴 → 물리 설정에서 고릅니다.',
-    '세기 눈금을 고쳤습니다. 세기 100으로 돌려 치면 <em>약 1바퀴 반</em>입니다(전에는 2바퀴). 약한 샷은 거의 그대로입니다.',
-    '<em>대대 3구</em>: 오른쪽 위 도우미 그림 → 🎱 대대 3구로.',
-    '온라인 대결은 서로 <em>같은 버전</em>이어야 합니다. 상대도 업데이트했는지 확인하세요.'] }, NWKEY = 'jun-carom-news-v1';
+  const NEWS = { n: 2, items: [
+    '<em>포켓볼</em>이 생겼습니다. 오른쪽 위 도우미 그림 → 🎱 포켓볼. 자유 연습과 8볼 대결(2인, 한 기기)을 할 수 있습니다.',
+    '<em>대대</em> 연습의 득점 판정이 3쿠션 기준으로 바뀌었습니다.',
+    '기본 물리가 <em>회전 물리</em>입니다. 위쪽 <em>당점</em> 버튼으로 밀어치기·끌어치기·좌우 회전을 정합니다. 클래식(무회전)은 메뉴 → 물리 설정.',
+    '세기 눈금을 고쳤습니다. 세기 100으로 돌려 치면 <em>약 1바퀴 반</em>입니다.'] }, NWKEY = 'jun-carom-news-v1';
   let newsDue = false;
   try {
     const seen = +localStorage.getItem(NWKEY) || 0, returning = localStorage.getItem(KEY) !== null || prog.guide > 0;
@@ -3687,6 +3963,212 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     get table() { return { tbl, W, H, D, K, TIP }; }, setTable: t => { if (busy() || mission || duel) return false; if (t !== tbl) switchTable(); return true; },
     get duelSet() { return duelSet; }, get heat() { return heat; }, get heatOn() { return heatOn(); }, setHeat, lowSeats, get myPic() { return myPic; }, setMyPic, picLoad, get pics() { return net ? net.ids.map((id, k) => picOf(k).length) : []; }, get inning() { return duel ? duelInning() : 0; }, avg: i => duelAvg(i),
     finishNow() { if (state !== 'running') return; cancelAnimationFrame(raf); try { let n = 0; while (engine.moving() && n++ < 40000) engine.step(DT); } catch (error) { /* reported by finish */ } finish(); }
+  };
+})();
+</script>
+<script id="pool-ui">
+/* Pocket billiards screen: free practice and eight-ball for two players on one phone.
+   Its own screen and controls (the carom code is built around four balls); physics and rules are in pool-core.js.
+   Controls follow the carom table: drag the table to turn the cue, ↺ ↻ for 0.1°, the bar for power, 샷 → drag → let go. */
+(() => {
+  const $ = id => document.getElementById(id), P = PoolPhysics, W = P.W, H = P.H, D = P.D, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
+  const COLORS = ['#f6f3e8', '#f2c114', '#2460c9', '#d3272c', '#6b2f95', '#ef7d16', '#1f8a4d', '#7b2222', '#151515'];
+  const colorOf = n => n === 0 ? COLORS[0] : n === 8 ? COLORS[8] : COLORS[n > 8 ? n - 8 : n], striped = n => n > 8;
+  const svg = $('plSvg'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const el = (name, attrs = {}, parent = svg) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+  let built = false, nodes = [], aimPath, objPath, ghost, cueG, handRing;
+  let pos = null, engine = null, mode = 'free', game = null, state = 'aim';   // aim | armed | running | over
+  let angle = 0, power = 45, tip = { a: 0, b: 0 }, raf = 0, prevT = null, acc = 0, seen = 0, before = null, breakNext = 0, msgTimer = 0, drag = null, hold = 0, pv = null;
+
+  function build() {
+    if (built) return; built = true;
+    const a = P.CORNER / Math.SQRT2, s = P.SIDE / 2, C = 52;
+    el('rect', { x: -150, y: -150, width: W + 300, height: H + 300, rx: 70, fill: '#4b3020' });
+    el('rect', { x: -138, y: -138, width: W + 276, height: H + 276, rx: 60, fill: 'none', stroke: '#6b4630', 'stroke-width': 6 });
+    el('rect', { x: -C, y: -C, width: W + 2 * C, height: H + 2 * C, rx: 26, fill: '#080a0a' });
+    el('rect', { x: 0, y: 0, width: W, height: H, fill: '#1c77ab' });
+    // cushions: a strip of cloth between each pair of pocket mouths, cut back at an angle towards the pocket
+    const strip = pts => el('polygon', { points: pts.map(p => p.join(',')).join(' '), fill: '#165f8b', stroke: '#124e73', 'stroke-width': 2 });
+    for (const [y, o] of [[0, -C], [H, H + C]]) { strip([[a, y], [W / 2 - s, y], [W / 2 - s + 14, o], [a - 34, o]]); strip([[W / 2 + s, y], [W - a, y], [W - a + 34, o], [W / 2 + s - 14, o]]); }
+    for (const [x, o] of [[0, -C], [W, W + C]]) strip([[x, a], [x, H - a], [o, H - a + 34], [o, a - 34]]);
+    for (const [x, y] of [[0, 0], [W, 0], [0, H], [W, H]]) el('circle', { cx: x + (x ? 14 : -14), cy: y + (y ? 14 : -14), r: 62, fill: '#050606' });
+    for (const y of [0, H]) el('circle', { cx: W / 2, cy: y + (y ? 40 : -40), r: 58, fill: '#050606' });
+    for (let k = 1; k < 8; k++) if (k !== 4) for (const y of [-100, H + 100]) el('circle', { cx: W * k / 8, cy: y, r: 9, fill: '#e9dfc8' });
+    for (let k = 1; k < 4; k++) for (const x of [-100, W + 100]) el('circle', { cx: x, cy: H * k / 4, r: 9, fill: '#e9dfc8' });
+    el('path', { d: `M${W / 4} 0V${H}`, stroke: '#ffffff22', 'stroke-width': 3 });
+    el('circle', { cx: P.FOOT.x, cy: P.FOOT.y, r: 7, fill: '#ffffff55' }); el('circle', { cx: P.HEAD.x, cy: P.HEAD.y, r: 7, fill: '#ffffff33' });
+    const defs = el('defs'); el('circle', { r: R }, el('clipPath', { id: 'plClip' }, defs));
+    aimPath = el('path', { fill: 'none', stroke: '#ffffffd0', 'stroke-width': 5, 'stroke-dasharray': '18 14', 'stroke-linecap': 'round' });
+    objPath = el('path', { fill: 'none', stroke: '#ffe27a', 'stroke-width': 5, 'stroke-linecap': 'round' });
+    ghost = el('circle', { r: R, fill: 'none', stroke: '#ffffffd0', 'stroke-width': 4 });
+    handRing = el('circle', { r: R + 16, fill: 'none', stroke: '#d0ec98', 'stroke-width': 5, 'stroke-dasharray': '14 10' });
+    for (let n = 0; n < 16; n++) {
+      const g = el('g'); el('circle', { r: R, fill: striped(n) ? '#f6f3e8' : colorOf(n), stroke: '#00000055', 'stroke-width': 1.5 }, g);
+      if (striped(n)) el('rect', { x: -R, y: -R * .56, width: D, height: R * 1.12, fill: colorOf(n), 'clip-path': 'url(#plClip)' }, g);
+      if (n) { el('circle', { r: R * .47, fill: '#fff' }, g); el('text', { y: R * .2, 'text-anchor': 'middle', 'font-size': R * .58, 'font-weight': 800, 'font-family': 'system-ui,sans-serif', fill: '#111' }, g).textContent = n; }
+      else el('circle', { r: 3.5, fill: '#c62828' }, g);
+      el('circle', { r: R * .42, cx: -R * .32, cy: -R * .36, fill: '#ffffff30' }, g);
+      nodes.push(g);
+    }
+    cueG = el('g'); el('line', { x1: R + 26, y1: 0, x2: R + 1380, y2: 0, stroke: '#c9a26a', 'stroke-width': 17, 'stroke-linecap': 'round' }, cueG);
+    el('line', { x1: R + 900, y1: 0, x2: R + 1380, y2: 0, stroke: '#3a2a22', 'stroke-width': 20, 'stroke-linecap': 'round' }, cueG); el('line', { x1: R + 12, y1: 0, x2: R + 40, y2: 0, stroke: '#e9eef2', 'stroke-width': 13 }, cueG);
+    el('line', { x1: R + 6, y1: 0, x2: R + 14, y2: 0, stroke: '#3d7fd6', 'stroke-width': 13 }, cueG);
+  }
+  /* The screen is one landscape surface that the app turns by 90° on a phone held upright: map a touch into the node's own box. */
+  function loc(e, node) {
+    const r = node.getBoundingClientRect(), rot = $('app').classList.contains('rot');
+    return rot ? [(e.clientY - r.top) / r.height, (r.right - e.clientX) / r.width] : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  }
+  const tablePoint = e => { const [u, v] = loc(e, svg); return { x: -150 + u * (W + 300), y: -150 + v * (H + 300) }; };
+  function fit() { const m = $('plMid'), w = m.clientWidth, h = m.clientHeight, k = Math.min(w / (W + 300), h / (H + 300)); svg.style.width = Math.floor((W + 300) * k) + 'px'; svg.style.height = Math.floor((H + 300) * k) + 'px'; }
+  function say(text, ms = 4200) { const m = $('plMsg'); m.textContent = text; m.classList.remove('off'); clearTimeout(msgTimer); if (ms) msgTimer = setTimeout(() => m.classList.add('off'), ms); }
+  const sfx = (name, v) => { const b = window.__poolBridge; if (b && b.sfx) try { b.sfx(name, clamp(v, 0, 1)); } catch (error) { /* sound never stops a shot */ } };
+  const onTable = () => { const a = []; for (let n = 1; n < 16; n++) if (!pos[n].off) a.push(n); return a; };
+  const idle = () => state === 'aim' || state === 'armed';
+  const inHand = () => mode === 'duel' ? !!(game && game.inHand && !game.over) : true;
+  const movable = n => idle() && state !== 'armed' && (mode === 'free' || (n === 0 && inHand()));
+
+  /* May ball n lie at (x, y)? On the cloth, clear of every other ball, not in a pocket mouth; behind the head line for the break. */
+  function fits(n, x, y) {
+    if (x < R + 1 || x > W - R - 1 || y < R + 1 || y > H - R - 1) return false;
+    if (mode === 'duel' && n === 0 && game && game.kitchen && x > W / 4) return false;
+    for (let k = 0; k < 16; k++) if (k !== n && !pos[k].off && Math.hypot(pos[k].x - x, pos[k].y - y) < D + .6) return false;
+    return true;
+  }
+  function freeSpot(n, from, dirX) { for (let s = 0; s < 2400; s += 6) for (const sign of [1, -1]) { const x = from.x + sign * s * dirX, y = from.y + (dirX ? 0 : sign * s); if (fits(n, x, y)) return { x, y, off: false }; if (!s) break; } return { x: from.x, y: from.y, off: false }; }
+  function putCue() { pos[0] = { x: -999, y: -999, off: true }; pos[0] = freeSpot(0, P.HEAD, 1); }
+  function respot(n) { pos[n] = { x: -999, y: -999, off: true }; let p = null; for (let s = 0; s < 800 && !p; s += 4) if (fits(n, P.FOOT.x + s, P.FOOT.y)) p = { x: P.FOOT.x + s, y: P.FOOT.y, off: false }; pos[n] = p || freeSpot(n, P.FOOT, 1); }
+
+  function rack(next) {
+    cancelAnimationFrame(raf); engine = null; mode = next; pos = P.rack().map(p => ({ x: p.x, y: p.y, off: false })); state = 'aim'; tip = { a: 0, b: 0 }; angle = 0; pv = null;
+    game = mode === 'duel' ? Pool8.start(breakNext) : null;
+    for (const id of ['plMenuBox', 'plOverBox', 'plRuleBox', 'plTipBox']) $(id).hidden = true;
+    say(mode === 'duel' ? `${game.turn + 1}P 브레이크 · 수구는 헤드 라인 뒤에서 옮길 수 있습니다` : '자유 연습 · 공은 끌어서 옮길 수 있습니다', 6000); render();
+  }
+
+  /* The cue ball's path up to its second contact (the carom table's rule), the ghost ball at the first ball it meets, and that ball's line. */
+  function preview() {
+    const key = [angle.toFixed(3), power, tip.a.toFixed(2), tip.b.toFixed(2)].join('|'); if (pv && pv.key === key) return pv;
+    const a = angle * Math.PI / 180, dx = Math.cos(a), dy = -Math.sin(a), c = pos[0]; let best = Infinity, hit = -1;
+    for (let n = 1; n < 16; n++) { if (pos[n].off) continue; const ox = pos[n].x - c.x, oy = pos[n].y - c.y, along = ox * dx + oy * dy; if (along <= 0) continue; const perp2 = ox * ox + oy * oy - along * along; if (perp2 >= D * D) continue; const t = along - Math.sqrt(D * D - perp2); if (t < best) { best = t; hit = n; } }
+    const e = new P(pos.map(p => ({ ...p }))); e.launch(0, angle, P.speedOf(power), tip); let n = 0, mine = 0, firstBall = -1;
+    while (e.moving() && n++ < 1500 && mine < 2) { const k = e.events.length; e.step(DT); for (let q = k; q < e.events.length; q++) { const v = e.events[q]; if (v.i === 0 || v.j === 0) { if (!mine && v.type === 'ball') firstBall = v.i === 0 ? v.j : v.i; mine++; } } }
+    const path = e.trails[0].map(p => ({ x: p.x, y: p.y })); if (!e.balls[0].off) path.push({ x: e.balls[0].x, y: e.balls[0].y });
+    let g = null, obj = null;
+    if (firstBall > 0 && firstBall === hit) { g = { x: c.x + dx * best, y: c.y + dy * best }; const o = pos[hit], ux = (o.x - g.x) / D, uy = (o.y - g.y) / D; obj = [{ x: o.x, y: o.y }, { x: o.x + ux * 420, y: o.y + uy * 420 }]; }
+    return pv = { key, path, ghost: g, obj, first: firstBall };
+  }
+  const groupOf = n => Pool8.group(n);
+  function statusHtml() {
+    const mb = n => `<i class="pl-mb" style="background:${striped(n) ? `linear-gradient(#f6f3e8 24%,${colorOf(n)} 24% 76%,#f6f3e8 76%)` : colorOf(n)}"><span>${n}</span></i>`;
+    if (mode === 'free') return `<span class="pl-chip on"><b>자유 연습</b> 남은 공 ${onTable().length}</span>`;
+    const left = onTable(), chip = i => { const g = game.groups[i], mine = g ? left.filter(n => groupOf(n) === g) : []; const balls = !g ? '오픈' : mine.length ? mine.map(mb).join('') : left.includes(8) ? mb(8) : ''; return `<span class="pl-chip${game.turn === i && !game.over ? ' on' : ''}"><b>${i + 1}P</b>${g ? (g === 'solid' ? '솔리드' : '스트라이프') + ' ' : ''}${balls}</span>`; };
+    const note = game.over ? `🏆 ${game.winner + 1}P 승리` : game.breakShot ? `${game.turn + 1}P 브레이크` : game.inHand ? `${game.turn + 1}P 프리볼` : `${game.turn + 1}P 차례`;
+    return chip(0) + `<span class="pl-note">${note}</span>` + chip(1);
+  }
+  function render() {
+    if (!pos) return;
+    const live = engine ? engine.balls : pos;
+    for (let n = 0; n < 16; n++) { const b = live[n]; nodes[n].setAttribute('visibility', b.off ? 'hidden' : 'visible'); if (!b.off) nodes[n].setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)})`); }
+    const aiming = idle() && !pos[0].off && !(drag && drag.kind === 'ball');
+    for (const n of [aimPath, objPath, ghost, cueG]) n.setAttribute('visibility', aiming ? 'visible' : 'hidden');
+    handRing.setAttribute('visibility', idle() && state !== 'armed' && mode === 'duel' && inHand() && !pos[0].off ? 'visible' : 'hidden');
+    if (!pos[0].off) handRing.setAttribute('transform', `translate(${pos[0].x.toFixed(1)} ${pos[0].y.toFixed(1)})`);
+    if (aiming) {
+      const v = preview(); aimPath.setAttribute('d', v.path.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(''));
+      ghost.setAttribute('visibility', v.ghost ? 'visible' : 'hidden'); objPath.setAttribute('visibility', v.obj ? 'visible' : 'hidden');
+      if (v.ghost) { ghost.setAttribute('cx', v.ghost.x.toFixed(1)); ghost.setAttribute('cy', v.ghost.y.toFixed(1)); objPath.setAttribute('d', `M${v.obj[0].x.toFixed(1)} ${v.obj[0].y.toFixed(1)}L${v.obj[1].x.toFixed(1)} ${v.obj[1].y.toFixed(1)}`); }
+      cueG.setAttribute('transform', `translate(${pos[0].x.toFixed(1)} ${pos[0].y.toFixed(1)}) rotate(${(180 - angle).toFixed(2)}) translate(${(power * 2.2).toFixed(0)} 0)`);
+    }
+    $('plStatus').innerHTML = statusHtml();
+    $('plPowFill').setAttribute('y', (214 - 2.08 * power).toFixed(1)); $('plPowFill').setAttribute('height', (2.08 * power).toFixed(1)); $('plPowTxt').textContent = power;
+    const armed = state === 'armed'; $('plShot').textContent = armed ? '발사' : '샷'; $('plShot').classList.toggle('armed', armed); $('plShot').disabled = !idle() || pos[0].off; $('plCancel').hidden = !armed;
+    for (const id of ['plL', 'plR', 'plTip']) $(id).disabled = !idle();
+    $('plTip').textContent = tip.a || tip.b ? '당점 ●' : '당점';
+  }
+
+  function fire() {
+    if (!idle() || pos[0].off) return;
+    before = onTable(); engine = new P(pos.map(p => ({ ...p }))); engine.record = () => {}; engine.launch(0, angle, P.speedOf(power), tip);
+    state = 'running'; seen = 0; prevT = null; acc = 0; pv = null; sfx('cue', power / 100); $('plMsg').classList.add('off'); render(); raf = requestAnimationFrame(loop);
+  }
+  function sounds() { let n = 0; for (; seen < engine.events.length; seen++) { const e = engine.events[seen]; if (n >= 4) continue; n++; if (e.type === 'ball') sfx('ball', (e.speed || 0) / 4200); else if (e.type === 'pot') sfx('wall', .55); else sfx('wall', (e.speed || 0) / 4600); } }
+  function loop(ts) {
+    if (state !== 'running') return;
+    if (prevT === null) prevT = ts; acc += Math.min((ts - prevT) / 1000, .25); prevT = ts;
+    while (acc >= DT && engine.moving()) { engine.step(DT); acc -= DT; }
+    sounds(); render();
+    if (engine.moving() && engine.time < 120) raf = requestAnimationFrame(loop); else finish();
+  }
+  function finish() {
+    const ev = engine.events; let first = 0; for (const e of ev) if (e.type === 'ball' && (e.i === 0 || e.j === 0)) { first = e.i === 0 ? e.j : e.i; break; }
+    const potted = ev.filter(e => e.type === 'pot').map(e => e.i);
+    pos = engine.balls.map(b => ({ x: b.x, y: b.y, off: !!b.off })); engine = null; tip = { a: 0, b: 0 }; state = 'aim'; pv = null;
+    if (mode === 'free') {
+      if (potted.includes(0)) { putCue(); say('수구가 들어갔습니다 · 헤드 스폿에 다시 놓았습니다 (끌어서 옮길 수 있음)'); }
+      else if (!onTable().length) say('모두 넣었습니다 · ☰ 메뉴에서 다시 세울 수 있습니다', 8000);
+      else if (potted.length) say(`${potted.join('번 · ')}번 들어감`); else if (!first) say('헛침');
+    } else {
+      const r = Pool8.judge(game, { first, potted, onTable: before }); game = r.state;
+      if (r.out.respot8) respot(8); if (potted.includes(0)) putCue();
+      say(r.out.text, 6000); sfx(r.out.foul ? 'bad' : r.out.keep || (game.over && game.winner === (r.state.turn)) ? 'good' : 'wall', .6);
+      if (game.over) { state = 'over'; breakNext = 1 - breakNext; $('plOverTitle').textContent = `🏆 ${game.winner + 1}P 승리`; $('plOverNote').textContent = r.out.text; $('plOverBox').hidden = false; sfx('win', .8); }
+    }
+    render();
+  }
+
+  /* ---- touch: a ball that may be moved is dragged; anywhere else turns the cue about the cue ball ---- */
+  function nearest(p) { let best = -1, d = 95; for (let n = 0; n < 16; n++) { if (pos[n].off || !movable(n)) continue; const q = Math.hypot(pos[n].x - p.x, pos[n].y - p.y); if (q < d) { d = q; best = n; } } return best; }
+  svg.addEventListener('pointerdown', e => {
+    if (!idle() || drag) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (error) { /* older browsers */ }
+    const p = tablePoint(e), n = nearest(p);
+    if (n >= 0) drag = { kind: 'ball', id: e.pointerId, n, ox: pos[n].x - p.x, oy: pos[n].y - p.y, moved: false };
+    else drag = { kind: 'aim', id: e.pointerId, last: Math.atan2(p.y - pos[0].y, p.x - pos[0].x), moved: false };
+    render();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return; const p = tablePoint(e);
+    if (drag.kind === 'ball') { const x = p.x + drag.ox, y = p.y + drag.oy; if (fits(drag.n, x, y)) { pos[drag.n].x = x; pos[drag.n].y = y; drag.moved = true; pv = null; } }
+    else if (!pos[0].off) { const now = Math.atan2(p.y - pos[0].y, p.x - pos[0].x); let d = now - drag.last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; drag.last = now; if (Math.hypot(p.x - pos[0].x, p.y - pos[0].y) > 60) { angle = (angle - d * 180 / Math.PI * (state === 'armed' ? .25 : 1) + 720) % 360; drag.moved = true; } }
+    render();
+  });
+  const drop = e => { if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (d.kind === 'aim' && state === 'armed' && e.type === 'pointerup') fire(); else render(); };
+  svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+  function nudge(sign) { if (!idle()) return; angle = (angle + sign * .1 + 360) % 360; render(); }
+  for (const [id, sign] of [['plL', 1], ['plR', -1]]) {
+    const b = $(id), stop = () => { clearInterval(hold); hold = 0; };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); nudge(sign); let n = 0; stop(); hold = setInterval(() => { n++; if (n > 5) { angle = (angle + sign * (n > 30 ? 1 : .2) + 360) % 360; render(); } }, 70); });
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, stop);
+  }
+  const pow = $('plPow'), setPow = e => { const [, v] = loc(e, pow); power = clamp(Math.round((214 - v * 220) / 2.08), 1, 100); render(); };
+  pow.addEventListener('pointerdown', e => { if (!idle()) return; e.preventDefault(); try { pow.setPointerCapture(e.pointerId); } catch (error) { /* */ } pow._on = true; setPow(e); });
+  pow.addEventListener('pointermove', e => { if (pow._on) setPow(e); }); for (const t of ['pointerup', 'pointercancel']) pow.addEventListener(t, () => { pow._on = false; });
+  $('plShot').onclick = () => { if (state === 'aim') { state = 'armed'; say('당구대를 끌어 미세하게 맞추고 손을 떼면 발사 · 바로 치려면 [발사]', 5000); render(); } else if (state === 'armed') fire(); };
+  $('plCancel').onclick = () => { if (state === 'armed') { state = 'aim'; render(); } };
+  /* tip pad */
+  const tipSvg = $('plTipSvg'), showTip = () => { $('plTipDot').setAttribute('cx', (tip.a * 100).toFixed(1)); $('plTipDot').setAttribute('cy', (-tip.b * 100).toFixed(1)); const v = Math.round(tip.b * 10), h = Math.round(tip.a * 10); $('plTipTxt').textContent = !v && !h ? '중심' : [v ? (v > 0 ? `위 ${v}` : `아래 ${-v}`) : '', h ? (h > 0 ? `오른쪽 ${h}` : `왼쪽 ${-h}`) : ''].filter(Boolean).join(' · ') + ' (최대 5)'; };
+  const tipSet = e => { const [u, v] = loc(e, tipSvg); let a = (u * 220 - 110) / 100, b = -(v * 220 - 110) / 100; const m = Math.hypot(a, b); if (m > .5) { a *= .5 / m; b *= .5 / m; } if (m < .06) { a = 0; b = 0; } tip = { a: Math.round(a * 20) / 20, b: Math.round(b * 20) / 20 }; pv = null; showTip(); };
+  tipSvg.addEventListener('pointerdown', e => { e.preventDefault(); try { tipSvg.setPointerCapture(e.pointerId); } catch (error) { /* */ } tipSvg._on = true; tipSet(e); }); tipSvg.addEventListener('pointermove', e => { if (tipSvg._on) tipSet(e); });
+  for (const t of ['pointerup', 'pointercancel']) tipSvg.addEventListener(t, () => { tipSvg._on = false; });
+  $('plTip').onclick = () => { if (!idle()) return; showTip(); $('plTipBox').hidden = false; };
+  $('plTipMid').onclick = () => { tip = { a: 0, b: 0 }; pv = null; showTip(); }; $('plTipOk').onclick = () => { $('plTipBox').hidden = true; render(); };
+  /* menu */
+  const menu = () => { if (state === 'running') return; $('plMenuNote').textContent = mode === 'duel' && game && !game.over ? '지금 8볼 대결 중입니다. 새로 시작하면 이 판은 사라집니다.' : '국제 규격 당구대(254 × 127cm)와 공(57.15mm)입니다.'; $('plMenuBox').hidden = false; };
+  $('plMenu').onclick = menu; $('plMenuClose').onclick = () => { $('plMenuBox').hidden = true; };
+  $('plNewDuel').onclick = () => rack('duel'); $('plNewFree').onclick = () => rack('free');
+  $('plRules').onclick = () => { $('plRuleBox').hidden = false; }; $('plRuleClose').onclick = () => { $('plRuleBox').hidden = true; };
+  $('plAgain').onclick = () => rack('duel'); $('plOverFree').onclick = () => rack('free');
+  const close = () => { cancelAnimationFrame(raf); if (state === 'running' && engine) { let n = 0; while (engine.moving() && n++ < 60000) engine.step(DT); finish(); } $('pool').hidden = true; };
+  $('plExit').onclick = close; $('plOverExit').onclick = close;
+  function open() { build(); $('pool').hidden = false; fit(); if (!pos) { rack('free'); $('plMenuBox').hidden = false; } else render(); }
+  window.addEventListener('resize', () => { if (!$('pool').hidden) { fit(); setTimeout(fit, 250); } });
+  window.PoolUI = { open, close };
+  /* for the tests */
+  window.__pool = {
+    open, close, rack, fire, render, get state() { return state; }, get mode() { return mode; }, get game() { return game; }, get pos() { return pos; }, get engine() { return engine; }, get preview() { return idle() && !pos[0].off ? preview() : null; },
+    get aim() { return { angle, power, tip }; }, setAim(a, p, t) { angle = a; if (p !== undefined) power = p; if (t) tip = t; pv = null; render(); },
+    setBalls(list) { pos = list.map(p => ({ x: p.x, y: p.y, off: !!p.off })); pv = null; render(); }, setGame(g) { game = g; render(); },
+    finishNow() { if (state !== 'running') return false; cancelAnimationFrame(raf); let n = 0; while (engine.moving() && n++ < 80000) engine.step(DT); finish(); return true; }, fits, tablePoint
   };
 })();
 </script>
