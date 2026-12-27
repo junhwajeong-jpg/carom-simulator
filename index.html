@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="74dced9a">
+<meta name="app-build" content="caed1efb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -43,12 +43,18 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .seg button[aria-pressed=true]{background:#3b5035;color:var(--lime)}
 .seg.two{grid-template-columns:1fr 1fr}
 .rail .seg.two button{height:30px;font-size:11.5px}
-.aimpad{display:flex;flex-direction:column;gap:5px;flex:none}
-.rail .aimbtn{height:56px;font-size:27px;line-height:1;background:#22362c;border-color:#57704b;border-radius:12px}
-.rail .aimbtn:active{background:#3b5035}
+.aimpad{display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-height:0}
+.rail.left .aimpad:not([hidden]) ~ .grow{display:none}
+/* cue turning: a strip to slide a finger up and down on (a jog bar: the knob follows the finger and springs back) */
+.aimslide{position:relative;flex:1;min-height:84px;border:1px solid #57704b;border-radius:14px;background:#16261e repeating-linear-gradient(to bottom,transparent 0 9px,#ffffff16 9px 10px);touch-action:none;overflow:hidden}
+.aimslide.off{opacity:.45}
+.aimslide span{position:absolute;left:0;right:0;text-align:center;font-size:16px;line-height:1;color:#a9b8a9;pointer-events:none}
+.aimslide .as-up{top:6px}.aimslide .as-dn{bottom:6px}
+.aimslide i{position:absolute;left:9px;right:9px;top:50%;height:36px;margin-top:-18px;border-radius:11px;background:#3b5035;border:1px solid var(--lime);box-shadow:0 2px 6px #0008;pointer-events:none;transition:transform .18s}
+.aimslide i::before{content:"";position:absolute;left:28%;right:28%;top:50%;height:10px;margin-top:-5px;border-top:2px solid #d0ec9899;border-bottom:2px solid #d0ec9899}
+.aimslide.on i{transition:none;background:#4c6a41}
 .rail .aimpad .thickout{height:26px;display:flex;align-items:center;justify-content:center;border:1px solid #405146;border-radius:9px;background:#111d17;font-size:12.5px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rail .aimpad .thickout.none{color:var(--muted);font-weight:500}
-@media (max-height:372px){.rail .aimbtn{height:48px}}
 .rail .aimpad .readout{height:30px;font-size:13px;font-weight:600;background:#111d17;border-color:#405146;font-variant-numeric:tabular-nums}
 .strip .picks{display:flex;gap:4px;flex:none;grid-template-columns:none}
 .strip .pick{width:40px;height:34px;display:flex;align-items:center;justify-content:center;background:#1c2922}
@@ -397,10 +403,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 <nav class="rail left" aria-label="모드와 공 선택">
   <div class="seg two"><button id="shotMode" aria-pressed="true">샷</button><button id="placeMode" aria-pressed="false">배치</button></div>
   <div class="aimpad" id="aimPad" aria-label="큐 방향 미세 조정 (오른쪽 0° · 위쪽 90°)">
-    <button id="aimL" class="aimbtn" data-da="0.1" aria-label="큐 방향 반시계로: 한 번 누르면 0.1도, 길게 누르면 계속 돌아감">↺</button>
     <button id="angleBtn" class="readout" aria-label="샷 방향 각도 입력">20.00°</button>
     <div id="thickOut" class="thickout none" aria-label="첫 공을 맞히는 두께 (정면 100%, 스치면 1%)">두께 –</div>
-    <button id="aimR" class="aimbtn" data-da="-0.1" aria-label="큐 방향 시계로: 한 번 누르면 0.1도, 길게 누르면 계속 돌아감">↻</button>
+    <div id="aimSlide" class="aimslide" role="slider" aria-orientation="vertical" tabindex="0" aria-label="큐 방향 미세 조정: 위로 밀면 반시계 방향, 아래로 밀면 시계 방향으로 돌아감. 살짝 누르면 0.1도"><span class="as-up">↺</span><i></i><span class="as-dn">↻</span></div>
   </div>
   <button id="duelQuit" class="dquit" hidden>나가기</button>
   <span class="grow"></span>
@@ -472,7 +477,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         </g>
         <g id="mm">   <!-- everything below is in real millimetres of the table in use (scaled to the frame on the large table) -->
         <path id="gridLayer" class="ns" visibility="hidden"/>
-        <g id="spots" fill="#e2f0d0" opacity=".62"></g>
+        <g id="spots" fill="#e2f0d0" opacity=".2"></g>
         <g id="trails"></g>
         <g id="aim">
           <path id="pv1" class="pv ns"/><path id="pv2" class="pv ns"/>
@@ -603,7 +608,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
     <button id="plTip">당점</button>
     <button id="plMenu">☰ 메뉴</button>
   </div>
-  <div class="pl-side l"><button id="plL" aria-label="큐대 왼쪽으로">↺</button><button id="plR" aria-label="큐대 오른쪽으로">↻</button></div>
+  <div class="pl-side l"><div id="plSlide" class="aimslide" role="slider" aria-orientation="vertical" tabindex="0" aria-label="큐 방향 미세 조정: 위로 밀면 반시계 방향, 아래로 밀면 시계 방향. 살짝 누르면 0.1도"><span class="as-up">↺</span><i></i><span class="as-dn">↻</span></div></div>
   <div class="pl-mid" id="plMid"><svg id="plSvg" viewBox="-150 -150 2840 1570" aria-label="포켓볼 당구대"></svg><div id="plMsg" class="off"></div></div>
   <div class="pl-side r"><b id="plPowTxt">45</b><svg id="plPow" viewBox="0 0 44 220" preserveAspectRatio="none" aria-label="세기"><rect x="12" y="6" width="20" height="208" rx="10" fill="#0c1512" stroke="#304039"/><rect id="plPowFill" x="12" y="110" width="20" height="104" rx="10" fill="#d0ec98"/></svg><button id="plCancel" hidden>✕ 취소</button><button id="plShot">샷</button></div>
   <div class="pl-box" id="plMenuBox" hidden><div class="pl-card">
@@ -634,7 +639,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   <div class="guidebox" role="dialog" aria-label="사용법">
     <h2>간단 사용법 <small>메뉴 → 사용법에서 다시 볼 수 있습니다</small></h2>
     <div class="steps">
-      <div><b>1</b><strong>큐대 방향 잡기</strong><p>당구대 아무 곳이나 <em>드래그</em>하면 큐대가 돌아갑니다. 점선은 수구의 예상 경로입니다. 왼쪽 <em>↺ ↻</em> 버튼으로 0.1°씩 맞춥니다.</p></div>
+      <div><b>1</b><strong>큐대 방향 잡기</strong><p>당구대 아무 곳이나 <em>드래그</em>하면 큐대가 돌아갑니다. 점선은 수구의 예상 경로입니다. 왼쪽 <em>밀대</em>를 위아래로 밀면 0.1°씩 맞춰집니다.</p></div>
       <div><b>2</b><strong>세기와 당점 정하기</strong><p>오른쪽 막대로 <em>세기</em>를, 위쪽 <em>당점</em> 버튼으로 밀어치기·끌어치기·좌우 회전을 정합니다. 안 누르면 중심입니다.</p></div>
       <div><b>3</b><strong>[샷] → 드래그 → 손 떼기</strong><p>오른쪽 아래 <em>샷</em>을 누르고, 당구대를 드래그해 미세하게 맞춘 뒤 <em>손을 떼면 발사</em>됩니다. 바로 치려면 [발사], 그만두려면 [✕ 취소].</p></div>
     </div>
@@ -1741,7 +1746,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.13', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 4.14', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   /* Two tables, both 2:1 and in real millimetres: the middle table this app was built on (four-ball balls, 65.5 mm) and the
      international match table (2.84 x 1.42 m inside the cushion noses, three-cushion balls 61.5 mm). The frame is drawn once at
      the middle table's size; on the large table everything measured in millimetres (balls, cue, paths, spots) is drawn at
@@ -1885,7 +1890,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     for (const id of ['ghost1', 'ghost2']) $(id).setAttribute('r', R);
     let d = ''; const st = W / 16; for (let x = st; x < W - 1; x += st) d += `M${x.toFixed(1)} 0V${H}`; for (let y = st; y < H - 1; y += st) d += `M0 ${y.toFixed(1)}H${W}`; $('gridLayer').setAttribute('d', d);
     // spots: where the balls stand for the opening shot (and the centre spot)
-    const sp = next === 'big' ? [[W / 4, H / 2, 9], [W / 2, H / 2, 6], [3 * W / 4, H / 2, 9], [W / 4, H / 2 + 182.5, 7], [W / 4, H / 2 - 182.5, 7]] : [[612, 612, 9], [1224, 612, 6], [1836, 612, 9], [2142, 612, 9], [612, 725, 7], [612, 499, 7]];
+    const sp = next === 'big' ? [[W / 4, H / 2, 3.5], [W / 2, H / 2, 3], [3 * W / 4, H / 2, 3.5], [W / 4, H / 2 + 182.5, 3], [W / 4, H / 2 - 182.5, 3]] : [[612, 612, 3.5], [1224, 612, 3], [1836, 612, 3.5], [2142, 612, 3.5], [612, 725, 3], [612, 499, 3]];   // just a hint on the cloth (4.14: they were three times this size and three times as bright)
     $('spots').innerHTML = sp.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
     const dl = document.querySelectorAll('#dimensions .dim-label'); dl[0].textContent = `${W.toLocaleString('en-US')} mm`; dl[1].textContent = `${H.toLocaleString('en-US')} mm`;
     $('board').setAttribute('aria-label', `${s.name} 경기면 ${W} × ${H}mm, 공 지름 ${D}mm`);
@@ -2077,7 +2082,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     $('selTitle').textContent = shot ? '수구 선택' : '옮길 공';
     stage.classList.toggle('shot-mode', shot);
     $('engineState').textContent = armed ? '● 장전됨' : { ready: net && inDuel && !duel.over && !netMine() ? '상대 차례' : shot ? '조준 중' : '배치 중', running: '● 계산 중', paused: 'Ⅱ 일시정지', finished: '샷 완료' }[state];
-    for (const n of document.querySelectorAll('#aimBar button, #placeBar button, #aimPad button, .waim')) n.disabled = locked;
+    for (const n of document.querySelectorAll('#aimBar button, #placeBar button, #aimPad button, .waim')) n.disabled = locked; $('aimSlide').classList.toggle('off', locked);
     const ab = $('angleBtn'), ang = angleDeg.toFixed(2) + '°'; if (ab.textContent !== ang) ab.textContent = ang;
     const sel = engine.balls[selected];
     $('coordBtn').textContent = `X ${sel.x.toFixed(1)} · Y ${sel.y.toFixed(1)}` + (window.innerWidth > 720 ? ' mm' : '');   // narrow phones: no room for the unit
@@ -2510,7 +2515,34 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(type, stop);
     node.addEventListener('click', e => { if (e.detail === 0 && !node.disabled) turn(0.1); });
   }
-  aimHold($('aimL'), 1); aimHold($('aimR'), -1); aimHold($('aimLw'), 1); aimHold($('aimRw'), -1);
+  aimHold($('aimLw'), 1); aimHold($('aimRw'), -1);
+  /* The slide bar that turns the cue: sliding up turns it counter-clockwise, down clockwise, 0.1° for every SLIDE_STEP px of
+     travel and more when the finger moves fast; a touch without sliding is one 0.1° step (upper half ↺, lower half ↻). */
+  const SLIDE_STEP = 5;
+  function aimSlider(node) {
+    let on = null; const knob = node.querySelector('i');
+    const ok = () => !busy() && !node.classList.contains('off');
+    const turn = d => { if (ok() && d) setAngle(Math.round((angleDeg + d) * 100) / 100); };
+    node.addEventListener('pointerdown', e => {
+      if (!ok() || on || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault();
+      try { node.setPointerCapture(e.pointerId); } catch (error) { /* older browsers */ }
+      const p = local(e, node); on = { id: e.pointerId, y0: p.y, y: p.y, t: performance.now(), rest: 0, moved: false, h: p.h }; node.classList.add('on');
+    });
+    node.addEventListener('pointermove', e => {
+      if (!on || on.id !== e.pointerId) return; const p = local(e, node), now = performance.now(), dy = p.y - on.y, speed = Math.abs(dy) / Math.max(1, now - on.t);   // px per ms
+      on.y = p.y; on.t = now; if (Math.abs(p.y - on.y0) > 3) on.moved = true; if (!on.moved) return;
+      on.rest += -dy * (speed > 1.2 ? 5 : speed > .6 ? 2.5 : 1); const steps = Math.trunc(on.rest / SLIDE_STEP);
+      if (steps) { on.rest -= steps * SLIDE_STEP; turn(steps * .1); }
+      knob.style.transform = `translateY(${Math.max(-on.h / 2 + 22, Math.min(on.h / 2 - 22, p.y - on.y0)).toFixed(1)}px)`;
+    });
+    const end = e => {
+      if (!on || on.id !== e.pointerId) return; const o = on; on = null; node.classList.remove('on'); knob.style.transform = '';
+      if (e.type === 'pointerup' && !o.moved) turn(o.y0 < o.h / 2 ? .1 : -.1);
+    };
+    node.addEventListener('pointerup', end); node.addEventListener('pointercancel', end);
+    node.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); turn(.1); } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); turn(-.1); } });
+  }
+  aimSlider($('aimSlide'));
   document.querySelectorAll('[data-dx]').forEach(n => holdable(n, () => nudge(+n.dataset.dx, +n.dataset.dy, stepMm)));
   holdable($('powerMinus'), () => setPower(powerPct - 1)); holdable($('powerPlus'), () => setPower(powerPct + 1));
   {
@@ -3936,11 +3968,11 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   setTable('mid', true); restore(); loadProg(); loadIdentity(); loadDuel(); layout(); render();
   /* What is new, shown once to someone who used an earlier version (a first-time user gets the guide instead).
      At each release: rewrite NEWS.items and raise NEWS.n, so everyone who has the app sees the notice once more. */
-  const NEWS = { n: 2, items: [
-    '<em>포켓볼</em>이 생겼습니다. 오른쪽 위 도우미 그림 → 🎱 포켓볼. 자유 연습과 8볼 대결(2인, 한 기기)을 할 수 있습니다.',
-    '<em>대대</em> 연습의 득점 판정이 3쿠션 기준으로 바뀌었습니다.',
-    '기본 물리가 <em>회전 물리</em>입니다. 위쪽 <em>당점</em> 버튼으로 밀어치기·끌어치기·좌우 회전을 정합니다. 클래식(무회전)은 메뉴 → 물리 설정.',
-    '세기 눈금을 고쳤습니다. 세기 100으로 돌려 치면 <em>약 1바퀴 반</em>입니다.'] }, NWKEY = 'jun-carom-news-v1';
+  const NEWS = { n: 3, items: [
+    '큐대 미세 조정이 <em>밀대</em>로 바뀌었습니다. 왼쪽 막대를 위로 밀면 ↺, 아래로 밀면 ↻. 살짝 누르면 0.1°씩 움직입니다.',
+    '초구 기준점을 작고 연하게 줄였습니다.',
+    '<em>포켓볼</em>: 오른쪽 위 도우미 그림 → 🎱 포켓볼. 자유 연습과 8볼 대결(2인, 한 기기).',
+    '<em>대대</em> 연습의 득점 판정은 3쿠션 기준입니다.'] }, NWKEY = 'jun-carom-news-v1';
   let newsDue = false;
   try {
     const seen = +localStorage.getItem(NWKEY) || 0, returning = localStorage.getItem(KEY) !== null || prog.guide > 0;
@@ -3969,7 +4001,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="pool-ui">
 /* Pocket billiards screen: free practice and eight-ball for two players on one phone.
    Its own screen and controls (the carom code is built around four balls); physics and rules are in pool-core.js.
-   Controls follow the carom table: drag the table to turn the cue, ↺ ↻ for 0.1°, the bar for power, 샷 → drag → let go. */
+   Controls follow the carom table: drag the table to turn the cue, the slide bar for 0.1° steps, the bar for power, 샷 → drag → let go. */
 (() => {
   const $ = id => document.getElementById(id), P = PoolPhysics, W = P.W, H = P.H, D = P.D, R = D / 2, NS = 'http://www.w3.org/2000/svg', DT = 1 / 240;
   const COLORS = ['#f6f3e8', '#f2c114', '#2460c9', '#d3272c', '#6b2f95', '#ef7d16', '#1f8a4d', '#7b2222', '#151515'];
@@ -3978,7 +4010,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   const el = (name, attrs = {}, parent = svg) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
   let built = false, nodes = [], aimPath, objPath, ghost, cueG, handRing;
   let pos = null, engine = null, mode = 'free', game = null, state = 'aim';   // aim | armed | running | over
-  let angle = 0, power = 45, tip = { a: 0, b: 0 }, raf = 0, prevT = null, acc = 0, seen = 0, before = null, breakNext = 0, msgTimer = 0, drag = null, hold = 0, pv = null;
+  let angle = 0, power = 45, tip = { a: 0, b: 0 }, raf = 0, prevT = null, acc = 0, seen = 0, before = null, breakNext = 0, msgTimer = 0, drag = null, pv = null;
 
   function build() {
     if (built) return; built = true;
@@ -3996,7 +4028,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     for (let k = 1; k < 8; k++) if (k !== 4) for (const y of [-100, H + 100]) el('circle', { cx: W * k / 8, cy: y, r: 9, fill: '#e9dfc8' });
     for (let k = 1; k < 4; k++) for (const x of [-100, W + 100]) el('circle', { cx: x, cy: H * k / 4, r: 9, fill: '#e9dfc8' });
     el('path', { d: `M${W / 4} 0V${H}`, stroke: '#ffffff22', 'stroke-width': 3 });
-    el('circle', { cx: P.FOOT.x, cy: P.FOOT.y, r: 7, fill: '#ffffff55' }); el('circle', { cx: P.HEAD.x, cy: P.HEAD.y, r: 7, fill: '#ffffff33' });
+    el('circle', { cx: P.FOOT.x, cy: P.FOOT.y, r: 3.5, fill: '#ffffff30' }); el('circle', { cx: P.HEAD.x, cy: P.HEAD.y, r: 3.5, fill: '#ffffff30' });
     const defs = el('defs'); el('circle', { r: R }, el('clipPath', { id: 'plClip' }, defs));
     aimPath = el('path', { fill: 'none', stroke: '#ffffffd0', 'stroke-width': 5, 'stroke-dasharray': '18 14', 'stroke-linecap': 'round' });
     objPath = el('path', { fill: 'none', stroke: '#ffe27a', 'stroke-width': 5, 'stroke-linecap': 'round' });
@@ -4083,7 +4115,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     $('plStatus').innerHTML = statusHtml();
     $('plPowFill').setAttribute('y', (214 - 2.08 * power).toFixed(1)); $('plPowFill').setAttribute('height', (2.08 * power).toFixed(1)); $('plPowTxt').textContent = power;
     const armed = state === 'armed'; $('plShot').textContent = armed ? '발사' : '샷'; $('plShot').classList.toggle('armed', armed); $('plShot').disabled = !idle() || pos[0].off; $('plCancel').hidden = !armed;
-    for (const id of ['plL', 'plR', 'plTip']) $(id).disabled = !idle();
+    $('plTip').disabled = !idle(); $('plSlide').classList.toggle('off', !idle());
     $('plTip').textContent = tip.a || tip.b ? '당점 ●' : '당점';
   }
 
@@ -4135,10 +4167,18 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   const drop = e => { if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (d.kind === 'aim' && state === 'armed' && e.type === 'pointerup') fire(); else render(); };
   svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
   function nudge(sign) { if (!idle()) return; angle = (angle + sign * .1 + 360) % 360; render(); }
-  for (const [id, sign] of [['plL', 1], ['plR', -1]]) {
-    const b = $(id), stop = () => { clearInterval(hold); hold = 0; };
-    b.addEventListener('pointerdown', e => { e.preventDefault(); nudge(sign); let n = 0; stop(); hold = setInterval(() => { n++; if (n > 5) { angle = (angle + sign * (n > 30 ? 1 : .2) + 360) % 360; render(); } }, 70); });
-    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, stop);
+  /* the cue-turning slide bar, as on the carom table: up ↺, down ↻, 0.1° per 5 px (more when fast); a touch without sliding is one step */
+  { const node = $('plSlide'), knob = node.querySelector('i'); let on = null;
+    node.addEventListener('pointerdown', e => { if (!idle() || on) return; e.preventDefault(); try { node.setPointerCapture(e.pointerId); } catch (error) { /* */ } const [, v] = loc(e, node), h = node.clientHeight; on = { id: e.pointerId, y0: v * h, y: v * h, t: performance.now(), rest: 0, moved: false, h }; node.classList.add('on'); });
+    node.addEventListener('pointermove', e => {
+      if (!on || on.id !== e.pointerId) return; const y = loc(e, node)[1] * on.h, now = performance.now(), dy = y - on.y, speed = Math.abs(dy) / Math.max(1, now - on.t);
+      on.y = y; on.t = now; if (Math.abs(y - on.y0) > 3) on.moved = true; if (!on.moved) return;
+      on.rest += -dy * (speed > 1.2 ? 5 : speed > .6 ? 2.5 : 1); const steps = Math.trunc(on.rest / 5);
+      if (steps) { on.rest -= steps * 5; if (idle()) { angle = (Math.round((angle + steps * .1) * 100) / 100 + 360) % 360; render(); } }
+      knob.style.transform = `translateY(${clamp(y - on.y0, -on.h / 2 + 22, on.h / 2 - 22).toFixed(1)}px)`;
+    });
+    const end = e => { if (!on || on.id !== e.pointerId) return; const o = on; on = null; node.classList.remove('on'); knob.style.transform = ''; if (e.type === 'pointerup' && !o.moved) nudge(o.y0 < o.h / 2 ? 1 : -1); };
+    node.addEventListener('pointerup', end); node.addEventListener('pointercancel', end);
   }
   const pow = $('plPow'), setPow = e => { const [, v] = loc(e, pow); power = clamp(Math.round((214 - v * 220) / 2.08), 1, 100); render(); };
   pow.addEventListener('pointerdown', e => { if (!idle()) return; e.preventDefault(); try { pow.setPointerCapture(e.pointerId); } catch (error) { /* */ } pow._on = true; setPow(e); });
