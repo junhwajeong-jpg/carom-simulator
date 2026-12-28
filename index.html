@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="caed1efb">
+<meta name="app-build" content="a35a1f92">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -43,7 +43,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .seg button[aria-pressed=true]{background:#3b5035;color:var(--lime)}
 .seg.two{grid-template-columns:1fr 1fr}
 .rail .seg.two button{height:30px;font-size:11.5px}
-.aimpad{display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-height:0}
+.aimpad{display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-height:0;margin-bottom:22px}   /* the gap keeps a finger on the slide bar off the menu button */
 .rail.left .aimpad:not([hidden]) ~ .grow{display:none}
 /* cue turning: a strip to slide a finger up and down on (a jog bar: the knob follows the finger and springs back) */
 .aimslide{position:relative;flex:1;min-height:84px;border:1px solid #57704b;border-radius:14px;background:#16261e repeating-linear-gradient(to bottom,transparent 0 9px,#ffffff16 9px 10px);touch-action:none;overflow:hidden}
@@ -69,8 +69,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .pinfo small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none}
 .rail .row2 button{height:30px;font-size:16px}
-.rail .row2.modes button{height:34px;font-size:11px;padding:0}
-.rail .row2.modes button[aria-pressed=true]{background:#3b5035;color:var(--lime)}
+.modesrow{display:flex;gap:8px;padding:8px 8px 0;flex:none}.modesrow button{flex:1;height:44px;font-size:14px;font-weight:700}
+.modesrow button[aria-pressed=true]{background:#3b5035;color:var(--lime);border-color:#6f8a52}
 .duelgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
 .duelrow{display:flex;align-items:center;gap:6px;font-size:13px}
 .duelrow b{flex:1;min-width:0;white-space:nowrap}
@@ -99,7 +99,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .rps button[aria-pressed=true]{background:#3b5035;color:var(--lime);opacity:1}
 .duelbox .seg2.three{grid-template-columns:repeat(3,1fr)}
 .score.rec{grid-template-columns:1fr auto auto}
-#app.duel .rail.left .seg,#app.duel #picks,#app.duel #undo,#app.duel #mini{display:none}
+#app.duel .rail.left .seg,#app.duel #picks,#app.duel #undo,#app.duel #mini,#app.duel #sos{display:none}
 .dcards{display:flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0}
 .dcard{flex:0 1 auto;min-width:0;height:34px;border:1px solid var(--line);border-radius:10px;padding:0 8px;display:flex;align-items:center;gap:6px;background:#16211c}
 .dcard.on{border-color:var(--lime);background:#26361f}
@@ -199,9 +199,8 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 .diamond{fill:#d9f6ff;opacity:.85}
 /* light running round the neon rim: a turning gradient seen only through a thin ring (transform only, so the table itself is not redrawn) */
 .neonspin{position:absolute;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.neonspin i{position:absolute;left:50%;top:50%;width:124%;aspect-ratio:1;margin:-62% 0 0 -62%;background:conic-gradient(from 0deg,#fff0 0 6%,#ff3fd0 15%,#fff 21%,#fff0 23% 56%,#27e3ff 65%,#fff 71%,#fff0 73%);animation:neonspin 8s linear infinite;will-change:transform}
-@keyframes neonspin{to{transform:rotate(1turn)}}
-@media (prefers-reduced-motion:reduce){.neonspin i{animation:none}}
+.neonspin i{position:absolute;left:50%;top:50%;width:124%;aspect-ratio:1;margin:-62% 0 0 -62%;background:conic-gradient(from 0deg,#fff0 0 6%,#ff3fd0 15%,#fff 21%,#fff0 23% 56%,#27e3ff 65%,#fff 71%,#fff0 73%);will-change:transform}
+#sos{cursor:pointer}#sos .sosbox{fill:#c8232c;stroke:#ffb3b3;stroke-width:4}#sos text{fill:#fff;pointer-events:none}#sos:active .sosbox,#sos.busy .sosbox{fill:#8e1820}#sos.off{display:none}
 #heatLamp .led{fill:#4a3530}#heatLamp.on .led{fill:#ffb27a}#heatLamp .glow{display:none}#heatLamp.on .glow{display:inline}#heatLamp text{fill:#6f6470}#heatLamp.on text{fill:#ffb38a}
 #gridLayer{fill:none;stroke:#e2f0ce;stroke-width:.6px;opacity:.22}
 
@@ -409,8 +408,6 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   </div>
   <button id="duelQuit" class="dquit" hidden>나가기</button>
   <span class="grow"></span>
-  <div class="row2 modes"><button id="missionBtn">미션</button><button id="duelBtn">대결</button></div>
-  <button id="undo" disabled>↶ 되돌리기</button>
   <button id="menu">☰ 메뉴</button>
 </nav>
 
@@ -469,6 +466,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         <g id="diamonds"></g>
         <text x="1224" y="1327" text-anchor="middle" fill="none" stroke="#ff3fd0" stroke-width="8" opacity=".22" font-size="26" letter-spacing="10">J U N ' S   C A R O M</text>
         <text x="1224" y="1327" text-anchor="middle" fill="#ffc9f3" font-size="26" letter-spacing="10">J U N ' S   C A R O M</text>
+        <g id="sos" class="sos" transform="translate(2092 1286)" role="button" tabindex="0" aria-label="SOS: 정답 바로 보기">   <!-- help at once: shows the answer for the balls as they lie -->
+          <rect x="-160" y="-60" width="320" height="120" fill="#0000" stroke="none"/>
+          <rect class="sosbox" x="-146" y="-48" width="292" height="96" rx="48"/>
+          <text x="4" y="22" text-anchor="middle" font-size="62" font-weight="800" letter-spacing="10">SOS</text>
+        </g>
         <g id="heatLamp" class="on" transform="translate(2296 1326)">   <!-- table heater: the lamp is lit while the heater is on -->
           <rect x="-24" y="-19" width="150" height="38" rx="19" fill="#0d0a10" stroke="#4b3a57" stroke-width="2"/>
           <circle class="glow" r="25" fill="#ff5a1f" opacity=".22"/><circle class="glow" r="16" fill="#ff6a2a" opacity=".45"/>
@@ -505,7 +507,6 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
   <div class="chr" id="chr"><img id="face" alt="" draggable="false"><div class="gclock" aria-label="게임 시간과 게임비"><b id="gameTime">00:00</b><span id="gameFee">0원</span></div></div>
   <div class="row2"><button id="powerMinus" aria-label="세기 1% 감소">−</button><button id="powerPlus" aria-label="세기 1% 증가">+</button></div>
   <div id="powerTrack" class="ptrack" role="slider" tabindex="0" aria-label="샷 세기" aria-valuemin="1" aria-valuemax="100" aria-valuenow="45"><strong id="powerValue">45%</strong><div id="powerFill"></div><div id="powerThumb"></div></div>
-  <button id="replay" disabled>↻ 다시 보기</button>
   <button id="restore" disabled>↶ 샷 전 복원</button>
   <button id="shoot" class="shoot">샷<small>누른 뒤 드래그</small></button>
 </aside>
@@ -513,9 +514,11 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 <div id="sheet" class="overlay" hidden>
   <div class="sheetbox" role="dialog" aria-label="메뉴">
     <header><div class="tabs" id="tabs"><button data-tab="result">샷 결과</button><button data-tab="view">표시 · 배치</button><button data-tab="phys">물리 설정</button><button data-tab="info">정보</button><button data-tab="help">사용법</button></div><button id="sheetClose" aria-label="닫기">✕</button></header>
+    <div class="modesrow"><button id="missionBtn">🎯 미션</button><button id="duelBtn">⚔ 대결</button></div>
     <div class="sheetbody" id="sheetBody">
       <section data-pane="result">
         <div class="telemetry"><div><span>시뮬레이션 시간</span><strong id="elapsed">0.00 s</strong></div><div><span>공 충돌 / 쿠션</span><strong id="hitCount">0 / 0</strong></div><div><span>수구 이동 거리</span><strong id="travelDistance">0.00 m</strong></div><div class="wide"><span>최근 쿠션 각도 · 법선 기준</span><strong id="reboundAngles">—</strong></div></div>
+        <button id="replay" class="wide-btn" disabled>↻ 직전 샷 다시 보기</button>
         <div class="shot-report"><strong id="shotReportTitle">샷 연습</strong><span id="shotReport">점선은 수구의 예상 경로(두 번째 충돌까지), 색 실선은 실제 계산된 이동 궤적입니다.</span></div>
       </section>
       <section data-pane="view" hidden>
@@ -524,6 +527,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         <div class="group">4구 정답</div>
         <div class="hint" id="gatherHint"></div>
         <div class="group">배치</div>
+        <button id="undo" class="wide-btn" disabled>↶ 배치 되돌리기</button>
         <button id="reset" class="wide-btn">초기 배치로 되돌리기</button>
         <div class="hint">배치 모드: 공을 끌거나, 공을 선택한 뒤 빈 곳을 누르세요. 좌표 버튼으로 mm 단위 직접 입력이 가능합니다.</div>
       </section>
@@ -1746,7 +1750,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.14', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 4.15', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   /* Two tables, both 2:1 and in real millimetres: the middle table this app was built on (four-ball balls, 65.5 mm) and the
      international match table (2.84 x 1.42 m inside the cushion noses, three-cushion balls 61.5 mm). The frame is drawn once at
      the middle table's size; on the large table everything measured in millimetres (balls, cue, paths, spots) is drawn at
@@ -2133,6 +2137,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
       node.hidden = inMission || inDuel || !shot || (type === 'four' && tbl === 'big'); node.disabled = locked || solving;
       node.textContent = solving && mine ? `계산 중 ${solvePct}%` : fresh && mine && answerAt >= 0 ? `💡 ${ANS_NAME[type]} ${answerAt + 1}/${answers.length}` : `💡 ${ANS_NAME[type]}`; node.classList.toggle('on', fresh && mine && answerOn());
     }
+    { const sos = $('sos'), off = inMission || inDuel || !shot; if (sos.classList.contains('off') !== off) sos.classList.toggle('off', off); sos.classList.toggle('busy', solving); }
     const q = $('duelQuit'), qt = $('duelQuitTop'), stuck = busy() && !net;   // a local shot must finish first; an online player may leave at any moment
     q.hidden = !inDuel; qt.hidden = !inDuel || !wide; q.disabled = qt.disabled = stuck;
     q.textContent = quitArm ? '정말 나가기?' : net ? '방 나가기' : '대결 나가기'; qt.textContent = quitArm ? '나가기?' : '✕';
@@ -2340,10 +2345,17 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     if (mission) missionFinish(); else if (duel) duelFinish(); else if (!replayingNow) freeFace();
     render();
   }
+  /* The neon light: it stands still while the balls are still and runs round the rim at the speed of the fastest ball
+     (the rim is 2694 x 1470 drawing units round: that many millimetres of the table in use, divided by K). */
+  let neonDeg = 0; const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function neonRun(seconds) {
+    if (calm || !(seconds > 0)) return; let v = 0; for (const b of engine.balls) if (!b.off) v = Math.max(v, Math.hypot(b.vx, b.vy));
+    if (v < 1) return; neonDeg = (neonDeg + 360 * v * seconds / (8328 / K)) % 360; $('neonSpin').firstElementChild.style.transform = `rotate(${neonDeg.toFixed(2)}deg)`;
+  }
   function frame(timestamp) {
     if (state !== 'running') return;
     if (previousTime === null) previousTime = timestamp;
-    accumulator += Math.min((timestamp - previousTime) / 1000, .25); previousTime = timestamp;
+    const elapsed = Math.min((timestamp - previousTime) / 1000, .25); accumulator += elapsed; previousTime = timestamp;
     sfxFrame = 0;
     try {
       while (accumulator >= DT && state === 'running') {
@@ -2354,7 +2366,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     } catch (error) {
       state = 'paused'; toast(error.message + ' 복원 버튼으로 돌아갈 수 있습니다.', 6000); render(); return;
     }
-    render(); if (state === 'running') raf = requestAnimationFrame(frame);
+    neonRun(elapsed); render(); if (state === 'running') raf = requestAnimationFrame(frame);
   }
   /* Bring back the engine, settings and tip the last shot was played with. */
   function applyShotSettings() {
@@ -2518,15 +2530,22 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   aimHold($('aimLw'), 1); aimHold($('aimRw'), -1);
   /* The slide bar that turns the cue: sliding up turns it counter-clockwise, down clockwise, 0.1° for every SLIDE_STEP px of
      travel and more when the finger moves fast; a touch without sliding is one 0.1° step (upper half ↺, lower half ↻). */
-  const SLIDE_STEP = 5;
+  const SLIDE_STEP = 5, SLIDE_HOLD = .4, SLIDE_SLOW = 1.5, SLIDE_FAST = 100;
+  /* Past SLIDE_HOLD of the knob's travel the cue keeps turning for as long as the finger stays there:
+     SLIDE_SLOW °/s at that point, SLIDE_FAST °/s with the knob at the end (the rate grows with the square of the push). */
   function aimSlider(node) {
-    let on = null; const knob = node.querySelector('i');
+    let on = null, timer = 0; const knob = node.querySelector('i');
     const ok = () => !busy() && !node.classList.contains('off');
     const turn = d => { if (ok() && d) setAngle(Math.round((angleDeg + d) * 100) / 100); };
+    const run = ts => {
+      if (!on) return; const reach = on.h / 2 - 22, d = Math.max(-reach, Math.min(reach, on.y - on.y0)), t = (Math.abs(d) / reach - SLIDE_HOLD) / (1 - SLIDE_HOLD);
+      if (t > 0 && on.moved) { on.spin += (SLIDE_SLOW + (SLIDE_FAST - SLIDE_SLOW) * t * t) * Math.min(.1, (ts - on.ts) / 1000); const steps = Math.trunc(on.spin * 10); if (steps) { on.spin -= steps / 10; turn(-Math.sign(d) * steps * .1); } }
+      on.ts = ts; timer = requestAnimationFrame(run);
+    };
     node.addEventListener('pointerdown', e => {
       if (!ok() || on || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault();
       try { node.setPointerCapture(e.pointerId); } catch (error) { /* older browsers */ }
-      const p = local(e, node); on = { id: e.pointerId, y0: p.y, y: p.y, t: performance.now(), rest: 0, moved: false, h: p.h }; node.classList.add('on');
+      const p = local(e, node); on = { id: e.pointerId, y0: p.y, y: p.y, t: performance.now(), ts: performance.now(), rest: 0, spin: 0, moved: false, h: p.h }; node.classList.add('on'); timer = requestAnimationFrame(run);
     });
     node.addEventListener('pointermove', e => {
       if (!on || on.id !== e.pointerId) return; const p = local(e, node), now = performance.now(), dy = p.y - on.y, speed = Math.abs(dy) / Math.max(1, now - on.t);   // px per ms
@@ -2536,7 +2555,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
       knob.style.transform = `translateY(${Math.max(-on.h / 2 + 22, Math.min(on.h / 2 - 22, p.y - on.y0)).toFixed(1)}px)`;
     });
     const end = e => {
-      if (!on || on.id !== e.pointerId) return; const o = on; on = null; node.classList.remove('on'); knob.style.transform = '';
+      if (!on || on.id !== e.pointerId) return; const o = on; on = null; cancelAnimationFrame(timer); node.classList.remove('on'); knob.style.transform = '';
       if (e.type === 'pointerup' && !o.moved) turn(o.y0 < o.h / 2 ? .1 : -.1);
     };
     node.addEventListener('pointerup', end); node.addEventListener('pointercancel', end);
@@ -2556,7 +2575,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 
   /* ---------- buttons, menu ---------- */
   $('shotMode').onclick = () => setMode('shot'); $('placeMode').onclick = () => setMode('place');
-  $('replay').onclick = () => startShot(true); $('restore').onclick = restoreShot;
+  $('replay').onclick = () => { $('sheet').hidden = true; startShot(true); }; $('restore').onclick = restoreShot;
   $('stepBtn').onclick = () => { stepMm = { 1: 5, 5: 10, 10: 1 }[stepMm] || 5; render(); };
   for (const id of ['photoFile', 'photoCam']) $(id).onchange = e => { const f = e.target.files && e.target.files[0]; if (f) photoLoad(f); };
   for (const id of ['picFile', 'picCam']) $(id).onchange = e => { const f = e.target.files && e.target.files[0]; if (f) picLoad(f); };
@@ -2575,7 +2594,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   window.addEventListener('resize', () => { if (photo) { photoFit(); photoDraw(); } });
   $('undo').onclick = () => {
     if (busy() || !history.length) return;
-    armed = false; loadPositions(history.pop()); toast('이전 배치로 되돌렸습니다.');
+    armed = false; $('sheet').hidden = true; loadPositions(history.pop()); toast('이전 배치로 되돌렸습니다.');
     setReport('배치 되돌림', '방향과 세기를 조절해 다시 시도하세요.'); render();
   };
   $('reset').onclick = () => {
@@ -2710,7 +2729,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
     $('mNext').textContent = nextMission() ? '다음 미션' : '미션 목록';
     $('mAnswer').hidden = v.ok; $('mAnswer').disabled = tries < 3; $('mAnswer').textContent = tries < 3 ? `정답 보기 (${3 - tries}회 더 시도 후)` : '정답 보기';
   }
-  $('missionBtn').onclick = openMissions;
+  $('missionBtn').onclick = () => { $('sheet').hidden = true; openMissions(); };
   $('missionsClose').onclick = () => { $('missions').hidden = true; };
   $('missions').addEventListener('pointerdown', e => { if (e.target === $('missions')) $('missions').hidden = true; });
   $('courseTabs').addEventListener('click', e => { const b = e.target.closest('[data-course]'); if (!b) return; course = +b.dataset.course; renderMissions(); $('missionBody').scrollTop = 0; });
@@ -3808,7 +3827,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, holdStop));
   function openDuel() { if (busy()) return; armed = false; $('cheer').hidden = true; duelForm = false; renderDuelBox(); $('duelBox').hidden = false; render(); }
   $('wideBtn').onclick = () => { wide = !wide; try { localStorage.setItem('jun-carom-wide-v1', wide ? '1' : '0'); } catch (error) { /* this session only */ } layout(); render(); toast(wide ? '왼쪽 메뉴를 접어 당구대를 키웠습니다. ☰를 누르면 다시 나옵니다.' : '왼쪽 메뉴를 다시 펼쳤습니다.', 3200); };
-  $('duelBtn').onclick = openDuel;
+  $('duelBtn').onclick = () => { $('sheet').hidden = true; openDuel(); };
   $('duelBox').addEventListener('pointerdown', e => { if (e.target === $('duelBox')) $('duelBox').hidden = true; });
   $('duelBody').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -3849,6 +3868,8 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   try { if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (error) { /* no voice list */ }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (error) { /* ignore */ } } });
+  { const sos = $('sos'), go = e => { e.preventDefault(); e.stopPropagation(); answerTap(tbl === 'big' ? 'cush' : 'four'); };   // SOS: the answer for this table's game, at once (a second press shows the next answer)
+    sos.addEventListener('pointerdown', e => e.stopPropagation()); sos.addEventListener('click', go); sos.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); }); }
   $('answerBtn').onclick = () => answerTap('four');
   $('answerBtn3').onclick = () => answerTap('cush');
   $('face').onclick = errandOpen; $('face').style.cursor = 'pointer';
@@ -3968,11 +3989,11 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   setTable('mid', true); restore(); loadProg(); loadIdentity(); loadDuel(); layout(); render();
   /* What is new, shown once to someone who used an earlier version (a first-time user gets the guide instead).
      At each release: rewrite NEWS.items and raise NEWS.n, so everyone who has the app sees the notice once more. */
-  const NEWS = { n: 3, items: [
-    '큐대 미세 조정이 <em>밀대</em>로 바뀌었습니다. 왼쪽 막대를 위로 밀면 ↺, 아래로 밀면 ↻. 살짝 누르면 0.1°씩 움직입니다.',
-    '초구 기준점을 작고 연하게 줄였습니다.',
-    '<em>포켓볼</em>: 오른쪽 위 도우미 그림 → 🎱 포켓볼. 자유 연습과 8볼 대결(2인, 한 기기).',
-    '<em>대대</em> 연습의 득점 판정은 3쿠션 기준입니다.'] }, NWKEY = 'jun-carom-news-v1';
+  const NEWS = { n: 4, items: [
+    '화면을 정리했습니다. <em>미션 · 대결</em>은 ☰ 메뉴 맨 위에 있습니다. 다시 보기는 메뉴 → 샷 결과, 배치 되돌리기는 메뉴 → 표시 · 배치.',
+    '당구대 오른쪽 아래 <em>SOS</em>를 누르면 정답이 바로 나옵니다.',
+    '큐대 <em>밀대</em>: 끝 쪽으로 밀고 있으면 계속 돌아가고, 많이 밀수록 빨리 돕니다.',
+    '네온 불빛은 공이 굴러갈 때만, 공 빠르기에 맞춰 돕니다.'] }, NWKEY = 'jun-carom-news-v1';
   let newsDue = false;
   try {
     const seen = +localStorage.getItem(NWKEY) || 0, returning = localStorage.getItem(KEY) !== null || prog.guide > 0;
@@ -4168,16 +4189,22 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
   function nudge(sign) { if (!idle()) return; angle = (angle + sign * .1 + 360) % 360; render(); }
   /* the cue-turning slide bar, as on the carom table: up ↺, down ↻, 0.1° per 5 px (more when fast); a touch without sliding is one step */
-  { const node = $('plSlide'), knob = node.querySelector('i'); let on = null;
-    node.addEventListener('pointerdown', e => { if (!idle() || on) return; e.preventDefault(); try { node.setPointerCapture(e.pointerId); } catch (error) { /* */ } const [, v] = loc(e, node), h = node.clientHeight; on = { id: e.pointerId, y0: v * h, y: v * h, t: performance.now(), rest: 0, moved: false, h }; node.classList.add('on'); });
+  { const node = $('plSlide'), knob = node.querySelector('i'); let on = null, timer = 0;
+    const turn = d => { if (idle() && d) { angle = (Math.round((angle + d) * 100) / 100 + 360) % 360; render(); } };
+    const run = ts => {   // past 40 % of its travel the knob keeps the cue turning: 1.5 °/s there, 100 °/s at the end
+      if (!on) return; const reach = on.h / 2 - 22, d = clamp(on.y - on.y0, -reach, reach), t = (Math.abs(d) / reach - .4) / .6;
+      if (t > 0 && on.moved) { on.spin += (1.5 + 98.5 * t * t) * Math.min(.1, (ts - on.ts) / 1000); const steps = Math.trunc(on.spin * 10); if (steps) { on.spin -= steps / 10; turn(-Math.sign(d) * steps * .1); } }
+      on.ts = ts; timer = requestAnimationFrame(run);
+    };
+    node.addEventListener('pointerdown', e => { if (!idle() || on) return; e.preventDefault(); try { node.setPointerCapture(e.pointerId); } catch (error) { /* */ } const [, v] = loc(e, node), h = node.clientHeight; on = { id: e.pointerId, y0: v * h, y: v * h, t: performance.now(), ts: performance.now(), rest: 0, spin: 0, moved: false, h }; node.classList.add('on'); timer = requestAnimationFrame(run); });
     node.addEventListener('pointermove', e => {
       if (!on || on.id !== e.pointerId) return; const y = loc(e, node)[1] * on.h, now = performance.now(), dy = y - on.y, speed = Math.abs(dy) / Math.max(1, now - on.t);
       on.y = y; on.t = now; if (Math.abs(y - on.y0) > 3) on.moved = true; if (!on.moved) return;
       on.rest += -dy * (speed > 1.2 ? 5 : speed > .6 ? 2.5 : 1); const steps = Math.trunc(on.rest / 5);
-      if (steps) { on.rest -= steps * 5; if (idle()) { angle = (Math.round((angle + steps * .1) * 100) / 100 + 360) % 360; render(); } }
+      if (steps) { on.rest -= steps * 5; turn(steps * .1); }
       knob.style.transform = `translateY(${clamp(y - on.y0, -on.h / 2 + 22, on.h / 2 - 22).toFixed(1)}px)`;
     });
-    const end = e => { if (!on || on.id !== e.pointerId) return; const o = on; on = null; node.classList.remove('on'); knob.style.transform = ''; if (e.type === 'pointerup' && !o.moved) nudge(o.y0 < o.h / 2 ? 1 : -1); };
+    const end = e => { if (!on || on.id !== e.pointerId) return; const o = on; on = null; cancelAnimationFrame(timer); node.classList.remove('on'); knob.style.transform = ''; if (e.type === 'pointerup' && !o.moved) nudge(o.y0 < o.h / 2 ? 1 : -1); };
     node.addEventListener('pointerup', end); node.addEventListener('pointercancel', end);
   }
   const pow = $('plPow'), setPow = e => { const [, v] = loc(e, pow); power = clamp(Math.round((214 - v * 220) / 2.08), 1, 100); render(); };
