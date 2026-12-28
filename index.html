@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jun's Carom">
 <meta name="theme-color" content="#101916">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-build" content="52637f99">
+<meta name="app-build" content="25f27f05">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -200,7 +200,7 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
 /* light running round the neon rim: a turning gradient seen only through a thin ring (transform only, so the table itself is not redrawn) */
 .neonspin{position:absolute;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .neonspin i{position:absolute;left:50%;top:50%;width:124%;aspect-ratio:1;margin:-62% 0 0 -62%;background:conic-gradient(from 0deg,#fff0 0 6%,#ff3fd0 15%,#fff 21%,#fff0 23% 56%,#27e3ff 65%,#fff 71%,#fff0 73%);will-change:transform}
-#sos{cursor:pointer}#sos .sosrim{fill:#2a1416;stroke:#5a3a3c;stroke-width:3}#sos .sosbox{fill:#d8242e;stroke:#ff8f8f;stroke-width:3}#sos .sosshine{fill:#fff;opacity:.3;pointer-events:none}#sos:active .sosbox,#sos.busy .sosbox{fill:#8e1820}#sos.off{display:none}
+#sos{cursor:pointer}#sos .sosrim{fill:#2a1416;stroke:#5a3a3c;stroke-width:2}#sos .sosbox{fill:#d8242e;stroke:#ff8f8f;stroke-width:2}#sos .sosshine{fill:#fff;opacity:.3;pointer-events:none}#sos:active .sosbox,#sos.busy .sosbox{fill:#8e1820}#sos.off{display:none}
 #heatLamp .led{fill:#4a3530}#heatLamp.on .led{fill:#ffb27a}#heatLamp .glow{display:none}#heatLamp.on .glow{display:inline}#heatLamp text{fill:#6f6470}#heatLamp.on text{fill:#ffb38a}
 #gridLayer{fill:none;stroke:#e2f0ce;stroke-width:.6px;opacity:.22}
 
@@ -466,9 +466,9 @@ padding:var(--st) var(--sr) var(--sb) var(--sl);background:var(--bg)}
         <g id="diamonds"></g>
         <text x="1224" y="1327" text-anchor="middle" fill="none" stroke="#ff3fd0" stroke-width="8" opacity=".22" font-size="26" letter-spacing="10">J U N ' S   C A R O M</text>
         <text x="1224" y="1327" text-anchor="middle" fill="#ffc9f3" font-size="26" letter-spacing="10">J U N ' S   C A R O M</text>
-        <g id="sos" class="sos" transform="translate(2168 1285)" role="button" tabindex="0" aria-label="정답 바로 보기">   <!-- help at once: a round red button, no lettering (4.16) -->
+        <g id="sos" class="sos" transform="translate(2168 1285)" role="button" tabindex="0" aria-label="사진 찍고 정답 보기">   <!-- the red button: photograph the table, lay the balls out, show the answer. Small to look at, the whole clear rect takes the touch -->
           <rect x="-78" y="-60" width="156" height="120" fill="#0000" stroke="none"/>
-          <circle class="sosrim" r="58"/><circle class="sosbox" r="48"/><ellipse class="sosshine" cx="-14" cy="-19" rx="21" ry="12"/>
+          <circle class="sosrim" r="33"/><circle class="sosbox" r="26"/><ellipse class="sosshine" cx="-8" cy="-10" rx="11" ry="6.5"/>
         </g>
         <g id="heatLamp" class="on" transform="translate(2296 1326)">   <!-- table heater: the lamp is lit while the heater is on -->
           <rect x="-24" y="-19" width="150" height="38" rx="19" fill="#0d0a10" stroke="#4b3a57" stroke-width="2"/>
@@ -1749,7 +1749,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
 <script id="app-script">
 (() => {
   'use strict';
-  const VERSION = 'mobile 4.16', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
+  const VERSION = 'mobile 4.17', BUILD = document.querySelector('meta[name="app-build"]').content, UPDATES = ('serviceWorker' in navigator);
   /* Two tables, both 2:1 and in real millimetres: the middle table this app was built on (four-ball balls, 65.5 mm) and the
      international match table (2.84 x 1.42 m inside the cushion noses, three-cushion balls 61.5 mm). The frame is drawn once at
      the middle table's size; on the large table everything measured in millimetres (balls, cue, paths, spots) is drawn at
@@ -2136,7 +2136,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
       node.hidden = inMission || inDuel || !shot || (type === 'four' && tbl === 'big'); node.disabled = locked || solving;
       node.textContent = solving && mine ? `계산 중 ${solvePct}%` : fresh && mine && answerAt >= 0 ? `💡 ${ANS_NAME[type]} ${answerAt + 1}/${answers.length}` : `💡 ${ANS_NAME[type]}`; node.classList.toggle('on', fresh && mine && answerOn());
     }
-    { const sos = $('sos'), off = inMission || inDuel || !shot; if (sos.classList.contains('off') !== off) sos.classList.toggle('off', off); sos.classList.toggle('busy', solving); }
+    { const sos = $('sos'), off = inMission || inDuel || !shot; if (sos.classList.contains('off') !== off) sos.classList.toggle('off', off); sos.classList.toggle('busy', solving); }   // the red button: only in free practice, as the photo itself
     const q = $('duelQuit'), qt = $('duelQuitTop'), stuck = busy() && !net;   // a local shot must finish first; an online player may leave at any moment
     q.hidden = !inDuel; qt.hidden = !inDuel || !wide; q.disabled = qt.disabled = stuck;
     q.textContent = quitArm ? '정말 나가기?' : net ? '방 나가기' : '대결 나가기'; qt.textContent = quitArm ? '나가기?' : '✕';
@@ -3867,7 +3867,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   try { if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (error) { /* no voice list */ }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (error) { /* ignore */ } } });
-  { const sos = $('sos'), go = e => { e.preventDefault(); e.stopPropagation(); answerTap(tbl === 'big' ? 'cush' : 'four'); };   // SOS: the answer for this table's game, at once (a second press shows the next answer)
+  { const sos = $('sos'), go = e => { e.preventDefault(); e.stopPropagation(); if (!busy() && !solving) photoFrom('photoCam', true); };   // the red button (4.17): the helper's 'take a photo and show the answer' in one press
     sos.addEventListener('pointerdown', e => e.stopPropagation()); sos.addEventListener('click', go); sos.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); }); }
   $('answerBtn').onclick = () => answerTap('four');
   $('answerBtn3').onclick = () => answerTap('cush');
@@ -3990,7 +3990,7 @@ if (typeof module !== 'undefined') module.exports = MissionCore;
      At each release: rewrite NEWS.items and raise NEWS.n, so everyone who has the app sees the notice once more. */
   const NEWS = { n: 4, items: [
     '화면을 정리했습니다. <em>미션 · 대결</em>은 ☰ 메뉴 맨 위에 있습니다. 다시 보기는 메뉴 → 샷 결과, 배치 되돌리기는 메뉴 → 표시 · 배치.',
-    '당구대 오른쪽 아래 <em>빨간 버튼</em>을 누르면 정답이 바로 나옵니다.',
+    '당구대 오른쪽 아래 작은 <em>빨간 버튼</em>을 누르면 사진을 찍고 정답까지 바로 보여 줍니다.',
     '큐대 <em>밀대</em>: 끝 쪽으로 밀고 있으면 계속 돌아가고, 많이 밀수록 빨리 돕니다.',
     '네온 불빛은 공이 굴러갈 때만, 공 빠르기에 맞춰 돕니다.'] }, NWKEY = 'jun-carom-news-v1';
   let newsDue = false;
